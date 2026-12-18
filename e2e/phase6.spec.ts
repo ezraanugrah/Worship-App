@@ -13,7 +13,7 @@ async function song(page: Page) {
   await page.getByLabel("Lirik bagian 1", { exact: true }).fill(lyric);
   await expect(
     page.getByRole("region", { name: "Editor lagu" }).getByRole("status"),
-  ).toHaveText("Tersimpan lokal");
+  ).toHaveText("Tersimpan di perangkat");
   await page
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();
@@ -32,7 +32,7 @@ async function apply(page: Page) {
   // Applied to the Preview item and straight on to Live Output.
   await expect(
     page
-      .getByRole("region", { name: "LIVE projector control" })
+      .getByRole("region", { name: "Kontrol layar tayang" })
       .locator(".themed-lines"),
   ).toBeVisible();
 }
@@ -40,7 +40,7 @@ async function output(page: Page) {
   return projectorWindow(page);
 }
 async function live(page: Page, p: Page) {
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(p.locator(".themed-lines")).toBeVisible();
   await expect(page.getByTestId("connection-status")).toHaveText("Tersinkron");
 }
@@ -104,10 +104,12 @@ test("image theme retains frozen LIVE/checkpoint through source deletion, refres
   await p.reload();
   await expect(p.locator(".themed-lines")).toHaveText(lyric);
   await expect(p.locator(".theme-background img")).toBeVisible();
-  await expect(page.getByText(/Checkpoint tersimpan · LIVE/)).toBeVisible();
+  await expect(
+    page.getByText(/Titik pulih tersimpan · tayangan/),
+  ).toBeVisible();
   await page.reload();
   await page
-    .getByRole("button", { name: "Resume presentasi", exact: true })
+    .getByRole("button", { name: "Lanjutkan presentasi", exact: true })
     .click();
   const recovered = await output(page);
   await expect(recovered.locator(".theme-background img")).toBeVisible();
@@ -126,7 +128,7 @@ test("video backgrounds play silently by themselves, pause for Black and resume,
   await apply(page);
   // The panel already loops the background while it waits for Go Live.
   const panelVideo = page
-    .getByRole("region", { name: "LIVE projector control" })
+    .getByRole("region", { name: "Kontrol layar tayang" })
     .locator(".theme-background video");
   await expect
     .poll(() => panelVideo.evaluate((v: HTMLVideoElement) => v.paused))
@@ -146,25 +148,21 @@ test("video backgrounds play silently by themselves, pause for Black and resume,
     })),
   ).toEqual({ muted: true, volume: 0, controls: false, loop: true });
   // The operator can still pause and play it.
-  await page
-    .getByRole("button", { name: "Pause background LIVE", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Jeda latar", exact: true }).click();
   await expect.poll(playing).toBe(false);
-  await page
-    .getByRole("button", { name: "Play background LIVE", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Putar latar", exact: true }).click();
   await expect.poll(playing).toBe(true);
-  await page.getByRole("button", { name: "Clear Text", exact: true }).click();
+  await page.getByRole("button", { name: "Teks kosong", exact: true }).click();
   await expect(p.locator(".themed-lines")).toBeHidden();
   await expect(video).toBeVisible();
   await expect.poll(playing).toBe(true);
-  await page.getByRole("button", { name: "Black", exact: true }).click();
+  await page.getByRole("button", { name: "Hitam", exact: true }).click();
   await expect(p.getByTestId("slide-canvas")).toHaveAttribute(
     "data-mode",
     "black",
   );
   await expect.poll(playing).toBe(false);
-  await page.getByRole("button", { name: "Black", exact: true }).click();
+  await page.getByRole("button", { name: "Hitam", exact: true }).click();
   await expect.poll(playing).toBe(true);
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -181,7 +179,7 @@ test("video backgrounds play silently by themselves, pause for Black and resume,
     .toBe(true);
   await page.reload();
   await page
-    .getByRole("button", { name: "Resume presentasi", exact: true })
+    .getByRole("button", { name: "Lanjutkan presentasi", exact: true })
     .click();
   const recovered = await output(page);
   await expect(recovered.locator(".theme-background video")).toBeVisible();
@@ -202,34 +200,34 @@ test("a theme shows on the Live Output panel first; once LIVE it reaches the pro
   for (const gone of [
     "Edit / rename tema",
     "Duplikasi tema",
-    "Terapkan ke semua teks Preview",
-    "Jadikan default persiapan",
+    "Terapkan ke semua teks Pratinjau",
+    "Jadikan bawaan persiapan",
     "Hapus tema",
     "Simpan tema pada item",
   ])
     await expect(page.getByRole("button", { name: gone })).toHaveCount(0);
   await page
-    .getByRole("button", { name: "Pilih tema Sunset", exact: true })
+    .getByRole("button", { name: "Pilih tema Senja", exact: true })
     .click();
   await expect(page.getByLabel("Item jadwal untuk tema")).toHaveCount(0);
   await page.getByRole("button", { name: APPLY_THEME, exact: true }).click();
-  const panel = page.getByRole("region", { name: "LIVE projector control" });
+  const panel = page.getByRole("region", { name: "Kontrol layar tayang" });
   // Before the first Go Live: on the panel only, marked "Belum tayang".
   await expect(panel.locator(".themed-lines")).toHaveText(lyric);
   await expect(panel.getByTestId("staged-badge")).toBeVisible();
   await expect(p.locator(".themed-lines")).toHaveCount(0);
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(p.locator(".themed-lines")).toHaveText(lyric);
   await expect(panel.getByTestId("staged-badge")).toHaveCount(0);
   await expect(page.getByTestId("connection-status")).toHaveText("Tersinkron");
   // Once LIVE, a theme goes to the projector at once; Black stays dark.
-  await page.getByRole("button", { name: "Black", exact: true }).click();
+  await page.getByRole("button", { name: "Hitam", exact: true }).click();
   await expect(p.getByTestId("slide-canvas")).toHaveAttribute(
     "data-mode",
     "black",
   );
   await page
-    .getByRole("button", { name: "Pilih tema Ocean", exact: true })
+    .getByRole("button", { name: "Pilih tema Laut", exact: true })
     .click();
   await page.getByRole("button", { name: APPLY_THEME, exact: true }).click();
   await expect(panel.getByTestId("staged-badge")).toHaveCount(0);
@@ -238,7 +236,7 @@ test("a theme shows on the Live Output panel first; once LIVE it reaches the pro
     "data-mode",
     "black",
   );
-  await page.getByRole("button", { name: "Black", exact: true }).click();
+  await page.getByRole("button", { name: "Hitam", exact: true }).click();
   await expect(p.locator(".theme-background")).toHaveCSS(
     "background-image",
     /rgb\(16, 42, 50\)/,
@@ -255,13 +253,13 @@ test("advanced resolution/scaling affects preparation only and the theme editor 
   await live(page, p);
   await page.getByRole("link", { name: "Pengaturan", exact: true }).click();
   await page
-    .getByLabel("Reference canvas", { exact: true })
+    .getByLabel("Ukuran acuan layar", { exact: true })
     .selectOption("720");
   await page
-    .getByLabel("Display scaling", { exact: true })
+    .getByLabel("Penyesuaian tampilan", { exact: true })
     .selectOption("no-upscale");
   await page
-    .getByLabel("Default theme", { exact: true })
+    .getByLabel("Latar bawaan", { exact: true })
     .selectOption({ label: "Typography" });
   await page
     .getByRole("button", { name: "Simpan pengaturan lanjutan", exact: true })
@@ -270,7 +268,7 @@ test("advanced resolution/scaling affects preparation only and the theme editor 
     page.getByText("Pengaturan lanjutan tersimpan lokal", { exact: true }),
   ).toBeVisible();
   await expect(p.locator(".slide-reference")).toHaveCSS("width", "1920px");
-  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await page.getByRole("link", { name: "Beranda", exact: true }).click();
   // A new preparation uses the saved 720p reference canvas.
   await page.getByRole("tab", { name: /Lagu/ }).click();
   await page
@@ -278,17 +276,17 @@ test("advanced resolution/scaling affects preparation only and the theme editor 
     .getByRole("button", { name: /^Theme rehearsal/ })
     .click();
   await previewReady(page);
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(p.locator(".slide-reference")).toHaveCSS("width", "1280px");
   await expect(p.locator(".themed-lines")).toContainText(
     "Original synthetic theme song.",
   );
   await page.getByRole("tab", { name: /Latar/ }).click();
   await page
-    .getByLabel("File media tema", { exact: true })
+    .getByLabel("Berkas media tema", { exact: true })
     .setInputFiles(await imageFile(page, "sample.png", "#334155"));
   await page
-    .getByLabel("Gunakan teks Preview saat ini", { exact: true })
+    .getByLabel("Gunakan teks Pratinjau saat ini", { exact: true })
     .check();
   await expect(
     page.getByRole("region", { name: "Editor tema" }).locator(".themed-lines"),
@@ -314,7 +312,7 @@ test("corrupt backgrounds cannot replace valid output and emergency Black surviv
 }) => {
   await song(page);
   const p = await output(page);
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(p.locator(".slide-lines")).toHaveText(lyric);
   await create(
     page,
@@ -352,7 +350,7 @@ test("corrupt backgrounds cannot replace valid output and emergency Black surviv
   await expect(
     page
       .getByTestId("connection-status")
-      .filter({ hasText: "Error" })
+      .filter({ hasText: "Bermasalah" })
       .or(page.getByRole("alert").filter({ hasText: /rusak|Integritas/ }))
       .first(),
   ).toBeVisible();
@@ -368,12 +366,12 @@ test("corrupt backgrounds cannot replace valid output and emergency Black surviv
       return put.apply(this, args);
     };
   });
-  await page.getByRole("button", { name: "Black", exact: true }).click();
+  await page.getByRole("button", { name: "Hitam", exact: true }).click();
   await expect(p.getByTestId("slide-canvas")).toHaveAttribute(
     "data-mode",
     "black",
   );
-  await expect(page.getByText(/Checkpoint gagal:/)).toBeVisible();
+  await expect(page.getByText(/Titik pulih gagal:/)).toBeVisible();
 });
 test("unsaved edits warn, failed theme writes rollback, and stale protocol cannot replace a themed frame", async ({
   page,
@@ -414,7 +412,7 @@ test("unsaved edits warn, failed theme writes rollback, and stale protocol canno
     }, message);
   await expect(p.locator(".themed-lines")).toHaveText(lyric);
   await page
-    .getByLabel("File media tema", { exact: true })
+    .getByLabel("Berkas media tema", { exact: true })
     .setInputFiles(await imageFile(page, "draft.png", "#0f766e"));
   await page.getByLabel("Nama tema", { exact: true }).fill("Uncommitted theme");
   page.once("dialog", (d) => d.dismiss());
@@ -451,13 +449,13 @@ test("Terang under Live Output brightens a song's picture theme on the projector
 }) => {
   await song(page);
   const p = await output(page);
-  const panel = page.getByRole("region", { name: "LIVE projector control" }),
-    slider = panel.getByLabel("Kecerahan latar LIVE", { exact: true }),
+  const panel = page.getByRole("region", { name: "Kontrol layar tayang" }),
+    slider = panel.getByLabel("Kecerahan latar tayangan", { exact: true }),
     shown = panel.getByTestId("live-brightness");
   // A gradient theme has no picture to brighten.
   await themes(page);
   await page
-    .getByRole("button", { name: "Pilih tema Sunset", exact: true })
+    .getByRole("button", { name: "Pilih tema Senja", exact: true })
     .click();
   await apply(page);
   await expect(slider).toBeDisabled();
@@ -490,14 +488,14 @@ test("Terang is saved on this laptop: closing Worship-App right after moving it 
   context,
 }) => {
   const control = (pg: Page) =>
-    pg.getByRole("region", { name: "LIVE projector control" });
+    pg.getByRole("region", { name: "Kontrol layar tayang" });
   await song(page);
   const p = await output(page);
   await create(page, "Foto ibadah", "image");
   await apply(page);
   await expect(control(page).getByTestId("live-brightness")).toHaveText("65%");
   await live(page, p);
-  const slider = control(page).getByLabel("Kecerahan latar LIVE", {
+  const slider = control(page).getByLabel("Kecerahan latar tayangan", {
     exact: true,
   });
   await slider.fill("150");
@@ -527,7 +525,7 @@ test("Terang is saved on this laptop: closing Worship-App right after moving it 
   // …and so does the projector after Go Live.
   const p2 = await output(again);
   again.once("dialog", (d) => d.accept());
-  await again.getByRole("button", { name: "Go Live", exact: true }).click();
+  await again.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(p2.locator(".themed-lines")).toHaveText(lyric);
   await expect(p2.locator(".theme-background")).toHaveCSS(
     "filter",

@@ -61,7 +61,7 @@ Suite mencakup CRUD, urutan lagu/jadwal, reload, draft/retry, transaksi gagal, d
 
 ## Sinkron lagu antar laptop
 
-Lagu di **Musik**, media, tema, dan **Jadwal Ibadah Week 1–4** bisa sama di semua laptop gereja (jalankan `supabase/songs-sync.sql`, `supabase/library-sync.sql`, dan `supabase/schedule-sync.sql` sekali). Admin menyiapkan project Supabase sekali (tabel dari `supabase/songs-sync.sql`, akun gereja, lalu `VITE_SYNC_URL` dan `VITE_SYNC_KEY` di Vercel). Di tiap laptop, tab **Songs › Sinkron antar laptop**, masuk dengan akun gereja. Tambah/ubah/hapus lagu ikut ke laptop lain dalam beberapa detik; tanpa internet tetap jalan. Bentrok tidak menimpa: versi laptop ini disimpan sebagai salinan. Langkah lengkap: [docs/SYNC.md](docs/SYNC.md).
+Lagu di **Musik**, media, tema, dan **Jadwal Ibadah Minggu 1–4** bisa sama di semua laptop gereja (jalankan `supabase/songs-sync.sql`, `supabase/library-sync.sql`, dan `supabase/schedule-sync.sql` sekali). Admin menyiapkan project Supabase sekali (tabel dari `supabase/songs-sync.sql`, akun gereja, lalu `VITE_SYNC_URL` dan `VITE_SYNC_KEY` di Vercel). Di tiap laptop, tab **Songs › Sinkron antar laptop**, masuk dengan akun gereja. Tambah/ubah/hapus lagu ikut ke laptop lain dalam beberapa detik; tanpa internet tetap jalan. Bentrok tidak menimpa: versi laptop ini disimpan sebagai salinan. Langkah lengkap: [docs/SYNC.md](docs/SYNC.md).
 
 ## Phase 3 — Preview & Projector
 
@@ -69,7 +69,7 @@ Pilih judul lagu untuk menyiapkan deck standalone, atau pilih item jadwal untuk 
 
 Buka **Open Projector Window**, pindahkan jendela ke layar jemaat, dan pilih fullscreen langsung di jendela tersebut bila permintaan operator ditolak browser. Output baru/refresh mulai hitam sampai menerima snapshot lengkap. Saat komunikasi terputus, output yang sudah berjalan mempertahankan frame terakhir.
 
-Kontrol: Go Live, Previous/Next, Black, Clear Text, Restore, Reconnect, dan fullscreen. Fokuskan panel LIVE untuk ← / → / Space / B / C. Shortcut tidak aktif di editor/pencarian. Emergency Black tersedia di header operator, termasuk pada Pengaturan.
+Kontrol: Tayangkan, slide sebelumnya/berikutnya, Hitam, Teks kosong, kembali, Sambung ulang, dan Layar penuh. Fokuskan panel LIVE untuk ← / → / Space / B / C. Shortcut tidak aktif di editor/pencarian. Emergency Black tersedia di header operator, termasuk pada Pengaturan.
 
 Setelah restart operator, pilih **Resume presentasi** atau **Discard checkpoint** secara eksplisit. Tidak ada auto-resume/takeover. Checkpoint dapat tertinggal dari LIVE jika storage gagal; Black tetap bekerja selama hak tulis valid. Tutup output lama dan buka output yang dipasangkan dengan sesi baru.
 

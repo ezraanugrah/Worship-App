@@ -235,7 +235,7 @@ describe("Jadwal Ibadah (Week 1–4) sync", () => {
     const first = await d.sync.run();
     expect(await d.shown(3)).toBeNull();
     expect(first.notes).toContain(
-      "Jadwal: Week 3 menunggu Alkitab: pasang di tab Scriptures.",
+      "Jadwal: Minggu 3 menunggu Alkitab: pasang di tab Alkitab.",
     );
     await d.scriptures.importDataset(await preparedFixture(), true);
     await d.sync.run();

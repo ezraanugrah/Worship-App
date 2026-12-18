@@ -60,7 +60,7 @@ export function assembleSong(
 
 function conflict() {
   return new Error(
-    "Konflik revisi atau data berubah. Muat ulang data; draft tidak ditimpa.",
+    "Konflik revisi atau data berubah. Muat ulang data; draf tidak ditimpa.",
   );
 }
 function checkRevision(
@@ -196,7 +196,7 @@ export class Repository {
           setting.id.startsWith("phase2:draft:song:")
         ) {
           if (validDraft(setting)) drafts.push(setting);
-          else issues.push(`Draft ${setting.id} rusak; data dipertahankan.`);
+          else issues.push(`Draf ${setting.id} rusak; data dipertahankan.`);
         }
       const active = settings.find((x) => x.id === "phase2:active-schedule");
       if (
@@ -430,7 +430,7 @@ export class Repository {
   }
   async saveDraft(draft: SongDraft) {
     if (!validDraft(draft))
-      throw new Error("Draft tidak valid; data sebelumnya dipertahankan.");
+      throw new Error("Draf tidak valid; data sebelumnya dipertahankan.");
     return this.write(async (tx) => {
       if (await tx.objectStore("settings").get(tombstone(draft.songId)))
         throw conflict();

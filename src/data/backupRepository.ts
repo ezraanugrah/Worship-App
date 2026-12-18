@@ -106,7 +106,7 @@ export class BackupRepository {
         const tx = workspace.transaction("backup_manifest", "readwrite");
         this.gate.track(tx, ticket);
         const row = await tx.store.get(stage);
-        if (row?.state !== "preparing") fail("journal staging berubah");
+        if (row?.state !== "preparing") fail("catatan sementara berubah");
         await tx.store.put({ ...row, state: "ready" });
         this.gate.assert(ticket);
         checkCancel(signal);
@@ -132,11 +132,11 @@ export class BackupRepository {
   async removeStage(name: string) {
     const ticket = this.gate.ticket();
     if (!/^worship-phase7-stage-[a-f0-9-]{36}$/.test(name))
-      fail("nama staging tidak valid");
+      fail("nama sementara tidak valid");
     const db = await openDatabase(this.name);
     try {
       const old = await db.get("backup_manifest", name);
-      if (old?.kind !== "stage") fail("staging tidak terdaftar");
+      if (old?.kind !== "stage") fail("sementara tidak terdaftar");
       this.gate.assert(ticket);
       await deleteDB(name, {
         blocked() {

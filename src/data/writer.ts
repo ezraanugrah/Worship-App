@@ -49,7 +49,7 @@ export class WriterGate {
       (this.maintenance ? ticket !== -this.epoch : ticket !== this.epoch)
     )
       throw new Error(
-        "Workspace hanya baca atau hak tulis telah berakhir. Muat ulang untuk mencoba lagi.",
+        "Ruang kerja hanya baca atau hak tulis telah berakhir. Muat ulang untuk mencoba lagi.",
       );
   }
   track(tx: TrackedTransaction, ticket: number) {
@@ -87,7 +87,9 @@ export class WriterGate {
     };
     this.cancel = cleanup;
     if (!locks) {
-      this.revoke("Browser tidak mendukung Web Locks. Workspace hanya baca.");
+      this.revoke(
+        "Peramban tidak mendukung Web Locks. Ruang kerja hanya baca.",
+      );
       return cleanup;
     }
     void locks

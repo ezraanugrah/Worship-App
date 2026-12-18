@@ -9,7 +9,8 @@ import type { ThemeSnapshot } from "../themes/models";
 import type { MediaSelection } from "../media/models";
 import { appendScripture } from "./scriptureAdapter";
 import type { ScriptureSelection } from "../scriptures/models";
-import { validSong, type Workspace } from "../domain/models";
+import { sectionLabel, validSong, type Workspace } from "../domain/models";
+import { scheduleLabel } from "../domain/weeks";
 import {
   clone,
   uid,
@@ -116,7 +117,7 @@ export async function generateSlides(
     items = [{ songId: song.id, itemId: null }];
   } else if (selection.kind === "scripture") {
     const snapshot = data.scriptureSnapshots?.standalone;
-    if (!snapshot) throw new Error("Pilihan Scripture belum diresolusikan.");
+    if (!snapshot) throw new Error("Pilihan Alkitab belum diresolusikan.");
     deck.label = selection.selection.label;
     items = [{ scriptureKey: "standalone", itemId: null }];
   } else if (selection.kind === "media") {
@@ -128,7 +129,7 @@ export async function generateSlides(
     const schedule = data.schedules.find((s) => s.id === selection.scheduleId);
     if (!schedule || !schedule.itemIds.length)
       throw new Error("Jadwal kosong/tidak tersedia.");
-    deck.label = schedule.name;
+    deck.label = scheduleLabel(schedule.name);
     deck.schedule = { id: schedule.id, revision: schedule.revision };
     items = schedule.itemIds.map((itemId) => {
       const item = data.items.find(
@@ -203,7 +204,7 @@ export async function generateSlides(
     }
     if ("scriptureKey" in item) {
       const snapshot = data.scriptureSnapshots?.[item.scriptureKey];
-      if (!snapshot) throw new Error("Sumber Scripture hilang.");
+      if (!snapshot) throw new Error("Sumber Alkitab hilang.");
       const look = appearance ? scriptureLook : theme;
       effectiveSizes.push(
         ...appendScripture(
@@ -226,7 +227,7 @@ export async function generateSlides(
     const song = data.songs.find((s) => s.id === item.songId);
     if (!validSong(song))
       throw new Error(
-        "Sumber lagu rusak atau tidak tersedia. LIVE dipertahankan.",
+        "Sumber lagu rusak atau tidak tersedia. Tayangan dipertahankan.",
       );
     if (!deck.sources.some((s) => s.id === song.id)) {
       deck.sources.push({ id: song.id, revision: song.revision });
@@ -280,7 +281,7 @@ export async function generateSlides(
           songId: song.id,
           itemId: item.itemId,
           title: song.title,
-          label: section.label,
+          label: sectionLabel(section.label),
           occurrence,
         });
       }

@@ -14,7 +14,7 @@ export function useMedia(gate: WriterGate) {
     job.current?.abort();
     job.current = null;
     setWorking(false);
-    setStatus("Impor dibatalkan; file yang sudah selesai tetap tersimpan.");
+    setStatus("Impor dibatalkan; berkas yang sudah selesai tetap tersimpan.");
   }
   useEffect(() => {
     const stop = gate.subscribe(() => {
@@ -50,12 +50,12 @@ export function useMedia(gate: WriterGate) {
               prepared.asset.original.size * 2 + 1048576
           )
             throw new Error(
-              "Storage tidak mencukupi; data lama dipertahankan.",
+              "Penyimpanan tidak mencukupi; data lama dipertahankan.",
             );
           if (token !== generation.current) break;
           await repo.import(prepared, abort.signal, ticket);
           reports.push(
-            `${files[i].name}: tersimpan offline${
+            `${files[i].name}: tersimpan di perangkat${
               prepared.asset.compatibility.startsWith("Video berat")
                 ? ` — ${prepared.asset.compatibility}`
                 : ""
@@ -87,7 +87,7 @@ export function useMedia(gate: WriterGate) {
       const prepared = await prepareFile(file);
       if (prepared.asset.kind !== "image" && prepared.asset.kind !== "video")
         throw new Error(
-          "Background tema: pilih gambar atau video (JPG, PNG, WebP, MP4, WebM).",
+          "Latar tema: pilih gambar atau video (JPG, PNG, WebP, MP4, WebM).",
         );
       const existing = (await repo.list()).assets.find(
         (a) => a.original.digest === prepared.asset.original.digest,
@@ -103,9 +103,11 @@ export function useMedia(gate: WriterGate) {
         estimate.quota - estimate.usage <
           prepared.asset.original.size * 2 + 1048576
       )
-        throw new Error("Storage tidak mencukupi; data lama dipertahankan.");
+        throw new Error(
+          "Penyimpanan tidak mencukupi; data lama dipertahankan.",
+        );
       const asset = await repo.import(prepared);
-      setStatus(`${file.name}: tersimpan offline`);
+      setStatus(`${file.name}: tersimpan di perangkat`);
       return asset;
     } catch (e) {
       setStatus(`${file.name}: ${(e as Error).message}`);

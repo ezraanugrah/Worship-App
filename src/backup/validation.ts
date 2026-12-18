@@ -40,7 +40,7 @@ export function fields(v: any, allowed: string[]) {
     Array.isArray(v) ||
     Object.keys(v).some((k) => !allowed.includes(k))
   )
-    fail("field/record tidak didukung");
+    fail("kolom/data tidak didukung");
 }
 function dated(v: any) {
   return typeof v === "string" && Number.isFinite(Date.parse(v));
@@ -79,7 +79,7 @@ async function exactCheckpoint(c: any) {
     "live",
     "updatedAt",
   ]);
-  if (!validCheckpoint(c)) fail("checkpoint tidak valid/tidak didukung");
+  if (!validCheckpoint(c)) fail("titik pulih tidak valid/tidak didukung");
   if (!c.live) return;
   const l = c.live;
   fields(l, [
@@ -162,14 +162,14 @@ async function exactCheckpoint(c: any) {
     fields(license, ["datasetId", "license", "translation", "checksum"]);
   for (const snapshot of Object.values(d.render?.themes ?? {}) as any[])
     if ((await sha256(canonicalJSON(snapshot.spec))) !== snapshot.signature)
-      fail("signature tema checkpoint rusak");
+      fail("sidik tema titik pulih rusak");
 }
 export async function validateRows(
   rows: Snapshot,
   signal?: AbortSignal,
   verifyBlobs = true,
 ) {
-  if (rows.length > LIMITS.records) fail("record berlebihan");
+  if (rows.length > LIMITS.records) fail("data berlebihan");
   const keys = new Set<string>();
   let metadata = 0;
   const index = new Map(rows.map((r) => [r.store + "|" + r.value.id, r.value]));
@@ -510,7 +510,7 @@ export async function validateRows(
   const editions = new Set<string>();
   for (const t of list("scripture_translations")) {
     const key = editionKey(t.info);
-    if (editions.has(key)) fail("edisi Scripture berkonflik");
+    if (editions.has(key)) fail("edisi Alkitab berkonflik");
     editions.add(key);
     const verses = byStore(rows, "scripture_verses")
       .filter((v) => v.datasetId === t.id)
@@ -581,7 +581,7 @@ export function portableRows(rows: Snapshot): {
       omit = omitSchedules.has(v.value);
     if (omit && r.store !== "scripture_verses" && r.store !== "schedule_items")
       omissions.push(
-        `${r.store}/${v.id}: izin ekspor Scripture membatasi agregat ini`,
+        `${r.store}/${v.id}: izin ekspor Alkitab membatasi agregat ini`,
       );
     return !omit;
   });

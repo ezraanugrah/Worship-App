@@ -85,7 +85,7 @@ export function BackupRecovery({
     }
     if (blob.size > LIMITS.fallback)
       throw new Error(
-        "Browser ini memerlukan File System Access untuk backup di atas 256 MiB.",
+        "Peramban ini memerlukan File System Access untuk cadangan di atas 256 MiB.",
       );
     if (signal.aborted) throw new DOMException("Dibatalkan", "AbortError");
     const url = URL.createObjectURL(blob),
@@ -100,10 +100,10 @@ export function BackupRecovery({
     const picker = (window as any).showSaveFilePicker;
     const handle = picker
       ? picker({
-          suggestedName: "Worship-App-backup.worshipbak",
+          suggestedName: "Worship-App-cadangan.worshipbak",
           types: [
             {
-              description: "Worship-App Backup",
+              description: "Cadangan Worship-App",
               accept: { "application/octet-stream": [".worshipbak"] },
             },
           ],
@@ -115,10 +115,10 @@ export function BackupRecovery({
       if (
         archive.manifest.omissions.length &&
         !window.confirm(
-          `BACKUP PARSIAL: ${archive.manifest.omissions.join("\n")}\nLanjutkan tanpa konten tersebut?`,
+          `CADANGAN PARSIAL: ${archive.manifest.omissions.join("\n")}\nLanjutkan tanpa konten tersebut?`,
         )
       )
-        return "Backup parsial dibatalkan; workspace tidak berubah.";
+        return "Cadangan parsial dibatalkan; ruang kerja tidak berubah.";
       if (target) {
         const writable = await target.createWritable();
         try {
@@ -136,18 +136,18 @@ export function BackupRecovery({
           throw e;
         }
       } else await save(archive.blob, archive.manifest.id, signal);
-      return `${archive.manifest.complete ? "Backup lengkap" : "Backup PARSIAL"} diserahkan ke browser. Buka kembali file melalui Verifikasi; unduhan saja belum membuktikan file tersimpan.`;
+      return `${archive.manifest.complete ? "Cadangan lengkap" : "Cadangan PARSIAL"} diserahkan ke peramban. Buka kembali berkas melalui Verifikasi; unduhan saja belum membuktikan berkas tersimpan.`;
     });
   };
   return (
     <section className="panel settings-panel">
       <div className="panel-title">
-        <span>Backup & Recovery</span>
+        <span>Cadangan & Pemulihan</span>
       </div>
       <div className="settings-content backup-recovery">
         <p>
           {t(
-            "Semua proses lokal dan offline. Backup berisi data pribadi; simpan file di tempat aman. Tidak dienkripsi.",
+            "Semua proses lokal dan offline. Cadangan berisi data pribadi; simpan berkas di tempat aman. Tidak dienkripsi.",
           )}
         </p>
         <button
@@ -155,12 +155,12 @@ export function BackupRecovery({
           disabled={busy}
           onClick={exportBackup}
         >
-          {t("Buat backup .worshipbak")}
+          {t("Buat cadangan .worshipbak")}
         </button>
         <label>
-          {t("File backup")}
+          {t("Berkas cadangan")}
           <input
-            aria-label="File backup"
+            aria-label="Berkas cadangan"
             type="file"
             accept=".worshipbak"
             disabled={busy}
@@ -178,11 +178,11 @@ export function BackupRecovery({
           onClick={() =>
             void run(async (signal) => {
               const a = await services.backup.verify(file!, signal);
-              return `Verifikasi lulus: ${a.rows.length} record; ${a.manifest.complete ? "lengkap" : "PARSIAL: " + a.manifest.omissions.join("; ")}`;
+              return `Verifikasi lulus: ${a.rows.length} data; ${a.manifest.complete ? "lengkap" : "PARSIAL: " + a.manifest.omissions.join("; ")}`;
             })
           }
         >
-          {t("Verifikasi file")}
+          {t("Verifikasi berkas")}
         </button>
         <button
           className="button secondary"
@@ -196,7 +196,7 @@ export function BackupRecovery({
             })
           }
         >
-          {t("Siapkan restore")}
+          {t("Siapkan pemulihan")}
         </button>
         {stage && (
           <>
@@ -204,7 +204,7 @@ export function BackupRecovery({
               {stage.manifest.complete
                 ? t("Arsip lengkap menurut manifest tervalidasi.")
                 : t(
-                    "BACKUP PARSIAL — konten berikut tidak tersedia dalam restore:",
+                    "CADANGAN SEBAGIAN — konten berikut tidak tersedia dalam pemulihan:",
                   )}
             </p>
             {!stage.manifest.complete && (
@@ -215,9 +215,9 @@ export function BackupRecovery({
               </ul>
             )}
             <label>
-              {t("Mode restore")}
+              {t("Mode pemulihan")}
               <select
-                aria-label="Mode restore"
+                aria-label="Mode pemulihan"
                 disabled={busy}
                 value={mode}
                 onChange={(e) => {
@@ -228,10 +228,10 @@ export function BackupRecovery({
               >
                 <option value="fresh">{t("Workspace kosong")}</option>
                 <option value="existing">
-                  {t("Merge · pertahankan data tujuan")}
+                  {t("Gabung · pertahankan data tujuan")}
                 </option>
                 <option value="both">
-                  {t("Merge · simpan keduanya jika aman")}
+                  {t("Gabung · simpan keduanya jika aman")}
                 </option>
               </select>
             </label>
@@ -243,11 +243,11 @@ export function BackupRecovery({
                   const p = await services.restore.preview(stage, mode);
                   setPlan(p);
                   setConfirmed(false);
-                  return "Periksa dampak restore sebelum konfirmasi.";
+                  return "Periksa dampak pemulihan sebelum konfirmasi.";
                 })
               }
             >
-              {t("Tinjau konflik restore")}
+              {t("Tinjau konflik pemulihan")}
             </button>
           </>
         )}
@@ -255,10 +255,10 @@ export function BackupRecovery({
           <>
             <p className="field-help">
               {t(
-                "Konfirmasi menyatakan Anda berhak menyimpan, memproyeksikan dan memulihkan konten ini pada profil tujuan sesuai lisensinya. Merge mempertahankan pengaturan tujuan yang sudah ada. Perubahan tujuan atau End Session mewajibkan preview ulang.",
+                "Konfirmasi menyatakan Anda berhak menyimpan, memproyeksikan dan memulihkan konten ini pada profil tujuan sesuai lisensinya. Gabung mempertahankan pengaturan tujuan yang sudah ada. Perubahan tujuan atau Akhiri Sesi mewajibkan pratinjau ulang.",
               )}
             </p>
-            <div className="backup-impact" aria-label="Dampak restore">
+            <div className="backup-impact" aria-label="Dampak pemulihan">
               <ul>
                 {plan.summary.map((x, i) => (
                   <li key={i}>{x}</li>
@@ -271,7 +271,7 @@ export function BackupRecovery({
                 checked={confirmed}
                 onChange={(e) => setConfirmed(e.target.checked)}
               />
-              {t("Saya memahami dampak restore dan pilihan konflik")}
+              {t("Saya memahami dampak pemulihan dan pilihan konflik")}
             </label>
             <button
               className="button primary"
@@ -282,11 +282,11 @@ export function BackupRecovery({
                   setPlan(null);
                   setConfirmed(false);
                   window.dispatchEvent(new Event("worship-restored"));
-                  return "Restore atomik selesai. Muat ulang aplikasi sebelum mengedit atau Resume; tidak ada output otomatis.";
+                  return "Pemulihan atomik selesai. Muat ulang aplikasi sebelum mengedit atau melanjutkan; tidak ada keluaran otomatis.";
                 })
               }
             >
-              {t("Publikasikan restore")}
+              {t("Jalankan pemulihan")}
             </button>
           </>
         )}
@@ -298,29 +298,29 @@ export function BackupRecovery({
               if (
                 !window.confirm(
                   t(
-                    "End Session: Black, tutup projector milik sesi ini, dan hentikan LIVE. Checkpoint tetap dipertahankan.",
+                    "Akhiri Sesi: layar hitam, tutup proyektor milik sesi ini, dan hentikan tayangan. Titik pulih tetap dipertahankan.",
                   ),
                 )
               )
-                return "End Session dibatalkan.";
+                return "Akhiri Sesi dibatalkan.";
               await presentation.endSession();
               setPlan(null);
               setConfirmed(false);
-              return "Sesi berakhir dan projector ditutup. Restore/repair dapat dipublikasikan setelah validasi.";
+              return "Sesi berakhir dan proyektor ditutup. Pemulihan/perbaikan dapat dipublikasikan setelah validasi.";
             })
           }
         >
-          {t("End Session untuk restore / repair")}
+          {t("Akhiri Sesi untuk pemulihan / perbaikan")}
         </button>
         <p className="field-help">
           {t(
-            "Black bukan End Session. Restore tidak mengaktifkan LIVE. Tutup juga jendela output lama yang tidak dimiliki sesi ini.",
+            "Hitam bukan Akhiri Sesi. Pemulihan tidak mengaktifkan tayangan. Tutup juga jendela keluaran lama yang tidak dimiliki sesi ini.",
           )}
         </p>
         {candidates.map((c) => (
           <div key={c.id}>
             <p>
-              {t("Kandidat recovery")} {c.createdAt}
+              {t("Kandidat pemulihan")} {c.createdAt}
             </p>
             <button
               className="button secondary"
@@ -330,34 +330,34 @@ export function BackupRecovery({
                   if (
                     !window.confirm(
                       t(
-                        "Pilih checkpoint ini untuk tawaran Resume? Checkpoint sebelumnya dipertahankan sebagai kandidat lain; tidak ada Go Live otomatis.",
+                        "Pilih titik pulih ini untuk tawaran Lanjutkan? Titik pulih sebelumnya dipertahankan sebagai kandidat lain; tidak ada Tayangkan otomatis.",
                       ),
                     )
                   )
                     return "Pemilihan dibatalkan";
                   await services.restore.activateCandidate(c.id, true, signal);
                   await presentation.loadRecovery();
-                  return "Kandidat tersedia untuk Resume/Discard eksplisit. Video tetap paused.";
+                  return "Kandidat tersedia untuk Lanjutkan/Buang eksplisit. Video tetap dijeda.";
                 })
               }
             >
-              {t("Pilih kandidat recovery")}
+              {t("Pilih kandidat pemulihan")}
             </button>
           </div>
         ))}
         <hr />
-        <h3>Storage Health</h3>
+        <h3>Kesehatan Penyimpanan</h3>
         <button
           className="button secondary"
           disabled={busy}
           onClick={() =>
             void run(async (signal) => {
               setHealth(await services.health.scan(false, signal));
-              return "Scan metadata selesai; bukan verifikasi semua byte.";
+              return "Periksa metadata selesai; bukan verifikasi semua byte.";
             })
           }
         >
-          {t("Scan metadata")}
+          {t("Periksa metadata")}
         </button>
         <button
           className="button secondary"
@@ -365,11 +365,11 @@ export function BackupRecovery({
           onClick={() =>
             void run(async (signal) => {
               setHealth(await services.health.scan(true, signal));
-              return "Scan integritas penuh selesai.";
+              return "Periksa integritas penuh selesai.";
             })
           }
         >
-          {t("Scan integritas penuh")}
+          {t("Periksa integritas penuh")}
         </button>
         {health && (
           <>
@@ -397,7 +397,7 @@ export function BackupRecovery({
                               ),
                             )
                           )
-                            return "Repair dibatalkan";
+                            return "Perbaikan dibatalkan";
                           await services.health.repair(
                             health.id,
                             f.id,
@@ -405,11 +405,11 @@ export function BackupRecovery({
                             signal,
                           );
                           setHealth(null);
-                          return "Pin diperbaiki secara atomik. Jalankan scan ulang.";
+                          return "Pin diperbaiki secara atomik. Jalankan pemeriksaan ulang.";
                         })
                       }
                     >
-                      {t("Tinjau & konfirmasi repair pin")}
+                      {t("Tinjau & konfirmasi perbaikan pin")}
                     </button>
                   )}
                 </div>
@@ -422,7 +422,7 @@ export function BackupRecovery({
             <h3>{t("Staging tersimpan")}</h3>
             <p>
               {t(
-                "Gangguan tidak memublikasikan data parsial. Verifikasi ulang file untuk melanjutkan; penghapusan staging selalu eksplisit.",
+                "Gangguan tidak memublikasikan data parsial. Verifikasi ulang berkas untuk melanjutkan; penghapusan sementara selalu eksplisit.",
               )}
             </p>
             {stages.map((s) => (
@@ -436,7 +436,7 @@ export function BackupRecovery({
                       if (
                         !window.confirm(
                           t(
-                            "Hapus hanya database staging ini? Workspace tidak dihapus.",
+                            "Hapus hanya database sementara ini? Ruang kerja tidak dihapus.",
                           ),
                         )
                       )
@@ -450,7 +450,7 @@ export function BackupRecovery({
                     })
                   }
                 >
-                  {t("Hapus staging")}
+                  {t("Hapus sementara")}
                 </button>
               </div>
             ))}

@@ -7,7 +7,7 @@ import {
   editLiveText,
 } from "./previewHelpers";
 import { dragToWeek, openWeek } from "./dragHelpers";
-const first = "Original first verse for projector verification.",
+const first = "Original first verse for proyektor verification.",
   chorus = "Original chorus written for software verification.";
 function row(page: Page, title: string) {
   return page.getByTestId("song-row").filter({
@@ -29,7 +29,7 @@ async function song(
       .click();
     await editor
       .getByLabel("Jenis bagian 2", { exact: true })
-      .selectOption("Chorus");
+      .selectOption("Reff");
     await editor.getByLabel("Lirik bagian 2", { exact: true }).fill(chorus);
     // A third part with the first verse again (Verse 1 · Chorus · Verse).
     await editor
@@ -37,7 +37,7 @@ async function song(
       .click();
     await editor.getByLabel("Lirik bagian 3", { exact: true }).fill(first);
   }
-  await expect(editor.getByRole("status")).toHaveText("Tersimpan lokal");
+  await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();
@@ -57,13 +57,15 @@ async function start(page: Page) {
   await prepare(page);
   const output = await openOutput(page);
   await expect(output.locator(".slide-lines")).toHaveCount(0);
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(output.locator(".slide-lines")).toHaveText(first);
   await expect(page.getByTestId("connection-status")).toHaveText("Tersinkron");
   return output;
 }
 async function checkpoint(page: Page) {
-  await expect(page.getByText(/Checkpoint tersimpan · LIVE/)).toBeVisible();
+  await expect(
+    page.getByText(/Titik pulih tersimpan · tayangan/),
+  ).toBeVisible();
 }
 async function seededSchedule(page: Page) {
   await openWeek(page, 1);
@@ -112,43 +114,43 @@ test("two real windows preserve Preview/LIVE isolation and all visibility/naviga
   page,
 }) => {
   const output = await start(page),
-    preview = page.getByRole("region", { name: "Preview workspace" }),
-    live = page.getByRole("region", { name: "LIVE projector control" });
+    preview = page.getByRole("region", { name: "Ruang pratinjau" }),
+    live = page.getByRole("region", { name: "Kontrol layar tayang" });
   // The prepared item (Siap tayang) never reaches the projector by itself.
-  await expect(previewPosition(preview)).toHaveText(/^Slide 1 of/);
+  await expect(previewPosition(preview)).toHaveText(/^Slide 1 dari/);
   await live
-    .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+    .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
     .click();
-  await expect(live).toContainText(/Slide 2 of/);
+  await expect(live).toContainText(/Slide 2 dari/);
   // Edit teks under Live Output changes the slide on the projector at once.
   await editLiveText(page, "Original temporary override.");
   await expect(output.locator(".slide-lines")).toHaveText(
     "Original temporary override.",
   );
-  await page.getByRole("button", { name: "Black", exact: true }).click();
+  await page.getByRole("button", { name: "Hitam", exact: true }).click();
   await expect(output.getByTestId("slide-canvas")).toHaveAttribute(
     "data-mode",
     "black",
   );
   await live
-    .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+    .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
     .click();
   await expect(output.getByTestId("slide-canvas")).toHaveAttribute(
     "data-mode",
     "black",
   );
-  await page.getByRole("button", { name: "Clear Text", exact: true }).click();
+  await page.getByRole("button", { name: "Teks kosong", exact: true }).click();
   await expect(output.getByTestId("slide-canvas")).toHaveAttribute(
     "data-mode",
     "clearText",
   );
   await expect(output.locator(".slide-lines")).toBeHidden();
   // Clicking the pressed Clear Text again returns to normal.
-  await page.getByRole("button", { name: "Clear Text", exact: true }).click();
+  await page.getByRole("button", { name: "Teks kosong", exact: true }).click();
   await expect(output.locator(".slide-lines")).toHaveText(first);
   await expect(output.locator(".slide-lines")).toBeVisible();
   await live
-    .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+    .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
     .isDisabled()
     .then((value) => expect(value).toBe(true));
   await checkpoint(page);
@@ -164,16 +166,16 @@ test("source autosave/deletion, preference changes and Settings navigation never
   await editor
     .getByLabel("Lirik bagian 1", { exact: true })
     .fill("New source text saved during presentation.");
-  await expect(editor.getByRole("status")).toHaveText("Tersimpan lokal");
+  await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();
   await expect(output.locator(".slide-lines")).toHaveText(first);
   await page.getByRole("link", { name: "Pengaturan", exact: true }).click();
-  await page.getByRole("button", { name: "Ocean", exact: true }).click();
+  await page.getByRole("button", { name: "Laut", exact: true }).click();
   await expect(output.locator(".slide-reference")).toHaveClass(/theme-black/);
   await expect(output.locator(".slide-lines")).toHaveText(first);
-  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await page.getByRole("link", { name: "Beranda", exact: true }).click();
   await confirm(page);
   await page
     .getByRole("button", {
@@ -184,11 +186,11 @@ test("source autosave/deletion, preference changes and Settings navigation never
   await expect(row(page, "Projection composition")).toHaveCount(0);
   await expect(output.locator(".slide-lines")).toHaveText(first);
   await page
-    .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+    .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
     .click();
   await expect(output.locator(".slide-lines")).toHaveText(chorus);
   await page
-    .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+    .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
     .click();
   await expect(output.locator(".slide-lines")).toHaveText(first);
 });
@@ -210,24 +212,24 @@ test("scheduled navigation crosses repeated sections and schedule items using fr
     .getByRole("button")
     .first()
     .click();
-  await expect(previewPosition(page)).toHaveText(/ of 4$/);
+  await expect(previewPosition(page)).toHaveText(/ dari 4$/);
   const output = await openOutput(page);
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   for (const text of [first, chorus, first, first]) {
     await expect(output.locator(".slide-lines")).toHaveText(text);
     if (
       text === first &&
       (await page
-        .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+        .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
         .isDisabled())
     )
       break;
     await page
-      .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+      .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
       .click();
   }
   await expect(
-    page.getByRole("button", { name: "Slide berikutnya LIVE", exact: true }),
+    page.getByRole("button", { name: "Slide tayang berikutnya", exact: true }),
   ).toBeDisabled();
 });
 test("projector refresh starts black, receives a fresh snapshot, and close/reopen recovers", async ({
@@ -237,7 +239,7 @@ test("projector refresh starts black, receives a fresh snapshot, and close/reope
   await installProbe(context);
   const output = await start(page);
   await page
-    .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+    .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
     .click();
   await expect(output.locator(".slide-lines")).toHaveText(chorus);
   await output.reload();
@@ -262,7 +264,7 @@ test("a refreshed projector stays black while messages are interrupted; establis
     (window as unknown as { suspendMessages: boolean }).suspendMessages = true;
   });
   await page
-    .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+    .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
     .click();
   await expect(output.locator(".slide-lines")).toHaveText(first);
   await expect(page.getByTestId("connection-status")).toHaveText(
@@ -285,7 +287,9 @@ test("a refreshed projector stays black while messages are interrupted; establis
     (window as unknown as { suspendMessages: boolean }).suspendMessages = false;
     sessionStorage.removeItem("phase3-test-suspend");
   });
-  await page.getByRole("button", { name: "Reconnect", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Sambung ulang", exact: true })
+    .click();
   await expect(output.locator(".slide-lines")).toHaveText(chorus);
 });
 test("duplicate, delayed, wrong-session and wrong-document messages cannot replace the latest frame", async ({
@@ -301,7 +305,7 @@ test("duplicate, delayed, wrong-session and wrong-document messages cannot repla
   );
   const old = messages.at(-1)!;
   await page
-    .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+    .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
     .click();
   await expect(output.locator(".slide-lines")).toHaveText(chorus);
   const latest = await page.evaluate(() =>
@@ -330,21 +334,21 @@ test("operator restart never takes over; explicit Resume restores checkpoint and
   page,
 }) => {
   const output = await start(page);
-  await page.getByRole("button", { name: "Black", exact: true }).click();
+  await page.getByRole("button", { name: "Hitam", exact: true }).click();
   await checkpoint(page);
   await page.reload();
   await expect(
     page.getByRole("region", { name: "Pemulihan presentasi" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Go Live", exact: true }),
+    page.getByRole("button", { name: "Tayangkan", exact: true }),
   ).toBeDisabled();
   await expect(output.getByTestId("slide-canvas")).toHaveAttribute(
     "data-mode",
     "black",
   );
   await page
-    .getByRole("button", { name: "Resume presentasi", exact: true })
+    .getByRole("button", { name: "Lanjutkan presentasi", exact: true })
     .click();
   await expect(
     page.getByRole("region", { name: "Pemulihan presentasi" }),
@@ -354,7 +358,7 @@ test("operator restart never takes over; explicit Resume restores checkpoint and
     "data-mode",
     "black",
   );
-  await page.getByRole("button", { name: "Black", exact: true }).click();
+  await page.getByRole("button", { name: "Hitam", exact: true }).click();
   await expect(newOutput.locator(".slide-lines")).toHaveText(first);
   await checkpoint(page);
   await page.reload();
@@ -363,13 +367,13 @@ test("operator restart never takes over; explicit Resume restores checkpoint and
   ).toBeVisible();
   await confirm(page);
   await page
-    .getByRole("button", { name: "Discard checkpoint", exact: true })
+    .getByRole("button", { name: "Buang titik pulih", exact: true })
     .click();
   await expect(
     page.getByRole("region", { name: "Pemulihan presentasi" }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Slide berikutnya LIVE", exact: true }),
+    page.getByRole("button", { name: "Slide tayang berikutnya", exact: true }),
   ).toBeDisabled();
   const empty = await openOutput(page);
   await expect(empty.locator(".slide-lines")).toHaveCount(0);
@@ -394,10 +398,10 @@ test("checkpoint failure cannot disable emergency Black; checkpoint can be retri
     };
   });
   await page
-    .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+    .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
     .click();
-  await expect(page.getByText(/Checkpoint gagal:/)).toBeVisible();
-  await page.getByRole("button", { name: "Black", exact: true }).click();
+  await expect(page.getByText(/Titik pulih gagal:/)).toBeVisible();
+  await page.getByRole("button", { name: "Hitam", exact: true }).click();
   await expect(output.getByTestId("slide-canvas")).toHaveAttribute(
     "data-mode",
     "black",
@@ -408,7 +412,7 @@ test("checkpoint failure cannot disable emergency Black; checkpoint can be retri
     ).restoreCheckpoint(),
   );
   await page
-    .getByRole("button", { name: "Coba checkpoint lagi", exact: true })
+    .getByRole("button", { name: "Coba simpan titik pulih lagi", exact: true })
     .click();
   await checkpoint(page);
 });
@@ -435,7 +439,9 @@ test("fullscreen/popup denial and BroadcastChannel fallback remain actionable", 
     return true;
   });
   expect(original).toBe(true);
-  await page.getByRole("button", { name: "Reconnect", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Sambung ulang", exact: true })
+    .click();
   await expect(page.getByText(/Popup diblokir/)).toBeVisible();
   await page.evaluate(() => {
     window.open = (
@@ -443,19 +449,19 @@ test("fullscreen/popup denial and BroadcastChannel fallback remain actionable", 
     ).originalOpen;
   });
   const output = await openOutput(page);
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(output.locator(".slide-lines")).toHaveText(first);
   await page
-    .getByRole("button", { name: "Fullscreen Projector", exact: true })
+    .getByRole("button", { name: "Layar penuh proyektor", exact: true })
     .click();
-  await expect(output.getByRole("status")).toContainText("Fullscreen ditolak");
+  await expect(output.getByRole("status")).toContainText("Layar penuh ditolak");
   await expect(output.locator(".slide-lines")).toHaveText(first);
 });
 test("presentation shortcuts never intercept source or LIVE text editing", async ({
   page,
 }) => {
   const output = await start(page),
-    live = page.getByRole("region", { name: "LIVE projector control" });
+    live = page.getByRole("region", { name: "Kontrol layar tayang" });
   await page.getByLabel("Cari musik").fill("b");
   await page.keyboard.press("b");
   await expect(output.getByTestId("slide-canvas")).toHaveAttribute(
@@ -477,7 +483,7 @@ test("presentation shortcuts never intercept source or LIVE text editing", async
     "normal",
   );
   await openTextEditor(page);
-  await page.getByLabel("Teks slide LIVE", { exact: true }).focus();
+  await page.getByLabel("Teks slide tayangan", { exact: true }).focus();
   await page.keyboard.press("c");
   await expect(output.getByTestId("slide-canvas")).toHaveAttribute(
     "data-mode",
@@ -493,12 +499,12 @@ test("secondary operator and projector never acquire presentation authority or m
   await secondary.goto("/");
   await expect(
     secondary.getByRole("button", {
-      name: "Reconnect",
+      name: "Sambung ulang",
       exact: true,
     }),
   ).toBeDisabled();
   await expect(
-    secondary.getByRole("button", { name: "Go Live", exact: true }),
+    secondary.getByRole("button", { name: "Tayangkan", exact: true }),
   ).toBeDisabled();
   await page.close();
   await output.reload();
@@ -508,7 +514,10 @@ test("secondary operator and projector never acquire presentation authority or m
   );
   await secondary.reload();
   await expect(
-    secondary.getByRole("button", { name: "Resume presentasi", exact: true }),
+    secondary.getByRole("button", {
+      name: "Lanjutkan presentasi",
+      exact: true,
+    }),
   ).toBeEnabled();
 });
 test("two windows run, refresh, reconnect and recover checkpoints fully offline", async ({
@@ -523,10 +532,10 @@ test("two windows run, refresh, reconnect and recover checkpoints fully offline"
   await context.setOffline(true);
   await prepare(page);
   const output = await openOutput(page);
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(output.locator(".slide-lines")).toHaveText(first);
   await page
-    .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+    .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
     .click();
   await expect(output.locator(".slide-lines")).toHaveText(chorus);
   await output.reload();
@@ -534,10 +543,10 @@ test("two windows run, refresh, reconnect and recover checkpoints fully offline"
   await checkpoint(page);
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Resume presentasi", exact: true }),
+    page.getByRole("button", { name: "Lanjutkan presentasi", exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Resume presentasi", exact: true })
+    .getByRole("button", { name: "Lanjutkan presentasi", exact: true })
     .click();
   const recovered = await openOutput(page);
   await expect(recovered.locator(".slide-lines")).toHaveText(chorus);
@@ -582,16 +591,16 @@ test("loss of writer ownership disables every LIVE command and retains the proje
     );
   });
   await expect(
-    page.getByRole("button", { name: "Black", exact: true }),
+    page.getByRole("button", { name: "Hitam", exact: true }),
   ).toBeDisabled();
   await expect(
-    page.getByRole("button", { name: "Go Live", exact: true }),
+    page.getByRole("button", { name: "Tayangkan", exact: true }),
   ).toBeDisabled();
   await expect(
-    page.getByRole("button", { name: "Slide berikutnya LIVE", exact: true }),
+    page.getByRole("button", { name: "Slide tayang berikutnya", exact: true }),
   ).toBeDisabled();
   await expect(
-    page.getByRole("button", { name: "Reconnect", exact: true }),
+    page.getByRole("button", { name: "Sambung ulang", exact: true }),
   ).toBeDisabled();
   await expect(output.locator(".slide-lines")).toHaveText(first);
 });

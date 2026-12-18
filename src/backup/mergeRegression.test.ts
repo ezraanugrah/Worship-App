@@ -163,7 +163,7 @@ it("aggregate regression: conflicting children cannot bypass unsafe override rej
   for (const mode of ["existing", "both"] as const)
     await expect(
       makePlan(source, destination, mode, "unused", "unused"),
-    ).rejects.toThrow("signature");
+    ).rejects.toThrow("sidik");
 });
 it("aggregate regression: equal graphs reuse identities and preserve compatible overrides unchanged", async () => {
   const { source, destination } = fixture();

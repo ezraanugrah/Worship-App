@@ -158,27 +158,27 @@ export function LiveControls({
     );
   const duration =
     frame?.kind === "media" ? (frame.media.duration ?? 0) : undefined;
-  // Projector playback in the footer, like "Slide 1 of 1" under Preview.
+  // Projector playback in the footer, like "Slide 1 dari 1" under Preview.
   const playbackStatus = live?.playback
     ? state.playbackFeedback?.frameId === live.playback.frameId
-      ? `${state.playbackFeedback.paused ? "Paused" : "Playing"} · ${clock(state.playbackFeedback.position)}${duration ? ` / ${clock(duration)}` : ""}${state.playbackFeedback.error ? ` · ${t(state.playbackFeedback.error)}` : ""}`
-      : t("Menunggu status playback proyektor")
+      ? `${state.playbackFeedback.paused ? "Dijeda" : "Diputar"} · ${clock(state.playbackFeedback.position)}${duration ? ` / ${clock(duration)}` : ""}${state.playbackFeedback.error ? ` · ${t(state.playbackFeedback.error)}` : ""}`
+      : t("Menunggu status pemutaran proyektor")
     : live?.backgroundPlayback
       ? state.backgroundFeedback?.frameId === live.backgroundPlayback.frameId
-        ? `Background ${state.backgroundFeedback.paused ? "Paused" : "Playing"} · ${clock(state.backgroundFeedback.position)}${state.backgroundFeedback.error ? ` · ${t(state.backgroundFeedback.error)}` : ""}`
-        : `Background ${live.backgroundPlayback.paused ? "Paused" : t("Play diminta")}`
+        ? `Latar ${state.backgroundFeedback.paused ? "Dijeda" : "Diputar"} · ${clock(state.backgroundFeedback.position)}${state.backgroundFeedback.error ? ` · ${t(state.backgroundFeedback.error)}` : ""}`
+        : `Latar ${live.backgroundPlayback.paused ? "Dijeda" : t("Putar diminta")}`
       : "";
   return (
     <section
       className="panel live"
-      aria-label="LIVE projector control"
+      aria-label="Kontrol layar tayang"
       data-staged={staged ? "true" : undefined}
       ref={region}
       tabIndex={0}
     >
       <div className="pane-head">
         <h2 className="pane-title">
-          Live Output
+          Layar Tayang
           <span className="pane-subject">
             {shown
               ? ` - ${shown.deck.frames[shown.index]?.title || shown.deck.label}`
@@ -189,10 +189,10 @@ export function LiveControls({
               className="staged-badge"
               data-testid="staged-badge"
               title={t(
-                "Belum tampil di proyektor. Klik Go Live untuk menampilkannya.",
+                "Belum tampil di proyektor. Klik Tayangkan untuk menampilkannya.",
               )}
             >
-              {t("Belum tayang · klik Go Live")}
+              {t("Belum tayang · klik Tayangkan")}
             </span>
           )}
         </h2>
@@ -203,7 +203,7 @@ export function LiveControls({
           }
           data-testid="connection-status"
           title={t(
-            "Fullscreen: {fs} · Mode: {mode} · Dikirim {sent} · Dirender {shown} · Shortcut ← → PgUp PgDn Space B C",
+            "Layar penuh: {fs} · Mode: {mode} · Dikirim {sent} · Dirender {shown} · Pintasan ← → PgUp PgDn Spasi B C",
             {
               fs: state.connection.fullscreen ? t("aktif") : t("tidak aktif"),
               mode: live?.mode ?? "black",
@@ -246,7 +246,7 @@ export function LiveControls({
         <div className="output-foot">
           <span>
             {shown
-              ? `Slide ${shown.index + 1} of ${shown.deck.frames.length}${
+              ? `Slide ${shown.index + 1} dari ${shown.deck.frames.length}${
                   !staged && live?.mode === "black"
                     ? " · BLACK"
                     : !staged && live?.mode === "clearText"
@@ -258,7 +258,7 @@ export function LiveControls({
           <div className="step-buttons">
             <button
               className="step"
-              aria-label="Slide sebelumnya LIVE"
+              aria-label="Slide tayang sebelumnya"
               disabled={!editable || !shown || shown.index === 0}
               onClick={() => step(-1)}
             >
@@ -266,7 +266,7 @@ export function LiveControls({
             </button>
             <button
               className="step"
-              aria-label="Slide berikutnya LIVE"
+              aria-label="Slide tayang berikutnya"
               disabled={
                 !editable ||
                 !shown ||
@@ -279,12 +279,12 @@ export function LiveControls({
           </div>
           <label
             className="foot-range"
-            title={t("Ukuran font lirik (semua slide)")}
+            title={t("Ukuran huruf lirik (semua slide)")}
           >
             {t("Ukuran")}
             <input
               type="range"
-              aria-label="Ukuran font LIVE"
+              aria-label="Ukuran huruf tayangan"
               min="1"
               max="100"
               value={size}
@@ -297,11 +297,14 @@ export function LiveControls({
             />
             <output>{size}%</output>
           </label>
-          <label className="foot-range" title={t("Tebal outline hitam lirik")}>
-            Outline
+          <label
+            className="foot-range"
+            title={t("Tebal garis tepi hitam lirik")}
+          >
+            Garis tepi
             <input
               type="range"
-              aria-label="Outline LIVE"
+              aria-label="Garis tepi tayangan"
               min="1"
               max="100"
               value={outline}
@@ -327,7 +330,7 @@ export function LiveControls({
             {t("Terang")}
             <input
               type="range"
-              aria-label="Kecerahan latar LIVE"
+              aria-label="Kecerahan latar tayangan"
               min={BRIGHTNESS_MIN}
               max={BRIGHTNESS_MAX}
               step={5}
@@ -353,10 +356,10 @@ export function LiveControls({
                 : frame.kind === "media"
                   ? t("Slide media tidak punya teks")
                   : frame.kind === "scripture"
-                    ? t("Teks Scripture baca-saja")
+                    ? t("Teks Alkitab baca-saja")
                     : staged
-                      ? t("Ubah teks slide ini sebelum Go Live")
-                      : t("Ubah teks slide yang sedang LIVE")
+                      ? t("Ubah teks slide ini sebelum Tayangkan")
+                      : t("Ubah teks slide yang sedang tayang")
             }
             disabled={!editable || !textFrame}
             onClick={openEditor}
@@ -380,23 +383,23 @@ export function LiveControls({
             <fieldset
               className="slot-controls"
               disabled={!editable}
-              aria-label="Background LIVE controls"
+              aria-label="Kontrol latar tayangan"
             >
               <button
                 className="button secondary"
                 disabled={live.mode === "black"}
                 title={t(
-                  "Background video tanpa suara. Setelah refresh/recovery perlu Play lagi.",
+                  "Video latar tanpa suara. Setelah dimuat ulang atau dipulihkan, putar lagi.",
                 )}
                 onClick={() => run(() => controller.background(false))}
               >
-                Play background LIVE
+                Putar latar
               </button>
               <button
                 className="button secondary"
                 onClick={() => run(() => controller.background(true))}
               >
-                Pause background LIVE
+                Jeda latar
               </button>
               <span className="field-help">{t("silent")}</span>
             </fieldset>
@@ -405,25 +408,25 @@ export function LiveControls({
             <fieldset
               className="slot-controls"
               disabled={!editable}
-              aria-label="Video LIVE controls"
+              aria-label="Kontrol video tayangan"
             >
               <button
                 className="button secondary"
                 disabled={live.mode === "black"}
                 onClick={() => run(() => controller.video({ paused: false }))}
               >
-                Play LIVE
+                Putar video
               </button>
               <button
                 className="button secondary"
                 onClick={() => run(() => controller.video({ paused: true }))}
               >
-                Pause LIVE
+                Jeda video
               </button>
               <label>
                 <input
                   type="checkbox"
-                  aria-label="Loop LIVE"
+                  aria-label="Ulangi video"
                   checked={live.playback.loop}
                   onChange={(e) =>
                     run(() => controller.video({ loop: e.target.checked }))
@@ -434,7 +437,7 @@ export function LiveControls({
               <label>
                 <input
                   type="checkbox"
-                  aria-label="Mute LIVE"
+                  aria-label="Bisukan video"
                   checked={live.playback.muted}
                   onChange={(e) =>
                     run(() => controller.video({ muted: e.target.checked }))
@@ -445,12 +448,12 @@ export function LiveControls({
               <label className="slot-volume">
                 <input
                   type="range"
-                  aria-label="Volume LIVE"
+                  aria-label="Volume video"
                   min="0"
                   max="200"
                   step="5"
                   title={t(
-                    "Volume LIVE. Di atas 100% = penguat volume (suara bisa pecah jika video sudah keras)",
+                    "Volume video. Di atas 100% = penguat volume (suara bisa pecah jika video sudah keras)",
                   )}
                   value={live.playback.volume * 100}
                   onChange={(e) =>
@@ -483,11 +486,11 @@ export function LiveControls({
             className="edit-dialog"
             role="dialog"
             aria-modal="true"
-            aria-label="Edit teks LIVE"
+            aria-label="Edit teks tayangan"
           >
             <div className="pane-head">
               <h3 className="pane-title">
-                {t("Edit teks LIVE")}
+                {t("Edit teks tayangan")}
                 <span className="pane-subject">
                   {` - ${frame.title} · ${frame.label}`}
                 </span>
@@ -503,7 +506,7 @@ export function LiveControls({
             <fieldset className="slide-editor" disabled={!editable}>
               <textarea
                 autoFocus
-                aria-label="Teks slide LIVE"
+                aria-label="Teks slide tayangan"
                 maxLength={30000}
                 rows={Math.min(10, Math.max(4, text.split("\n").length + 1))}
                 value={text}
@@ -518,20 +521,20 @@ export function LiveControls({
                     void applyEdit(shown.deck.pages[frame.page].text)
                   }
                 >
-                  Reset
+                  Atur ulang
                 </button>
                 <button
                   className="button primary"
                   disabled={text === frameText(shown.deck, shown.index)}
                   onClick={() => void applyEdit(text)}
                 >
-                  {staged ? t("Terapkan") : t("Terapkan ke Live")}
+                  {staged ? t("Terapkan") : t("Terapkan ke tayangan")}
                 </button>
               </div>
               <p className="field-help edit-note">
                 {staged
                   ? t(
-                      "Belum tayang: tampil di proyektor setelah Go Live. Hanya slide ini; lagu di Musik tidak berubah.",
+                      "Belum tayang: tampil di proyektor setelah Tayangkan. Hanya slide ini; lagu di Musik tidak berubah.",
                     )
                   : t(
                       "Langsung tampil di layar jemaat. Hanya slide ini; lagu di Musik tidak berubah.",

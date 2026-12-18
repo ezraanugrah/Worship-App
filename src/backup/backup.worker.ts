@@ -5,7 +5,7 @@ self.onmessage = async (event: MessageEvent<{ file: Blob }>) => {
     const archive = await decodeArchive(event.data.file);
     await validateRows(archive.rows);
     if (portableRows(archive.rows).omissions.length)
-      throw new Error("Arsip mengandung Scripture tanpa izin ekspor");
+      throw new Error("Arsip mengandung Alkitab tanpa izin ekspor");
     self.postMessage({ archive });
   } catch (e) {
     self.postMessage({ error: (e as Error).message });

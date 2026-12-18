@@ -4,8 +4,8 @@ import { previewReady } from "./previewHelpers";
 // A projector window that never answers (seen on another laptop: "Menunggu
 // render", "Tidak merespons", "Handshake belum berhasil") must not leave Go
 // Live stuck: Worship-App loads that window again by itself, and Reconnect does too.
-const title = "Handshake composition";
-const verse = "Original verse written for the handshake test.";
+const title = "Sambungan composition";
+const verse = "Original verse written for the sambungan test.";
 
 async function song(page: Page) {
   await page.getByRole("tab", { name: /Lagu/ }).click();
@@ -13,7 +13,7 @@ async function song(page: Page) {
   const editor = page.getByRole("region", { name: "Editor lagu" });
   await editor.getByLabel("Judul lagu", { exact: true }).fill(title);
   await editor.getByLabel("Lirik bagian 1", { exact: true }).fill(verse);
-  await expect(editor.getByRole("status")).toHaveText("Tersimpan lokal");
+  await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();
@@ -66,7 +66,7 @@ test("a projector window that never answers is loaded again by itself and Go Liv
   await silentProjector(page, 1);
   await song(page);
   const popup = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   const output = await popup;
   await expect(page.getByTestId("connection-status")).toHaveText("Membuka");
   await expect(page.getByTestId("connection-status")).toHaveText("Tersinkron", {
@@ -74,7 +74,7 @@ test("a projector window that never answers is loaded again by itself and Go Liv
   });
   await expect(output.locator(".slide-lines")).toHaveText(verse);
   // No stale "handshake failed" message once the window answered.
-  await expect(page.getByText(/Handshake belum berhasil/)).toHaveCount(0);
+  await expect(page.getByText(/Sambungan belum berhasil/)).toHaveCount(0);
 });
 
 test("after the automatic reloads, Reconnect loads the silent projector window again", async ({
@@ -85,13 +85,13 @@ test("after the automatic reloads, Reconnect loads the silent projector window a
   await silentProjector(page, 3);
   await song(page);
   const popup = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   const output = await popup;
   await expect(page.getByTestId("connection-status")).toHaveText(
     "Tidak merespons",
     { timeout: 45000 },
   );
-  await expect(page.getByText(/Handshake belum berhasil/)).toBeVisible();
+  await expect(page.getByText(/Sambungan belum berhasil/)).toBeVisible();
   // The message says what Worship-App found in the projector window.
   await expect(
     page.getByText(/Diagnosis: versi \w+, terkirim \d+, diterima 0/),
@@ -100,12 +100,14 @@ test("after the automatic reloads, Reconnect loads the silent projector window a
   await expect(
     output.getByText(/menunggu jendela utama Worship-App/),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Reconnect", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Sambung ulang", exact: true })
+    .click();
   await expect(page.getByTestId("connection-status")).toHaveText("Tersinkron", {
     timeout: 15000,
   });
   await expect(output.locator(".slide-lines")).toHaveText(verse);
-  await expect(page.getByText(/Handshake belum berhasil/)).toHaveCount(0);
+  await expect(page.getByText(/Sambungan belum berhasil/)).toHaveCount(0);
 });
 
 test("when the projector window never answered, a waiting new version installs itself", async ({
@@ -116,7 +118,7 @@ test("when the projector window never answered, a waiting new version installs i
   await silentProjector(page, 3);
   await song(page);
   const popup = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await popup;
   await expect(page.getByTestId("connection-status")).toHaveText(
     "Tidak merespons",

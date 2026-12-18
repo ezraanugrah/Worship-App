@@ -99,7 +99,7 @@ describe("controller.command applies shortcuts safely", () => {
       id: "chorus",
       type: "Chorus",
       label: "Chorus",
-      text: "Original chorus for shortcut tests.",
+      text: "Original chorus for pintasan tests.",
     });
     input.order = [input.sections[0].id, "chorus"];
     await repo.createSong("song", input);

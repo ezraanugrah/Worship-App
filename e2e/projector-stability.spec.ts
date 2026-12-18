@@ -4,9 +4,9 @@ import { APPLY_THEME, createTheme } from "./themeHelpers";
 
 // v0.7.1 regression tests for the dual-display audit (H1–H4).
 // Three slides, so a key applied twice would visibly skip a slide.
-const first = "Original first verse for projector stability.",
-  chorus = "Original chorus written for projector stability.",
-  bridge = "Original bridge written for projector stability.";
+const first = "Original first verse for proyektor stability.",
+  chorus = "Original chorus written for proyektor stability.",
+  bridge = "Original bridge written for proyektor stability.";
 const title = "Stability composition";
 
 function row(page: Page) {
@@ -25,16 +25,16 @@ async function song(page: Page) {
     .click();
   await editor
     .getByLabel("Jenis bagian 2", { exact: true })
-    .selectOption("Chorus");
+    .selectOption("Reff");
   await editor.getByLabel("Lirik bagian 2", { exact: true }).fill(chorus);
   await editor
     .getByRole("button", { name: "Tambah bagian", exact: true })
     .click();
   await editor
     .getByLabel("Jenis bagian 3", { exact: true })
-    .selectOption("Bridge");
+    .selectOption("Jembatan");
   await editor.getByLabel("Lirik bagian 3", { exact: true }).fill(bridge);
-  await expect(editor.getByRole("status")).toHaveText("Tersimpan lokal");
+  await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();
@@ -49,14 +49,16 @@ async function prepare(page: Page) {
 }
 async function openOutput(page: Page) {
   const popup = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "Reconnect", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Sambung ulang", exact: true })
+    .click();
   const output = await popup;
   await expect(output.getByTestId("projector")).toBeVisible();
   await expect(page.getByTestId("connection-status")).toHaveText("Tersinkron");
   return output;
 }
 async function goLive(page: Page) {
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(page.getByTestId("connection-status")).toHaveText("Tersinkron");
 }
 async function start(page: Page) {
@@ -122,7 +124,7 @@ test("H1/M2: the audience never keeps seeing the Fullscreen control or the mouse
     shell = output.getByTestId("projector");
   await goLive(page);
   await expect(lines(output)).toHaveText(first);
-  await output.getByRole("button", { name: "Fullscreen proyektor" }).click();
+  await output.getByRole("button", { name: "Layar penuh proyektor" }).click();
   await output.mouse.move(40, 600);
   // Controls fade 1.5 s after the last pointer move, even though the button was clicked.
   await expect(actions).toHaveCSS("opacity", "0", { timeout: 5000 });
@@ -156,7 +158,7 @@ test("H2: LIVE keeps the operator and audience displays awake, and not before", 
   await expect.poll(async () => (await wake(output)).active).toBe(1);
   // Black is still part of the LIVE session: the screen stays awake.
   await page
-    .getByRole("button", { name: "Black", exact: true })
+    .getByRole("button", { name: "Hitam", exact: true })
     .first()
     .click();
   await expect(mode(output)).toHaveAttribute("data-mode", "black");
@@ -196,19 +198,19 @@ test("H3: a background image is verified once by the projector, not on every sli
     );
   const initial = await reads();
   expect(initial).toBeGreaterThan(0);
-  const live = page.getByRole("region", { name: "LIVE projector control" });
+  const live = page.getByRole("region", { name: "Kontrol layar tayang" });
   await live
-    .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+    .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
     .click();
   await expect(themed).toHaveText(chorus);
   await expect(page.getByTestId("connection-status")).toHaveText("Tersinkron");
   await live
-    .getByRole("button", { name: "Slide sebelumnya LIVE", exact: true })
+    .getByRole("button", { name: "Slide tayang sebelumnya", exact: true })
     .click();
   await expect(themed).toHaveText(first);
-  await page.getByRole("button", { name: "Clear Text", exact: true }).click();
+  await page.getByRole("button", { name: "Teks kosong", exact: true }).click();
   await expect(mode(output)).toHaveAttribute("data-mode", "clearText");
-  await page.getByRole("button", { name: "Clear Text", exact: true }).click();
+  await page.getByRole("button", { name: "Teks kosong", exact: true }).click();
   await expect(themed).toHaveText(first);
   await expect(page.getByTestId("connection-status")).toHaveText("Tersinkron");
   expect(await reads()).toBe(initial);
@@ -297,6 +299,6 @@ test("H4: keys pressed in the focused projector window control LIVE through the 
   await expect(mode(output)).toHaveAttribute("data-mode", "normal");
   // The operator remains the only authority: its LIVE state followed the keys.
   await expect(
-    page.getByRole("region", { name: "LIVE projector control" }),
+    page.getByRole("region", { name: "Kontrol layar tayang" }),
   ).toBeVisible();
 });

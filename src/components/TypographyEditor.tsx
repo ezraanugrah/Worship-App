@@ -32,7 +32,7 @@ export function TypographyEditor({
     <div className="typography-editor">
       <p className="field-help typography-note">
         {t(
-          "Lirik selalu Extra Bold, putih, dengan outline hitam. Font, ukuran, dan tebal outline diatur di Pengaturan › Tipografi lirik atau di bawah Live Output, untuk semua tema. Di sini hanya posisi dan bayangan teks.",
+          "Lirik selalu sangat tebal, putih, dengan garis tepi hitam. Huruf, ukuran, dan tebal garis tepi diatur di Pengaturan › Tipografi lirik atau di bawah Layar Tayang, untuk semua tema. Di sini hanya posisi dan bayangan teks.",
         )}
       </p>
       <label>

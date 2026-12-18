@@ -87,7 +87,7 @@ async function addSong(page: Page, title: string) {
   await editor
     .getByLabel("Lirik bagian 1", { exact: true })
     .fill("Lirik sintetis untuk uji sinkron.");
-  await expect(editor.getByRole("status")).toHaveText("Tersimpan lokal");
+  await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();
@@ -162,7 +162,7 @@ test("media and themes follow the same account to the other laptop", async ({
     "Sinkron (tim@gereja.id): Tersinkron",
   );
   await a.page
-    .getByLabel("File media", { exact: true })
+    .getByLabel("Berkas media", { exact: true })
     .setInputFiles(await imageFile(a.page, "altar-sinkron.png", "#3a7bd5"));
   await expect(
     a.page.getByRole("button", {
@@ -170,7 +170,7 @@ test("media and themes follow the same account to the other laptop", async ({
       exact: true,
     }),
   ).toBeVisible();
-  await a.page.getByLabel("File media", { exact: true }).setInputFiles({
+  await a.page.getByLabel("Berkas media", { exact: true }).setInputFiles({
     ...(await videoFile(a.page)),
     name: "pujian-sinkron.webm",
   });
@@ -226,7 +226,7 @@ test("media and themes follow the same account to the other laptop", async ({
     .click();
   await a.page.getByRole("tab", { name: "Media", exact: true }).click();
   await expect(a.page.getByTestId("media-sync")).toHaveText(
-    "Media hanya ada di laptop ini sampai Anda masuk di Songs › Sinkron antar laptop.",
+    "Media hanya ada di laptop ini sampai Anda masuk di Lagu › Sinkron antar laptop.",
   );
   // The copy on B is a real, readable picture (checked chunk by chunk).
   await b.page.getByRole("tab", { name: "Media", exact: true }).click();
@@ -289,16 +289,16 @@ test("Terang is each laptop's own: brightening on one laptop leaves the other's 
     await theme.click();
     await page.getByRole("button", { name: APPLY_THEME, exact: true }).click();
     const control = page.getByRole("region", {
-      name: "LIVE projector control",
+      name: "Kontrol layar tayang",
     });
     await expect(control.locator(".themed-lines")).toBeVisible();
     await expect(control.getByTestId("live-brightness")).toHaveText("65%");
-    await page.getByRole("button", { name: "Go Live", exact: true }).click();
+    await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
     await expect(p.locator(".themed-lines")).toBeVisible();
     await expect(p.locator(".theme-dim")).toHaveCSS("opacity", "0.35");
     return {
       p,
-      slider: control.getByLabel("Kecerahan latar LIVE", { exact: true }),
+      slider: control.getByLabel("Kecerahan latar tayangan", { exact: true }),
       shown: control.getByTestId("live-brightness"),
     };
   }
@@ -368,11 +368,13 @@ test("Jadwal Ibadah: songs put in Week 1 on one laptop show in Week 1 on the oth
     .toBe(2);
   // Laptop B: Week 1 fills by itself; its own active Week is not changed.
   await openWeek(b.page, 2);
-  const weeks = b.page.getByRole("list", { name: "Playlist Jadwal" });
-  await expect(weeks.getByRole("button", { name: /^Week 1 2$/ })).toBeVisible({
-    timeout: 30000,
-  });
-  await expect(activeSchedule(b.page)).toHaveText("Jadwal Ibadah - Week 2");
+  const weeks = b.page.getByRole("list", { name: "Daftar Jadwal" });
+  await expect(weeks.getByRole("button", { name: /^Minggu 1 2$/ })).toBeVisible(
+    {
+      timeout: 30000,
+    },
+  );
+  await expect(activeSchedule(b.page)).toHaveText("Jadwal Ibadah - Minggu 2");
   await openWeek(b.page, 1);
   await expect(b.page.getByTestId("schedule-item")).toHaveText([
     /Kasih Setia Jadwal/,

@@ -22,7 +22,7 @@ export function PreviewWorkspace({
   // This line only says what Go Live will show; slides are stepped and text
   // is edited under Live Output, the slide to start on is picked in the list.
   return (
-    <section className="prepare-bar" aria-label="Preview workspace">
+    <section className="prepare-bar" aria-label="Ruang pratinjau">
       <div className="prepare-line">
         <span className="prepare-label">{t("Siap tayang")}</span>
         <span
@@ -35,7 +35,7 @@ export function PreviewWorkspace({
         </span>
         <span data-testid="preview-position" className="prepare-position">
           {preview
-            ? `Slide ${preview.index + 1} of ${preview.deck.frames.length}`
+            ? `Slide ${preview.index + 1} dari ${preview.deck.frames.length}`
             : ""}
         </span>
         {state.preparing && (
@@ -47,7 +47,7 @@ export function PreviewWorkspace({
       {state.sourceChanged && (
         <p className="save-message">
           {t(
-            "Sumber berubah/dihapus. Item siap tayang dan LIVE tidak diperbarui otomatis. Pilih ulang materi untuk menyiapkan versi baru.",
+            "Sumber berubah/dihapus. Item siap tayang dan tayangan tidak diperbarui otomatis. Pilih ulang materi untuk menyiapkan versi baru.",
           )}
         </p>
       )}

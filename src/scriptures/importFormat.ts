@@ -136,7 +136,7 @@ export function validateDataset(
     typeof value.integrity.contentHash !== "string" ||
     !hashPattern.test(value.integrity.contentHash)
   )
-    fail("integrity SHA-256 tidak valid.");
+    fail("integritas SHA-256 tidak valid.");
   if (
     !Array.isArray(value.books) ||
     !value.books.length ||
@@ -258,13 +258,13 @@ export async function verifyDataset(value: unknown) {
 export async function parseDataset(
   bytes: Uint8Array,
 ): Promise<PreparedDataset> {
-  if (bytes.byteLength > FILE_LIMIT) fail("file melebihi 32 MiB.");
+  if (bytes.byteLength > FILE_LIMIT) fail("berkas melebihi 32 MiB.");
   let value: unknown;
   try {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     value = JSON.parse(text);
   } catch {
-    fail("file harus JSON UTF-8 yang valid.");
+    fail("berkas harus JSON UTF-8 yang valid.");
   }
   const dataset = await verifyDataset(value);
   return {

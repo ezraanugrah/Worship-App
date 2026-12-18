@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { move, type Schedule, type Workspace } from "../domain/models";
 import { SONG_DRAG_TYPE } from "./SongsLibrary";
-import { weekName } from "../domain/weeks";
+import { scheduleLabel, weekName } from "../domain/weeks";
 import { AssetThumbnail, MEDIA_DRAG_TYPE } from "./MediaLibrary";
 
 /** A slide of the item open in Preview (listed in the Lirik column). */
@@ -129,10 +129,10 @@ export function SchedulePanel({
         e.preventDefault();
         if (song) {
           onAddSong(schedule ?? null, song);
-          setAnnouncement(t("Lagu ditambahkan ke Week."));
+          setAnnouncement(t("Lagu ditambahkan ke jadwal."));
         } else {
           onAddMedia(schedule ?? null, media);
-          setAnnouncement(t("Media ditambahkan ke Week."));
+          setAnnouncement(t("Media ditambahkan ke jadwal."));
         }
       }}
     >
@@ -140,7 +140,7 @@ export function SchedulePanel({
         <h2 className="pane-title">
           {t("Jadwal Ibadah")}
           <span className="pane-subject">
-            {` - ${schedule?.name ?? weekName(1)}`}
+            {` - ${scheduleLabel(schedule?.name ?? weekName(1))}`}
           </span>
         </h2>
         <div className="pane-actions">
@@ -159,7 +159,7 @@ export function SchedulePanel({
       </div>
       <div className="pane-body schedule-list" data-testid="week-drop-zone">
         <div className="drop-hint" aria-hidden="true">
-          {t("Lepas di sini")} → {schedule?.name ?? weekName(1)}
+          {t("Lepas di sini")} → {scheduleLabel(schedule?.name ?? weekName(1))}
         </div>
         {!schedule || schedule.itemIds.length === 0 ? (
           <div className="empty-schedule">
@@ -169,7 +169,7 @@ export function SchedulePanel({
             <h3>{t("Tarik lagu dari Musik ke sini")}</h3>
             <p>
               {t(
-                "Pilih Week 1–4 di tab Songs · media dari tab Media juga bisa",
+                "Pilih Minggu 1–4 di tab Lagu · media dari tab Media juga bisa",
               )}
             </p>
           </div>
@@ -202,11 +202,11 @@ export function SchedulePanel({
               const open = itemId === openItemId;
               const detail =
                 item?.type === "media"
-                  ? t("Media · {n} halaman/frame", {
+                  ? t("Media · {n} halaman/bingkai", {
                       n: item.media.pages.length,
                     })
                   : item?.type === "scripture"
-                    ? t("Scripture · {n} ayat", {
+                    ? t("Alkitab · {n} ayat", {
                         n: item.selection.verseIds.length,
                       })
                     : song

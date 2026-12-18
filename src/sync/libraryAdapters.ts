@@ -129,8 +129,8 @@ export function scheduleRepo(
       if (missing.size)
         return {
           waiting: missing.has("Alkitab")
-            ? `Week ${n} menunggu Alkitab: pasang di tab Scriptures.`
-            : `Week ${n} menunggu ${[...missing].join(", ")} sampai di laptop ini.`,
+            ? `Minggu ${n} menunggu Alkitab: pasang di tab Alkitab.`
+            : `Minggu ${n} menunggu ${[...missing].join(", ")} sampai di laptop ini.`,
         };
       await songs.applyRemoteWeek(n, out);
       return {};

@@ -17,7 +17,7 @@ export function openProjector(
     controller.report(
       new Error(
         t(
-          "Jendela proyektor terbuka di layar laptop. Klik “Layar” sekali agar Worship-App selalu membukanya di layar proyektor, atau geser jendela itu ke layar proyektor lalu klik Fullscreen di sana.",
+          "Jendela proyektor terbuka di layar laptop. Klik “Layar” sekali agar Worship-App selalu membukanya di layar proyektor, atau geser jendela itu ke layar proyektor lalu klik Layar penuh di sana.",
         ),
       ),
     );

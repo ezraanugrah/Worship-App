@@ -14,6 +14,7 @@ import {
   type Verse,
 } from "../scriptures/models";
 import { resolveReference } from "../scriptures/references";
+import { scheduleLabel } from "../domain/weeks";
 import {
   BUNDLED_BIBLES,
   INDONESIAN,
@@ -162,7 +163,7 @@ function Install({
       </ul>
       <p className="field-help">
         {t(
-          "Kejadian sampai Wahyu, 66 kitab, 31.102 ayat. Diunduh sekali (sekitar 1,5 MB), lalu tersimpan offline di perangkat ini.",
+          "Kejadian sampai Wahyu, 66 kitab, 31.102 ayat. Diunduh sekali (sekitar 1,5 MB), lalu tersimpan di perangkat ini.",
         )}
       </p>
       <label className="attestation">
@@ -173,7 +174,7 @@ function Install({
           onChange={(e) => setAgreed(e.target.checked)}
         />
         {t(
-          "Alkitab ini dipakai untuk ibadah non-komersial, dengan atribusi di setiap slide, sesuai lisensi AYT.",
+          "Alkitab ini dipakai untuk ibadah non-komersial, sesuai lisensi AYT.",
         )}
       </label>
       <button
@@ -295,7 +296,10 @@ function Picker({
       onChanged();
       setError("");
       setMessage(
-        t("{label} ditambahkan ke {name}.", { label, name: schedule.name }),
+        t("{label} ditambahkan ke {name}.", {
+          label,
+          name: scheduleLabel(schedule.name),
+        }),
       );
     } catch (e) {
       setError((e as Error).message);
@@ -395,7 +399,7 @@ function Picker({
           disabled={busy}
           onClick={() => onPreview(selection())}
         >
-          Preview
+          Pratinjau
         </button>
         <button
           className="button primary"

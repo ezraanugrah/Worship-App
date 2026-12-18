@@ -42,7 +42,7 @@ import { SongEditor } from "./SongEditor";
 import { MediaSyncLine } from "./SyncPanel";
 import { SchedulePanel, type ScheduleSlide } from "./SchedulePanel";
 import { SlidesPanel } from "./SlidesPanel";
-import { weekName, weekSchedules } from "../domain/weeks";
+import { weekLabel, weekName, weekSchedules } from "../domain/weeks";
 
 const tabs = ["Lagu", "Alkitab", "Media", "Latar"];
 export function Phase2Dashboard({
@@ -108,7 +108,7 @@ export function Phase2Dashboard({
         })()
       : 0;
   const markDirty = useCallback((dirty: boolean) => setPreviewDirty(dirty), []);
-  // The top-bar toolbar's Go Live follows the same "unapplied Preview" rule.
+  // The top-bar toolbar's Go Live follows the same "unapplied Pratinjau" rule.
   useEffect(() => {
     onPreviewDirty?.(previewDirty);
   }, [previewDirty, onPreviewDirty]);
@@ -207,7 +207,7 @@ export function Phase2Dashboard({
     if (
       (previewDirty ||
         (override && presentationState.preview?.deck.overrides.length)) &&
-      !window.confirm(t("Buang perubahan Preview yang belum diterapkan?"))
+      !window.confirm(t("Buang perubahan Pratinjau yang belum diterapkan?"))
     )
       return;
     const input = await inputs(selection, override, abort.signal);
@@ -363,10 +363,10 @@ export function Phase2Dashboard({
   }
   async function run(
     operation: () => Promise<unknown>,
-    success = "Tersimpan lokal",
+    success = "Tersimpan di perangkat",
   ) {
     if (!editable) {
-      setMutationError("Workspace hanya baca.");
+      setMutationError("Ruang kerja hanya baca.");
       return;
     }
     setBusy(true);
@@ -542,7 +542,7 @@ export function Phase2Dashboard({
                 },
                 s
                   ? "Media ditambahkan ke jadwal."
-                  : "Media ditambahkan ke Week 1.",
+                  : "Media ditambahkan ke Minggu 1.",
               );
             }}
             openItemId={openItemId}
@@ -554,7 +554,7 @@ export function Phase2Dashboard({
                 },
                 s
                   ? "Lagu ditambahkan ke jadwal."
-                  : "Lagu ditambahkan ke Week 1.",
+                  : "Lagu ditambahkan ke Minggu 1.",
               )
             }
             onRemove={(s, itemId) =>
@@ -590,7 +590,7 @@ export function Phase2Dashboard({
               if (
                 previewDirty &&
                 !window.confirm(
-                  t("Buang perubahan Preview yang belum diterapkan?"),
+                  t("Buang perubahan Pratinjau yang belum diterapkan?"),
                 )
               )
                 return;
@@ -647,7 +647,7 @@ export function Phase2Dashboard({
                 data={data}
                 query={query}
                 onQuery={setQuery}
-                onWeek={(n) => act(() => openWeek(n), `${weekName(n)} aktif.`)}
+                onWeek={(n) => act(() => openWeek(n), `${weekLabel(n)} aktif.`)}
                 editable={editable}
                 busy={locked}
                 onNew={() => open(id(), true)}
@@ -670,12 +670,12 @@ export function Phase2Dashboard({
                 onDiscard={(songId, sequence) => {
                   if (
                     window.confirm(
-                      t("Buang draft ini? Lagu tersimpan tidak diubah."),
+                      t("Buang draf ini? Lagu tersimpan tidak diubah."),
                     )
                   )
                     act(
                       () => repo.discardDraft(songId, sequence),
-                      "Draft dibuang.",
+                      "Draf dibuang.",
                     );
                 }}
               />
@@ -764,7 +764,9 @@ export function Phase2Dashboard({
                     selection = { ...selection, itemId: currentItem };
                   if (selection.kind === "schedule" && !selection.itemId) {
                     presentation.report(
-                      new Error("Pilih item teks di Preview terlebih dahulu."),
+                      new Error(
+                        "Pilih item teks di Pratinjau terlebih dahulu.",
+                      ),
                     );
                     return;
                   }

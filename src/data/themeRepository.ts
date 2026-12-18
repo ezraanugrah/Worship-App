@@ -193,7 +193,7 @@ export class ThemeRepository {
       const items = tx.objectStore("schedule_items"),
         item = await items.get(itemId);
       if (!validItem(item) || item.type === "media")
-        throw new Error("Pilih item lagu/Scripture");
+        throw new Error("Pilih item lagu/Alkitab");
       const schedules = tx.objectStore("schedules"),
         s = await schedules.get(item.scheduleId);
       if (

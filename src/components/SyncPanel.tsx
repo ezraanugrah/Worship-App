@@ -5,7 +5,7 @@ import type { useSongSync } from "../hooks/useSongSync";
 type Sync = ReturnType<typeof useSongSync>;
 /**
  * The sync line, translated part by part ("Tersinkron 10.42 · 25 lagu ·
- * 12 media"), or a media file on its way ("Mengirim media: … · 3/8 bagian").
+ * 12 media"), or a media berkas on its way ("Mengirim media: … · 3/8 bagian").
  */
 export function syncLine(sync: Sync) {
   const { transfer } = sync;
@@ -37,7 +37,7 @@ export function MediaSyncLine({ sync }: { sync: Sync }) {
     return (
       <p className="field-help" data-testid="media-sync">
         {t(
-          "Media hanya ada di laptop ini sampai Anda masuk di Songs › Sinkron antar laptop.",
+          "Media hanya ada di laptop ini sampai Anda masuk di Lagu › Sinkron antar laptop.",
         )}
       </p>
     );

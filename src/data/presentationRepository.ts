@@ -82,7 +82,7 @@ export class PresentationRepository {
       if (row === undefined) return null;
       if (!validCheckpoint(row))
         throw new Error(
-          "Checkpoint rusak/tidak didukung. Data asli dipertahankan.",
+          "Titik pulih rusak/tidak didukung. Data asli dipertahankan.",
         );
       return row;
     } finally {
@@ -104,16 +104,16 @@ export class PresentationRepository {
       live: clone(live),
       updatedAt: new Date().toISOString(),
     };
-    if (!validCheckpoint(row)) throw new Error("Checkpoint tidak valid.");
+    if (!validCheckpoint(row)) throw new Error("Titik pulih tidak valid.");
     return this.write("live_session_state", async (tx) => {
       const store = tx.objectStore("live_session_state"),
         old = await store.get(row.id);
       if (old !== undefined && !validCheckpoint(old))
-        throw new Error("Checkpoint rusak dipertahankan.");
+        throw new Error("Titik pulih rusak dipertahankan.");
       if ((old?.revision ?? 0) !== expectedRevision)
-        throw new Error("Konflik checkpoint; muat ulang sebelum pemulihan.");
+        throw new Error("Konflik titik pulih; muat ulang sebelum pemulihan.");
       if (old?.sessionId === sessionId && old.sequence > sequence)
-        throw new Error("Checkpoint kedaluwarsa.");
+        throw new Error("Titik pulih kedaluwarsa.");
       await putPin(tx, "pin:checkpoint", live ? mediaRefs(live.deck) : []);
       await store.put(row);
       return row;
@@ -129,7 +129,7 @@ export class PresentationRepository {
       if (old !== undefined && !validOverride(old))
         throw new Error("Override rusak dipertahankan.");
       if ((old?.revision ?? 0) !== expectedRevision)
-        throw new Error("Konflik revisi override. Siapkan ulang Preview.");
+        throw new Error("Konflik revisi penyesuaian. Siapkan ulang Pratinjau.");
       const row = { ...clone(value), revision: (old?.revision ?? 0) + 1 };
       if (!validOverride(row)) throw new Error("Override tidak valid.");
       await store.put(row);

@@ -257,7 +257,7 @@ describe("media and themes sync with the same account as the songs", () => {
     const first = await b.sync.run();
     expect(first.media).toMatchObject({ pulled: 0, skipped: 1, count: 0 });
     expect(first.notes).toContain(
-      "Media/Tema: Potongan file media belum ada di server.",
+      "Media/Tema: Potongan berkas media belum ada di server.",
     );
     server.objects.set(chunk, saved);
     expect((await b.sync.run()).media).toMatchObject({ pulled: 1, count: 1 });
@@ -282,7 +282,7 @@ describe("media and themes sync with the same account as the songs", () => {
     const r = await a.sync.run();
     expect(r.media).toMatchObject({ pushed: 1, skipped: 1, count: 2 });
     expect(r.notes).toContain(
-      "Media/Tema: rusak.png: file di laptop ini rusak, tidak dikirim. Impor ulang file aslinya.",
+      "Media/Tema: rusak.png: berkas di laptop ini rusak, tidak dikirim. Impor ulang berkas aslinya.",
     );
     expect(
       [...server.tables.media.values()].map(
@@ -316,7 +316,7 @@ describe("media and themes sync with the same account as the songs", () => {
     };
     // The connection drops after two pieces of the video.
     dropAfter = 2;
-    await expect(a.sync.run()).rejects.toThrow(/Offline/);
+    await expect(a.sync.run()).rejects.toThrow(/Tanpa internet/);
     expect(seen[0]).toBe("up baru.webm 0/4"); // 3 video pieces + its thumbnail
     expect(seen.at(-1)).toBe("idle");
     const sent = server.objects.size;

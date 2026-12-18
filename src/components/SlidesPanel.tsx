@@ -76,7 +76,7 @@ export function SlidesPanel({
       <div className="pane-foot">
         {empty
           ? t("Belum ada slide")
-          : t("{n} slide · klik untuk tampil di Live Output", {
+          : t("{n} slide · klik untuk tampil di Layar Tayang", {
               n: slides.length,
             })}
       </div>

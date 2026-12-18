@@ -98,7 +98,7 @@ export function ThemeEditor({
           const text =
               useSource && sample
                 ? sample.text
-                : "Original theme preview.\nSiapkan teks dengan jelas dan terbaca.",
+                : "Contoh tampilan latar.\nSiapkan teks dengan jelas dan terbaca.",
             layout = layoutText(
               text,
               shown,
@@ -117,7 +117,7 @@ export function ThemeEditor({
             id: "sample",
             page: 0,
             itemId: null,
-            title: "Preview lokal",
+            title: "Pratinjau lokal",
             label: "Sample",
             occurrence: 0,
           };
@@ -136,7 +136,7 @@ export function ThemeEditor({
               : { ...base, songId: "sample" };
           setDeck({
             id: "theme-editor-preview",
-            label: "Local preview",
+            label: "Pratinjau lokal",
             createdAt: new Date().toISOString(),
             style: {
               font: lyricFont(lyricStyle?.font ?? "Montserrat"),
@@ -327,7 +327,7 @@ export function ThemeEditor({
                   className="sr-only"
                   type="file"
                   accept=".jpg,.jpeg,.png,.webp,.mp4,.webm"
-                  aria-label="File media background"
+                  aria-label="Berkas media latar"
                   disabled={!editable || uploading}
                   onChange={(e) => {
                     const file = e.target.files?.[0];
@@ -343,7 +343,7 @@ export function ThemeEditor({
                 />
                 <span className="field-help">
                   {t(
-                    "Gambar/video (JPG · PNG · WebP · MP4 · WebM) jadi background tema · video selalu silent",
+                    "Gambar/video (JPG · PNG · WebP · MP4 · WebM) jadi latar tema · video selalu tanpa suara",
                   )}
                 </span>
               </div>
@@ -357,11 +357,11 @@ export function ThemeEditor({
                   backgroundKind(e.target.value as Background["kind"])
                 }
               >
-                <option value="solid">Solid</option>
-                <option value="gradient">Gradient</option>
+                <option value="solid">Polos</option>
+                <option value="gradient">Gradasi</option>
                 <option value="image">{t("Gambar lokal")}</option>
                 <option value="video">
-                  {t("Video lokal · selalu silent")}
+                  {t("Video lokal · selalu tanpa suara")}
                 </option>
               </select>
             </label>
@@ -384,9 +384,9 @@ export function ThemeEditor({
             {bg.kind === "gradient" && (
               <>
                 <label>
-                  {t("Sudut gradient")}
+                  {t("Sudut gradasi")}
                   <input
-                    aria-label="Sudut gradient"
+                    aria-label="Sudut gradasi"
                     type="number"
                     min={0}
                     max={360}
@@ -401,9 +401,9 @@ export function ThemeEditor({
                 </label>
                 {bg.stops.map((stop, i) => (
                   <label key={i}>
-                    {t("Gradient stop {n}", { n: i + 1 })}
+                    {t("Titik gradasi {n}", { n: i + 1 })}
                     <input
-                      aria-label={`Gradient color ${i + 1}`}
+                      aria-label={`Warna gradasi ${i + 1}`}
                       type="color"
                       value={stop.color}
                       onChange={(e) =>
@@ -419,7 +419,7 @@ export function ThemeEditor({
                       }
                     />
                     <input
-                      aria-label={`Gradient position ${i + 1}`}
+                      aria-label={`Posisi gradasi ${i + 1}`}
                       type="number"
                       min={0}
                       max={100}
@@ -445,9 +445,9 @@ export function ThemeEditor({
             {(bg.kind === "image" || bg.kind === "video") && (
               <>
                 <label>
-                  {t("Media background")}
+                  {t("Media latar")}
                   <select
-                    aria-label="Media background"
+                    aria-label="Media latar"
                     value={bg.libraryId}
                     onChange={(e) => {
                       const a = assets.find((a) => a.id === e.target.value);
@@ -492,16 +492,16 @@ export function ThemeEditor({
           </fieldset>
         </div>
         <div className="theme-sample">
-          <h4>{t("Preview editor · bukan LIVE")}</h4>
+          <h4>{t("Pratinjau editor · bukan tayangan")}</h4>
           {sample && (
             <label>
               <input
                 type="checkbox"
-                aria-label="Gunakan teks Preview saat ini"
+                aria-label="Gunakan teks Pratinjau saat ini"
                 checked={useSource}
                 onChange={(e) => setUseSource(e.target.checked)}
               />{" "}
-              {t("Gunakan teks Preview saat ini")}
+              {t("Gunakan teks Pratinjau saat ini")}
             </label>
           )}
           <div className="presentation-canvas">
@@ -520,25 +520,25 @@ export function ThemeEditor({
               className="button secondary"
               onClick={() => setMotion(!motion)}
             >
-              {motion ? "Pause background editor" : "Play background editor"}
+              {motion ? "Jeda latar editor" : "Putar latar editor"}
             </button>
           )}
           <p className="field-help">
             {reducedMotion
-              ? t("Reduced motion: background dimulai paused.")
-              : t("Background tetap paused sampai Play eksplisit.")}{" "}
-            {t("Video selalu silent.")}
+              ? t("Kurangi gerakan: latar dimulai dalam keadaan dijeda.")
+              : t("Latar tetap dijeda sampai tombol Putar ditekan.")}{" "}
+            {t("Video selalu tanpa suara.")}
           </p>
           <p className="field-help">
             {bg.kind === "solid"
               ? `${t("Kontras")} ${contrast(spec.type.color, bg.color).toFixed(2)}:1${contrastWarnings && contrast(spec.type.color, bg.color) < 4.5 ? ` · ${t("Periksa keterbacaan")}` : ""}`
               : t(
-                  "Kontras gradient/media bersifat advisory; periksa semua area dan frame.",
+                  "Kontras gradasi/media hanya saran; periksa semua area dan bingkai.",
                 )}
           </p>
           <p className="field-help">
             {t(
-              "Font sistem dapat berbeda. Teks, referensi dan atribusi tidak boleh terpotong.",
+              "Huruf sistem dapat berbeda. Teks, referensi dan atribusi tidak boleh terpotong.",
             )}
           </p>
         </div>

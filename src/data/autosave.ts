@@ -20,7 +20,7 @@ export class SongAutosave {
   /** The last save stored a full song (not only a draft). */
   savedSong = false;
   state: SaveState = {
-    message: "Tersimpan lokal",
+    message: "Tersimpan di perangkat",
     error: false,
     pending: false,
   };
@@ -87,14 +87,14 @@ export class SongAutosave {
           this.revision = saved.revision;
           this.savedSong = true;
           this.committed();
-          if (sequence === this.sequence) this.status("Tersimpan lokal");
+          if (sequence === this.sequence) this.status("Tersimpan di perangkat");
         } else if (sequence === this.sequence) {
           this.savedSong = false;
           const missing = missingForSave(input);
           this.status(
             missing
-              ? `Draft tersimpan. Isi ${missing} untuk menyimpan lagu.`
-              : "Draft tersimpan. Isi judul dan lirik semua bagian untuk menyimpan lagu.",
+              ? `Draf tersimpan. Isi ${missing} untuk menyimpan lagu.`
+              : "Draf tersimpan. Isi judul dan lirik semua bagian untuk menyimpan lagu.",
           );
         }
         this.handled = sequence;

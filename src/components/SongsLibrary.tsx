@@ -14,12 +14,12 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { WEEKS, weekName, weekSchedules } from "../domain/weeks";
+import { WEEKS, weekLabel, weekSchedules } from "../domain/weeks";
 import { searchSongs, type Workspace, type Song } from "../domain/models";
 /** Drag payload type for a song dragged from Musik into the active Week. */
 export const SONG_DRAG_TYPE = "application/x-worship-song";
 /**
- * SONGS tab: "Playlist Jadwal" (Week 1–4) and the "Musik" folder on the left,
+ * SONGS tab: "Daftar Jadwal" (Week 1–4) and the "Musik" folder on the left,
  * the music list with search on the right. Songs are dragged into the
  * Jadwal Ibadah.
  */
@@ -84,7 +84,7 @@ export function SongsLibrary({
       <aside className="songs-side">
         <section aria-labelledby="playlists-title">
           <h3 id="playlists-title" className="side-title">
-            <FolderOpen size={13} aria-hidden="true" /> {t("Playlist Jadwal")}
+            <FolderOpen size={13} aria-hidden="true" /> {t("Daftar Jadwal")}
           </h3>
           <ul className="side-list" aria-labelledby="playlists-title">
             {WEEKS.map((n, i) => {
@@ -102,7 +102,7 @@ export function SongsLibrary({
                     onClick={() => onWeek(n)}
                   >
                     <ListMusic size={13} aria-hidden="true" />
-                    <span className="side-name">{weekName(n)}</span>
+                    <span className="side-name">{weekLabel(n)}</span>
                     <span className="side-count">
                       {week?.itemIds.length ?? 0}
                     </span>
@@ -132,7 +132,7 @@ export function SongsLibrary({
         <div className="songs-toolbar">
           <div>
             <h3>{t("Musik")}</h3>
-            <p>{t("Klik judul = Preview · Tarik lagu ke Jadwal Ibadah")}</p>
+            <p>{t("Klik judul = Pratinjau · Tarik lagu ke Jadwal Ibadah")}</p>
           </div>
           <div className="songs-toolbar-actions">
             <span className="songs-count">
@@ -168,7 +168,7 @@ export function SongsLibrary({
         </div>
         {data.drafts.length > 0 && (
           <div className="draft-list">
-            <h3>{t("Draft yang dapat dipulihkan")}</h3>
+            <h3>{t("Draf yang dapat dipulihkan")}</h3>
             {data.drafts.map((d) => (
               <div className="draft-row" key={d.id}>
                 <span>
@@ -180,12 +180,12 @@ export function SongsLibrary({
                   disabled={busy}
                   onClick={() => onRecover(d.songId)}
                 >
-                  {t("Buka draft")}
+                  {t("Buka draf")}
                 </button>
                 <button
                   className="icon-button danger"
                   disabled={!editable || busy}
-                  aria-label={`Buang draft ${d.value.title || "tanpa judul"}`}
+                  aria-label={`Buang draf ${d.value.title || "tanpa judul"}`}
                   onClick={() => onDiscard(d.songId, d.sequence)}
                 >
                   <Trash2 size={15} />

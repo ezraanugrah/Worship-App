@@ -166,7 +166,7 @@ export function MediaCanvas({
       const hint = error
         ? undefined
         : soundBlocked.current && soundWanted.current
-          ? "Suara menunggu satu klik di jendela proyektor (mis. tombol Fullscreen)"
+          ? "Suara menunggu satu klik di jendela proyektor (mis. tombol Layar penuh)"
           : wantsBoost && !v.muted && !boosted(v)
             ? "Volume >100% menunggu satu klik di jendela proyektor"
             : undefined;
@@ -236,12 +236,12 @@ export function MediaCanvas({
             await v.play();
             report();
           } catch (again) {
-            report(`Playback diblokir/gagal: ${(again as Error).message}`);
+            report(`Pemutaran diblokir/gagal: ${(again as Error).message}`);
           }
           render.current?.();
           return;
         }
-        report(`Playback diblokir/gagal: ${(e as Error).message}`);
+        report(`Pemutaran diblokir/gagal: ${(e as Error).message}`);
         render.current?.();
       }
     };
@@ -252,7 +252,7 @@ export function MediaCanvas({
     const ended = () => report();
     const timer = setInterval(() => report(), 1000);
     const error = () => {
-      report("Decode video gagal saat playback.");
+      report("Dekode video gagal saat pemutaran.");
       v.pause();
     };
     v.addEventListener("error", error);
@@ -317,7 +317,9 @@ export function MediaCanvas({
               objectFit: fit,
               objectPosition: `${position.x}% ${position.y}%`,
             }}
-            aria-label={role === "preview" ? "Video Preview" : "Video LIVE"}
+            aria-label={
+              role === "preview" ? "Video Pratinjau" : "Video tayangan"
+            }
             onLoadedData={() => {
               if (active) render.current?.();
             }}

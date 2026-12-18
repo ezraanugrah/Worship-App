@@ -11,7 +11,7 @@ function assertAllowed(ref: AssetRef, allowed: readonly AssetRef[]) {
         JSON.stringify(a) === JSON.stringify(ref),
     )
   )
-    throw new Error("Aset di luar snapshot presentasi.");
+    throw new Error("Aset di luar salinan presentasi.");
 }
 /** Read-only capability bounded to the validated snapshot. Never imports WriterGate or a mutation repository. */
 export async function readAsset(

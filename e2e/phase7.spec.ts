@@ -7,23 +7,23 @@ const BufferNode = (globalThis as any).Buffer;
 async function settings(page: Page) {
   await page.getByRole("link", { name: "Pengaturan", exact: true }).click();
   await expect(
-    page.getByText("Backup & Recovery", { exact: true }),
+    page.getByText("Cadangan & Pemulihan", { exact: true }),
   ).toBeVisible();
 }
-async function song(page: Page, title = "Backup composition") {
+async function song(page: Page, title = "Cadangan composition") {
   await page.getByRole("button", { name: "Tambah lagu", exact: true }).click();
   const e = page.getByRole("region", { name: "Editor lagu" });
   await e.getByLabel("Judul lagu", { exact: true }).fill(title);
   await e
     .getByLabel("Lirik bagian 1", { exact: true })
-    .fill("Original backup verification lyric.\nExact second line.");
-  await expect(e.getByRole("status")).toHaveText("Tersimpan lokal");
+    .fill("Original cadangan verification lyric.\nExact second line.");
+  await expect(e.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await e.getByRole("button", { name: "Simpan sekarang", exact: true }).click();
 }
 async function exportFile(page: Page) {
   const download = page.waitForEvent("download");
   await page
-    .getByRole("button", { name: "Buat backup .worshipbak", exact: true })
+    .getByRole("button", { name: "Buat cadangan .worshipbak", exact: true })
     .click();
   const file = await download;
   const stream = await file.createReadStream();
@@ -36,46 +36,48 @@ async function exportFile(page: Page) {
   };
 }
 async function stage(page: Page, file: any, mode = "fresh") {
-  await page.getByLabel("File backup", { exact: true }).setInputFiles(file);
+  await page.getByLabel("Berkas cadangan", { exact: true }).setInputFiles(file);
   await page
-    .getByRole("button", { name: "Siapkan restore", exact: true })
-    .click();
-  await expect(page.getByLabel("Mode restore", { exact: true })).toBeVisible();
-  await page.getByLabel("Mode restore", { exact: true }).selectOption(mode);
-  await page
-    .getByRole("button", { name: "Tinjau konflik restore", exact: true })
+    .getByRole("button", { name: "Siapkan pemulihan", exact: true })
     .click();
   await expect(
-    page.getByLabel("Dampak restore", { exact: true }),
+    page.getByLabel("Mode pemulihan", { exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Mode pemulihan", { exact: true }).selectOption(mode);
+  await page
+    .getByRole("button", { name: "Tinjau konflik pemulihan", exact: true })
+    .click();
+  await expect(
+    page.getByLabel("Dampak pemulihan", { exact: true }),
   ).toBeVisible();
   await page
-    .getByLabel("Saya memahami dampak restore dan pilihan konflik")
+    .getByLabel("Saya memahami dampak pemulihan dan pilihan konflik")
     .check();
 }
 async function end(page: Page) {
   page.once("dialog", (d) => d.accept());
   await page
     .getByRole("button", {
-      name: "End Session untuk restore / repair",
+      name: "Akhiri Sesi untuk pemulihan / perbaikan",
       exact: true,
     })
     .click();
   await expect(
-    page.getByText(/Sesi berakhir dan projector ditutup/),
+    page.getByText(/Sesi berakhir dan proyektor ditutup/),
   ).toBeVisible();
   if (
     await page
-      .getByRole("button", { name: "Tinjau konflik restore", exact: true })
+      .getByRole("button", { name: "Tinjau konflik pemulihan", exact: true })
       .count()
   ) {
     await page
-      .getByRole("button", { name: "Tinjau konflik restore", exact: true })
+      .getByRole("button", { name: "Tinjau konflik pemulihan", exact: true })
       .click();
     await expect(
-      page.getByLabel("Dampak restore", { exact: true }),
+      page.getByLabel("Dampak pemulihan", { exact: true }),
     ).toBeVisible();
     await page
-      .getByLabel("Saya memahami dampak restore dan pilihan konflik")
+      .getByLabel("Saya memahami dampak pemulihan dan pilihan konflik")
       .check();
   }
 }
@@ -111,15 +113,15 @@ test("offline portable backup restores mixed image, theme, song and settings int
   await dragToWeek(page.getByTestId("song-row").first());
   await page
     .getByTestId("song-row")
-    .getByRole("button", { name: /^Backup composition/ })
+    .getByRole("button", { name: /^Cadangan composition/ })
     .click();
   await expect(
-    page.getByRole("button", { name: "Go Live", exact: true }),
+    page.getByRole("button", { name: "Tayangkan", exact: true }),
   ).toBeEnabled();
 
   await page.getByRole("tab", { name: /Media/ }).click();
   await page
-    .getByLabel("File media", { exact: true })
+    .getByLabel("Berkas media", { exact: true })
     .setInputFiles(await imageFile(page, "backup.png"));
   await expect(
     page.getByRole("button", { name: "Pilih media backup.png", exact: true }),
@@ -129,9 +131,9 @@ test("offline portable backup restores mixed image, theme, song and settings int
     .click();
   await dragToWeek(mediaCard(page, "backup.png"));
   await page
-    .getByRole("button", { name: "Preview media", exact: true })
+    .getByRole("button", { name: "Pratinjau media", exact: true })
     .click();
-  await expect(previewPosition(page)).toHaveText(/ of 1$/);
+  await expect(previewPosition(page)).toHaveText(/ dari 1$/);
   // Themes are made through Impor media (backup.png is reused from Media).
   await createTheme(
     page,
@@ -143,9 +145,9 @@ test("offline portable backup restores mixed image, theme, song and settings int
   await settings(page);
   await offline(context, page);
   const file = await exportFile(page);
-  await page.getByLabel("File backup", { exact: true }).setInputFiles(file);
+  await page.getByLabel("Berkas cadangan", { exact: true }).setInputFiles(file);
   await page
-    .getByRole("button", { name: "Verifikasi file", exact: true })
+    .getByRole("button", { name: "Verifikasi berkas", exact: true })
     .click();
   await expect(page.getByText(/Verifikasi lulus:/)).toBeVisible();
   const fresh = await browser.newContext({ serviceWorkers: "allow" });
@@ -162,33 +164,36 @@ test("offline portable backup restores mixed image, theme, song and settings int
   await stage(target, file);
   await end(target);
   await target
-    .getByRole("button", { name: "Publikasikan restore", exact: true })
+    .getByRole("button", { name: "Jalankan pemulihan", exact: true })
     .click();
-  await expect(target.getByText(/Restore atomik selesai/)).toBeVisible();
+  await expect(target.getByText(/Pemulihan atomik selesai/)).toBeVisible();
   await target.reload();
-  await target.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await target.getByRole("link", { name: "Beranda", exact: true }).click();
   await expect(
     target.getByRole("button", {
-      name: "Edit Backup composition",
+      name: "Edit Cadangan composition",
       exact: true,
     }),
   ).toBeVisible();
   await expect(target.getByTestId("schedule-item")).toHaveCount(2);
   await target
     .getByTestId("song-row")
-    .getByRole("button", { name: /^Backup composition/ })
+    .getByRole("button", { name: /^Cadangan composition/ })
     .click();
   await target.getByRole("tab", { name: /Media/ }).click();
   await expect(
-    target.getByRole("button", { name: "Pilih media backup.png", exact: true }),
+    target.getByRole("button", {
+      name: "Pilih media backup.png",
+      exact: true,
+    }),
   ).toBeVisible();
   await target
     .getByRole("button", { name: "Pilih media backup.png", exact: true })
     .click();
   await target
-    .getByRole("button", { name: "Preview media", exact: true })
+    .getByRole("button", { name: "Pratinjau media", exact: true })
     .click();
-  await expect(previewPosition(target)).toHaveText(/ of 1$/);
+  await expect(previewPosition(target)).toHaveText(/ dari 1$/);
   await target.getByRole("tab", { name: /Latar/ }).click();
   await expect(
     target.getByRole("button", {
@@ -204,35 +209,37 @@ test("backup during LIVE does not change output; restore requires End Session an
   await song(page);
   await page
     .getByTestId("song-row")
-    .getByRole("button", { name: /^Backup composition/ })
+    .getByRole("button", { name: /^Cadangan composition/ })
     .click();
   const popup = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "Reconnect", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Sambung ulang", exact: true })
+    .click();
   const output = await popup;
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(output.locator(".slide-lines")).toContainText(
-    "Original backup verification lyric.",
+    "Original cadangan verification lyric.",
   );
-  await expect(page.getByText(/Checkpoint tersimpan/)).toBeVisible();
+  await expect(page.getByText(/Titik pulih tersimpan/)).toBeVisible();
   await settings(page);
   const file = await exportFile(page);
   await expect(output.locator(".slide-lines")).toContainText(
-    "Original backup verification lyric.",
+    "Original cadangan verification lyric.",
   );
   await stage(page, file, "existing");
   await page
-    .getByRole("button", { name: "Publikasikan restore", exact: true })
+    .getByRole("button", { name: "Jalankan pemulihan", exact: true })
     .click();
-  await expect(page.getByText(/End Session dan tutup projector/)).toBeVisible();
+  await expect(page.getByText(/Akhiri Sesi dan tutup proyektor/)).toBeVisible();
   expect(output.isClosed()).toBe(false);
   await end(page);
   expect(output.isClosed()).toBe(true);
   await page
-    .getByRole("button", { name: "Publikasikan restore", exact: true })
+    .getByRole("button", { name: "Jalankan pemulihan", exact: true })
     .click();
-  await expect(page.getByText(/Restore atomik selesai/)).toBeVisible();
+  await expect(page.getByText(/Pemulihan atomik selesai/)).toBeVisible();
   await page.reload();
-  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await page.getByRole("link", { name: "Beranda", exact: true }).click();
   await expect(
     page.getByRole("region", { name: "Pemulihan presentasi" }),
   ).toBeVisible();
@@ -243,39 +250,44 @@ test("malformed backup, cancelled confirmation and secondary-tab staging preserv
 }) => {
   await song(page);
   await settings(page);
-  await page.getByLabel("File backup", { exact: true }).setInputFiles({
+  await page.getByLabel("Berkas cadangan", { exact: true }).setInputFiles({
     name: "broken.worshipbak",
     mimeType: "application/octet-stream",
     buffer: nodeBuffer.from("WSHPBAK9invalid"),
   });
   await page
-    .getByRole("button", { name: "Siapkan restore", exact: true })
+    .getByRole("button", { name: "Siapkan pemulihan", exact: true })
     .click();
   await expect(page.getByText(/ukuran arsip|format\/versi/)).toBeVisible();
-  await expect(page.getByLabel("Mode restore", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Mode pemulihan", { exact: true })).toHaveCount(
+    0,
+  );
   const reader = await context.newPage();
   await reader.goto("/");
   await settings(reader);
   await expect(
-    reader.getByRole("button", { name: "Siapkan restore", exact: true }),
+    reader.getByRole("button", { name: "Siapkan pemulihan", exact: true }),
   ).toBeDisabled();
   await expect(
     reader.getByRole("button", {
-      name: "End Session untuk restore / repair",
+      name: "Akhiri Sesi untuk pemulihan / perbaikan",
       exact: true,
     }),
   ).toBeDisabled();
   page.once("dialog", (d) => d.dismiss());
   await page
     .getByRole("button", {
-      name: "End Session untuk restore / repair",
+      name: "Akhiri Sesi untuk pemulihan / perbaikan",
       exact: true,
     })
     .click();
-  await expect(page.getByText("End Session dibatalkan.")).toBeVisible();
-  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await expect(page.getByText("Akhiri Sesi dibatalkan.")).toBeVisible();
+  await page.getByRole("link", { name: "Beranda", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Edit Backup composition", exact: true }),
+    page.getByRole("button", {
+      name: "Edit Cadangan composition",
+      exact: true,
+    }),
   ).toBeVisible();
 });
 test("safe keep-both merge preserves both linked song aggregates", async ({
@@ -284,27 +296,30 @@ test("safe keep-both merge preserves both linked song aggregates", async ({
   await song(page);
   await settings(page);
   const file = await exportFile(page);
-  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await page.getByRole("link", { name: "Beranda", exact: true }).click();
   await page
-    .getByRole("button", { name: "Edit Backup composition", exact: true })
+    .getByRole("button", { name: "Edit Cadangan composition", exact: true })
     .click();
   const e = page.getByRole("region", { name: "Editor lagu" });
   await e
     .getByLabel("Judul lagu", { exact: true })
     .fill("Newer destination composition");
-  await expect(e.getByRole("status")).toHaveText("Tersimpan lokal");
+  await expect(e.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await e.getByRole("button", { name: "Simpan sekarang", exact: true }).click();
   await settings(page);
   await stage(page, file, "both");
   await end(page);
   await page
-    .getByRole("button", { name: "Publikasikan restore", exact: true })
+    .getByRole("button", { name: "Jalankan pemulihan", exact: true })
     .click();
-  await expect(page.getByText(/Restore atomik selesai/)).toBeVisible();
+  await expect(page.getByText(/Pemulihan atomik selesai/)).toBeVisible();
   await page.reload();
-  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await page.getByRole("link", { name: "Beranda", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Edit Backup composition", exact: true }),
+    page.getByRole("button", {
+      name: "Edit Cadangan composition",
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
@@ -319,9 +334,9 @@ test("Storage Health preserves unknown data and staging removal is explicit", as
   await song(page);
   await settings(page);
   const file = await exportFile(page);
-  await page.getByLabel("File backup", { exact: true }).setInputFiles(file);
+  await page.getByLabel("Berkas cadangan", { exact: true }).setInputFiles(file);
   await page
-    .getByRole("button", { name: "Siapkan restore", exact: true })
+    .getByRole("button", { name: "Siapkan pemulihan", exact: true })
     .click();
   await expect(
     page.getByText("Staging tersimpan", { exact: true }),
@@ -332,7 +347,7 @@ test("Storage Health preserves unknown data and staging removal is explicit", as
   ).toBeVisible();
   page.once("dialog", (d) => d.accept());
   await page
-    .getByRole("button", { name: "Hapus staging", exact: true })
+    .getByRole("button", { name: "Hapus sementara", exact: true })
     .click();
   await expect(
     page.getByText("Staging dihapus.", { exact: true }),
@@ -357,7 +372,7 @@ test("Storage Health preserves unknown data and staging removal is explicit", as
     });
   });
   await page
-    .getByRole("button", { name: "Scan integritas penuh", exact: true })
+    .getByRole("button", { name: "Periksa integritas penuh", exact: true })
     .click();
   await expect(
     page.getByText(
@@ -366,7 +381,7 @@ test("Storage Health preserves unknown data and staging removal is explicit", as
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
-      name: "Tinjau & konfirmasi repair pin",
+      name: "Tinjau & konfirmasi perbaikan pin",
       exact: true,
     }),
   ).toHaveCount(0);
@@ -391,20 +406,22 @@ test("restored video checkpoint requires explicit Resume and fresh output remain
 }) => {
   await page.getByRole("tab", { name: /Media/ }).click();
   await page
-    .getByLabel("File media", { exact: true })
+    .getByLabel("Berkas media", { exact: true })
     .setInputFiles(await videoFile(page));
   await page
     .getByRole("button", { name: /^Pilih media .*webm$/, exact: false })
     .click();
   await page
-    .getByRole("button", { name: "Preview media", exact: true })
+    .getByRole("button", { name: "Pratinjau media", exact: true })
     .click();
   const popup = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "Reconnect", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Sambung ulang", exact: true })
+    .click();
   const output = await popup;
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(output.locator("video")).toBeVisible();
-  await expect(page.getByText(/Checkpoint tersimpan/)).toBeVisible();
+  await expect(page.getByText(/Titik pulih tersimpan/)).toBeVisible();
   await settings(page);
   const file = await exportFile(page);
   const context = await browser.newContext({ serviceWorkers: "allow" });
@@ -416,19 +433,19 @@ test("restored video checkpoint requires explicit Resume and fresh output remain
   await stage(p, file);
   await end(p);
   await p
-    .getByRole("button", { name: "Publikasikan restore", exact: true })
+    .getByRole("button", { name: "Jalankan pemulihan", exact: true })
     .click();
-  await expect(p.getByText(/Restore atomik selesai/)).toBeVisible();
+  await expect(p.getByText(/Pemulihan atomik selesai/)).toBeVisible();
   await p.reload();
-  await p.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await p.getByRole("link", { name: "Beranda", exact: true }).click();
   await expect(
     p.getByRole("region", { name: "Pemulihan presentasi" }),
   ).toBeVisible();
   await p
-    .getByRole("button", { name: "Resume presentasi", exact: true })
+    .getByRole("button", { name: "Lanjutkan presentasi", exact: true })
     .click();
   const nextPopup = p.waitForEvent("popup");
-  await p.getByRole("button", { name: "Reconnect", exact: true }).click();
+  await p.getByRole("button", { name: "Sambung ulang", exact: true }).click();
   const next = await nextPopup;
   await expect(next.locator("video")).toBeVisible();
   expect(
@@ -461,9 +478,9 @@ test("streaming output uses bounded writes and can be reopened for verification"
     });
   });
   await page
-    .getByRole("button", { name: "Buat backup .worshipbak", exact: true })
+    .getByRole("button", { name: "Buat cadangan .worshipbak", exact: true })
     .click();
-  await expect(page.getByText(/Backup lengkap diserahkan/)).toBeVisible();
+  await expect(page.getByText(/Cadangan lengkap diserahkan/)).toBeVisible();
   const chunks = await page.evaluate(
     () => (window as any).savedChunks as number[][],
   );
@@ -475,9 +492,9 @@ test("streaming output uses bounded writes and can be reopened for verification"
     mimeType: "application/octet-stream",
     buffer: BufferNode.concat(chunks.map((c) => BufferNode.from(c))),
   };
-  await page.getByLabel("File backup", { exact: true }).setInputFiles(file);
+  await page.getByLabel("Berkas cadangan", { exact: true }).setInputFiles(file);
   await page
-    .getByRole("button", { name: "Verifikasi file", exact: true })
+    .getByRole("button", { name: "Verifikasi berkas", exact: true })
     .click();
   await expect(page.getByText(/Verifikasi lulus:/)).toBeVisible();
 });
@@ -487,15 +504,15 @@ test("destination receipt quota failure rolls back all records and permits an ex
   await song(page);
   await settings(page);
   const file = await exportFile(page);
-  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await page.getByRole("link", { name: "Beranda", exact: true }).click();
   await page
-    .getByRole("button", { name: "Edit Backup composition", exact: true })
+    .getByRole("button", { name: "Edit Cadangan composition", exact: true })
     .click();
   const editor = page.getByRole("region", { name: "Editor lagu" });
   await editor
     .getByLabel("Judul lagu", { exact: true })
     .fill("Preserved destination");
-  await expect(editor.getByRole("status")).toHaveText("Tersimpan lokal");
+  await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();
@@ -517,7 +534,7 @@ test("destination receipt quota failure rolls back all records and permits an ex
     };
   });
   await page
-    .getByRole("button", { name: "Publikasikan restore", exact: true })
+    .getByRole("button", { name: "Jalankan pemulihan", exact: true })
     .click();
   await expect(
     page.getByText("Injected publication quota", { exact: true }),
@@ -540,11 +557,11 @@ test("destination receipt quota failure rolls back all records and permits an ex
   expect(titles).toEqual(["Preserved destination"]);
   await page.evaluate(() => (window as any).restoreReceiptAdd());
   await page
-    .getByRole("button", { name: "Publikasikan restore", exact: true })
+    .getByRole("button", { name: "Jalankan pemulihan", exact: true })
     .click();
-  await expect(page.getByText(/Restore atomik selesai/)).toBeVisible();
+  await expect(page.getByText(/Pemulihan atomik selesai/)).toBeVisible();
   await page.reload();
-  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await page.getByRole("link", { name: "Beranda", exact: true }).click();
   await expect(page.getByTestId("song-row")).toHaveCount(2);
 });
 test("Storage Health repairs only a verified missing theme pin after explicit review", async ({
@@ -552,10 +569,13 @@ test("Storage Health repairs only a verified missing theme pin after explicit re
 }) => {
   await page.getByRole("tab", { name: /Media/ }).click();
   await page
-    .getByLabel("File media", { exact: true })
+    .getByLabel("Berkas media", { exact: true })
     .setInputFiles(await imageFile(page, "repair.png"));
   await expect(
-    page.getByRole("button", { name: "Pilih media repair.png", exact: true }),
+    page.getByRole("button", {
+      name: "Pilih media repair.png",
+      exact: true,
+    }),
   ).toBeVisible();
   await createTheme(
     page,
@@ -585,35 +605,38 @@ test("Storage Health repairs only a verified missing theme pin after explicit re
   await settings(page);
   await end(page);
   await page
-    .getByRole("button", { name: "Scan integritas penuh", exact: true })
+    .getByRole("button", { name: "Periksa integritas penuh", exact: true })
     .click();
   await expect(
     page.getByRole("button", {
-      name: "Tinjau & konfirmasi repair pin",
+      name: "Tinjau & konfirmasi perbaikan pin",
       exact: true,
     }),
   ).toBeVisible();
   page.once("dialog", (d) => d.accept());
   await page
     .getByRole("button", {
-      name: "Tinjau & konfirmasi repair pin",
+      name: "Tinjau & konfirmasi perbaikan pin",
       exact: true,
     })
     .click();
   await expect(
-    page.getByText("Pin diperbaiki secara atomik. Jalankan scan ulang.", {
-      exact: true,
-    }),
+    page.getByText(
+      "Pin diperbaiki secara atomik. Jalankan pemeriksaan ulang.",
+      {
+        exact: true,
+      },
+    ),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Scan integritas penuh", exact: true })
+    .getByRole("button", { name: "Periksa integritas penuh", exact: true })
     .click();
   await expect(
-    page.getByText("Scan integritas penuh selesai.", { exact: true }),
+    page.getByText("Periksa integritas penuh selesai.", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
-      name: "Tinjau & konfirmasi repair pin",
+      name: "Tinjau & konfirmasi perbaikan pin",
       exact: true,
     }),
   ).toHaveCount(0);

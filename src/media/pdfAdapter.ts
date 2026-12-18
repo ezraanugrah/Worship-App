@@ -76,7 +76,7 @@ export async function renderPdfPage(
   canvas.width = Math.max(1, Math.ceil(viewport.width));
   canvas.height = Math.max(1, Math.ceil(viewport.height));
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("Canvas tidak tersedia.");
+  if (!context) throw new Error("Kanvas tidak tersedia.");
   const task = page.render({
     canvas,
     canvasContext: context,

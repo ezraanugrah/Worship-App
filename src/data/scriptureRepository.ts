@@ -159,7 +159,7 @@ export class ScriptureRepository {
       value.byteLength < 1 ||
       value.byteLength > 32 * 1024 * 1024
     )
-      throw new Error("Metadata file tidak valid.");
+      throw new Error("Metadata berkas tidak valid.");
     const id = `scripture:${crypto.randomUUID()}`,
       time = new Date().toISOString(),
       translation: Translation = {
@@ -277,7 +277,7 @@ export class ScriptureRepository {
       .objectStore("scripture_translations")
       .get(selection.datasetId);
     if (!validTranslation(t) || t.contentHash !== selection.checksum)
-      throw new Error("Sumber Scripture berubah/hilang.");
+      throw new Error("Sumber Alkitab berubah/hilang.");
     const verses = await Promise.all(
       selection.verseIds.map((key) =>
         tx.objectStore("scripture_verses").get(key),

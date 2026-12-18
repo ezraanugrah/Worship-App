@@ -24,16 +24,48 @@ export type SectionType = (typeof sectionTypes)[number];
  * older backups and laptops that sync with this one (no new data format).
  */
 export const sectionChoices: readonly { label: string; type: SectionType }[] = [
-  { label: "Intro", type: "Intro" },
-  { label: "Verse 1", type: "Verse" },
-  { label: "Verse 2", type: "Verse" },
-  { label: "Pre Chorus", type: "Chorus" },
-  { label: "Chorus", type: "Chorus" },
-  { label: "Bridge", type: "Bridge" },
+  { label: "Pembuka", type: "Intro" },
+  { label: "Bait 1", type: "Verse" },
+  { label: "Bait 2", type: "Verse" },
+  { label: "Pra-Reff", type: "Chorus" },
+  { label: "Reff", type: "Chorus" },
+  { label: "Jembatan", type: "Bridge" },
 ];
-/** Default for "Tambah bagian": the first part not used yet (after Intro). */
+/** The Indonesian name of each stored section type. */
+export const sectionTypeNames: Record<SectionType, string> = {
+  Intro: "Pembuka",
+  Verse: "Bait",
+  Chorus: "Reff",
+  Bridge: "Jembatan",
+  Ending: "Penutup",
+};
+const englishParts: Record<string, string> = {
+  intro: "Pembuka",
+  verse: "Bait",
+  prechorus: "Pra-Reff",
+  chorus: "Reff",
+  bridge: "Jembatan",
+  ending: "Penutup",
+  outro: "Penutup",
+};
+/**
+ * A section label as the screen shows it. Songs saved before the app spoke
+ * only Indonesian keep labels such as "Verse 1" or "Chorus" in their data;
+ * those read as "Bait 1" and "Reff". Any other label is shown as written.
+ */
+export function sectionLabel(label: string) {
+  const text = label.trim();
+  const match =
+    /^(pre[\s-]?chorus|intro|verse|chorus|bridge|ending|outro)\s*(\d+)?$/i.exec(
+      text,
+    );
+  if (!match) return text;
+  const name = englishParts[match[1].toLowerCase().replace(/[\s-]/g, "")];
+  return match[2] ? `${name} ${match[2]}` : name;
+}
+/** Default for "Tambah bagian": the first part not used yet (after Pembuka). */
 export function nextSectionChoice(sections: { label: string }[]) {
-  const used = new Set(sections.map((s) => s.label.trim()));
+  const used = new Set(sections.map((s) => sectionLabel(s.label)));
   return (
     sectionChoices.slice(1).find((c) => !used.has(c.label)) ?? sectionChoices[4]
   );
@@ -153,7 +185,7 @@ export function emptySong(songId: string): SongInput {
     category: "",
     language: "Indonesia",
     sections: [
-      { id: sectionId, songId, type: "Verse", label: "Verse 1", text: "" },
+      { id: sectionId, songId, type: "Verse", label: "Bait 1", text: "" },
     ],
     order: [sectionId],
   };
@@ -211,8 +243,8 @@ export function validSongInput(
   );
 }
 /**
- * Blank section labels get a default from the section type ("Chorus",
- * "Verse 2"), so a cleared label never blocks saving the song.
+ * Blank section labels get a default from the section type ("Reff",
+ * "Bait 2"), so a cleared label never blocks saving the song.
  */
 export function withSectionLabels(input: SongInput): SongInput {
   const counts = new Map<string, number>();
@@ -225,7 +257,10 @@ export function withSectionLabels(input: SongInput): SongInput {
         ? section
         : {
             ...section,
-            label: n > 1 ? `${section.type} ${n}` : section.type,
+            label:
+              n > 1
+                ? `${sectionTypeNames[section.type]} ${n}`
+                : sectionTypeNames[section.type],
           };
     }),
   };

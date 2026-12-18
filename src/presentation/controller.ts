@@ -59,7 +59,7 @@ export class PresentationController {
     recovery: null,
     recoveryLoaded: false,
     recovering: false,
-    checkpoint: "Belum ada checkpoint",
+    checkpoint: "Belum ada titik pulih",
     connection: {
       status: "Belum dibuka",
       ack: -1,
@@ -92,7 +92,7 @@ export class PresentationController {
       this.state.preparing
     )
       throw new Error(
-        "End Session dan tutup projector sebelum restore/repair.",
+        "Akhiri Sesi dan tutup proyektor sebelum pemulihan/perbaikan.",
       );
   }
   async endSession() {
@@ -103,7 +103,7 @@ export class PresentationController {
     await this.writes;
     this.authorize();
     if (endingIntent !== this.intent)
-      throw new Error("Perintah lebih baru membatalkan End Session.");
+      throw new Error("Perintah lebih baru membatalkan Akhiri Sesi.");
     this.windows.retire();
     this.sessionEnded = true;
     this.update({ live: null, preview: null, preparing: false });
@@ -177,7 +177,7 @@ export class PresentationController {
         this.update({
           preparing: false,
           error:
-            "Hak tulis hilang. LIVE terakhir dipertahankan; kontrol dinonaktifkan.",
+            "Hak tulis hilang. Tayangan terakhir dipertahankan; kontrol dinonaktifkan.",
         });
       }
     });
@@ -200,8 +200,8 @@ export class PresentationController {
         recovery: row?.live ? row : null,
         recoveryLoaded: true,
         checkpoint: row?.live
-          ? "Checkpoint tersedia untuk Resume/Discard"
-          : "Belum ada checkpoint",
+          ? "Titik pulih tersedia untuk Lanjutkan/Buang"
+          : "Belum ada titik pulih",
       });
     } catch (e) {
       if (generation !== this.recoveryGeneration) return;
@@ -209,7 +209,7 @@ export class PresentationController {
       this.update({
         error: String((e as Error).message),
         recoveryLoaded: true,
-        checkpoint: "Checkpoint rusak dipertahankan",
+        checkpoint: "Titik pulih rusak dipertahankan",
       });
     }
   }
@@ -329,14 +329,14 @@ export class PresentationController {
     const snapshot = {
         id: "builtin:black",
         revision: 1,
-        name: "Calibration",
+        name: "Kalibrasi",
         signature: sig,
         spec,
       },
       key = `${snapshot.id}@${sig}`,
       deck: Deck = {
         id: crypto.randomUUID(),
-        label: "Kalibrasi Preview · 16:9",
+        label: "Kalibrasi Pratinjau · 16:9",
         createdAt: new Date().toISOString(),
         style: {
           font: "Montserrat",
@@ -444,7 +444,7 @@ export class PresentationController {
   async apply(text: string, style: Style, reset = false) {
     this.authorize();
     const preview = this.state.preview;
-    if (!preview) throw new Error("Pilih materi Preview.");
+    if (!preview) throw new Error("Pilih materi Pratinjau.");
     const captured = clone(preview);
     const selectedFrame = captured.deck.frames[captured.index];
     if (captured.deck.render) return this.applyAdvanced(captured, text, reset);
@@ -453,7 +453,7 @@ export class PresentationController {
     if (selectedFrame.kind === "scripture") {
       if (text !== frameText(captured.deck, captured.index))
         throw new Error(
-          "Teks Scripture bersifat baca-saja; referensi dan atribusi tidak boleh diubah.",
+          "Teks Alkitab bersifat baca-saja; referensi dan atribusi tidak boleh diubah.",
         );
       if (!validStyle(style)) throw new Error("Gaya tidak valid.");
       captured.deck.style = clone(style);
@@ -480,7 +480,7 @@ export class PresentationController {
       captured.deck.overrides.some((o) => !fits(o.text, style, this.measure))
     )
       throw new Error(
-        "Teks tidak muat. Kurangi teks/ukuran font atau siapkan ulang dari sumber.",
+        "Teks tidak muat. Kurangi teks/ukuran huruf atau siapkan ulang dari sumber.",
       );
     const frame = captured.deck.frames[captured.index];
     const overrideId = `phase3:${frame.id}`;
@@ -501,7 +501,7 @@ export class PresentationController {
       this.state.preview?.deck.id !== captured.deck.id ||
       this.state.preview.index !== captured.index
     )
-      throw new Error("Preview berubah saat Apply; pilih ulang materi.");
+      throw new Error("Pratinjau berubah saat diterapkan; pilih ulang materi.");
     captured.deck.overrides = captured.deck.overrides.filter(
       (o) => o.frameId !== frame.id,
     );
@@ -515,7 +515,7 @@ export class PresentationController {
     if (frame.kind === "media") throw new Error("Media baca-saja");
     if (frame.kind === "scripture") {
       if (text !== frameText(captured.deck, captured.index))
-        throw new Error("Teks Scripture baca-saja");
+        throw new Error("Teks Alkitab baca-saja");
       return;
     }
     if (!text.trim() || text.length > 30000)
@@ -545,7 +545,7 @@ export class PresentationController {
       this.state.preview?.deck.id !== captured.deck.id ||
       this.state.preview.index !== captured.index
     )
-      throw new Error("Preview berubah saat Apply");
+      throw new Error("Pratinjau berubah saat diterapkan");
     this.update({ preview: captured });
   }
   /**
@@ -556,11 +556,13 @@ export class PresentationController {
   goLive(keepMode = false) {
     this.authorize();
     if (this.state.recovery)
-      throw new Error("Pilih Resume atau Discard checkpoint terlebih dahulu.");
+      throw new Error(
+        "Pilih Lanjutkan atau Buang titik pulih terlebih dahulu.",
+      );
     if (!this.state.recoveryLoaded)
       throw new Error("Pemeriksaan pemulihan belum selesai.");
     if (!this.state.preview || this.state.preparing)
-      throw new Error("Preview belum siap.");
+      throw new Error("Pratinjau belum siap.");
     const preview = clone(this.state.preview),
       mode: Live["mode"] =
         keepMode && this.state.live ? this.state.live.mode : "normal";
@@ -610,12 +612,11 @@ export class PresentationController {
   editLive(text: string) {
     this.authorize();
     const live = this.state.live;
-    if (!live) throw new Error("Belum ada slide LIVE.");
+    if (!live) throw new Error("Belum ada slide yang tayang.");
     const frame = live.deck.frames[live.index];
     if (frame.kind === "media")
       throw new Error("Slide media tidak punya teks.");
-    if (frame.kind === "scripture")
-      throw new Error("Teks Scripture baca-saja.");
+    if (frame.kind === "scripture") throw new Error("Teks Alkitab baca-saja.");
     if (text.length > 30000) throw new Error("Teks terlalu panjang.");
     const deck = clone(live.deck),
       source = deck.pages[frame.page].text;
@@ -624,7 +625,7 @@ export class PresentationController {
       deck.overrides.push({ frameId: frame.id, text });
     if (!fitsFrame(deck, live.index, this.measure))
       throw new Error(
-        "Teks tidak muat di slide. Perpendek teks atau kecilkan ukuran font.",
+        "Teks tidak muat di slide. Perpendek teks atau kecilkan ukuran huruf.",
       );
     this.intent++;
     this.transition({ ...live, deck });
@@ -757,9 +758,9 @@ export class PresentationController {
     this.authorize();
     this.intent++;
     const live = this.state.live;
-    if (!live?.playback) throw new Error("LIVE bukan video");
+    if (!live?.playback) throw new Error("Tayangan bukan video");
     if (live.mode === "black" && patch.paused === false)
-      throw new Error("Restore sebelum Play");
+      throw new Error("Pulihkan sebelum diputar");
     const observed = this.state.playbackFeedback;
     const position =
       observed?.frameId === live.playback.frameId
@@ -782,9 +783,9 @@ export class PresentationController {
     this.backgroundHeld = paused;
     const live = this.state.live;
     if (!live?.backgroundPlayback)
-      throw new Error("Tidak ada video background LIVE");
+      throw new Error("Tidak ada video latar di tayangan");
     if (!paused && live.mode === "black")
-      throw new Error("Restore sebelum memulai background");
+      throw new Error("Pulihkan sebelum memulai latar");
     this.transition({
       ...live,
       backgroundPlayback: {
@@ -859,7 +860,7 @@ export class PresentationController {
   private transition(live: Live) {
     this.sessionEnded = false;
     this.authorize();
-    if (!validLive(live)) throw new Error("LIVE snapshot tidak valid.");
+    if (!validLive(live)) throw new Error("Tayangan tersimpan tidak valid.");
     const sequence = this.state.sequence + 1;
     this.update({ live: clone(live), sequence });
     this.windows.publish(live, sequence);
@@ -933,10 +934,10 @@ export class PresentationController {
     this.authorize();
     const live = this.state.live;
     if (!live)
-      throw new Error("Go Live terlebih dahulu untuk menampilkan alert.");
+      throw new Error("Tayangkan terlebih dahulu untuk menampilkan pesan.");
     const value = text?.trim() ?? "";
     if (value.length > ALERT_MAX)
-      throw new Error(`Alert maksimal ${ALERT_MAX} karakter.`);
+      throw new Error(`Pesan maksimal ${ALERT_MAX} karakter.`);
     const { alert: _previousAlert, ...rest } = live;
     this.transition(value ? { ...rest, alert: { text: value } } : rest);
   }
@@ -947,12 +948,12 @@ export class PresentationController {
   private queueCheckpoint(live: Live | null, sequence: number) {
     const captured = clone(live),
       ticket = this.gate.ticket();
-    this.update({ checkpoint: `Checkpoint tertunda · LIVE ${sequence}` });
+    this.update({ checkpoint: `Titik pulih tertunda · tayangan ${sequence}` });
     this.writes = this.writes.then(async () => {
       try {
         this.gate.assert(ticket);
         if (!this.state.recoveryLoaded || this.recoveryBroken)
-          throw new Error("Checkpoint belum tersedia/valid.");
+          throw new Error("Titik pulih belum tersedia/valid.");
         const saved = await this.repo.checkpoint(
           captured,
           this.windows.pairing.session,
@@ -963,12 +964,12 @@ export class PresentationController {
         if (sequence === this.state.sequence)
           this.update({
             checkpoint: captured
-              ? `Checkpoint tersimpan · LIVE ${sequence}`
-              : "Checkpoint dibuang",
+              ? `Titik pulih tersimpan · tayangan ${sequence}`
+              : "Titik pulih dibuang",
           });
       } catch (e) {
         this.update({
-          checkpoint: `Checkpoint gagal: ${(e as Error).message}. LIVE tetap aktif.`,
+          checkpoint: `Titik pulih gagal: ${(e as Error).message}. Tayangan tetap aktif.`,
         });
       }
     });
@@ -978,7 +979,7 @@ export class PresentationController {
     this.authorize();
     if (this.state.recovering) throw new Error("Pemulihan sedang diproses.");
     const recovery = this.state.recovery;
-    if (!recovery?.live) throw new Error("Tidak ada checkpoint valid.");
+    if (!recovery?.live) throw new Error("Tidak ada titik pulih valid.");
     const intent = ++this.intent;
     const recovered = clone(recovery.live);
     if (recovered.backgroundPlayback) {
@@ -1014,7 +1015,7 @@ export class PresentationController {
     this.authorize();
     if (this.state.recovering) throw new Error("Pemulihan sedang diproses.");
     if (!this.state.recovery)
-      throw new Error("Tidak ada checkpoint untuk dibuang.");
+      throw new Error("Tidak ada titik pulih untuk dibuang.");
     this.update({ recovering: true });
     try {
       await this.queueCheckpoint(null, this.state.sequence);

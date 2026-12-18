@@ -153,7 +153,7 @@ export function useFolderWatch({
         const read = await Promise.all(files.map((f) => f.read()));
         await importFiles(read);
       } catch (e) {
-        setNote(`Gagal membaca file dari folder: ${(e as Error).message}`);
+        setNote(`Gagal membaca berkas dari folder: ${(e as Error).message}`);
       }
     },
     [importFiles],
@@ -183,7 +183,7 @@ export function useFolderWatch({
       start(watch);
       if (!(await saveWatch(watch)))
         setNote(
-          "Folder dipantau selama tab ini terbuka; browser ini tidak bisa mengingatnya.",
+          "Folder dipantau selama tab ini terbuka; peramban ini tidak bisa mengingatnya.",
         );
       setState({
         status: "watching",

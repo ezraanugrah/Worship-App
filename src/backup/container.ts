@@ -43,7 +43,7 @@ export async function encodeArchive(
   let offset = 0,
     metadata = 0,
     payloads = 0;
-  if (rows.length > LIMITS.records) fail("batas jumlah record");
+  if (rows.length > LIMITS.records) fail("batas jumlah data");
   const append = async (
     row: Snapshot[number],
     bytes: Blob,
@@ -214,7 +214,7 @@ export async function decodeArchive(
         rows.length >= LIMITS.records ||
         seen.has(key)
       )
-        fail("record duplikat/berlebihan");
+        fail("data duplikat/berlebihan");
       seen.add(key);
       const value = safeJSON(raw);
       if (
@@ -224,7 +224,7 @@ export async function decodeArchive(
         value.id !== e.id ||
         Object.hasOwn(value, "blob")
       )
-        fail("record tidak valid");
+        fail("data tidak valid");
       rows.push({ store: e.store, value });
       if (e.store === "media_assets" && e.id.startsWith("blob:")) {
         if (++payloads > LIMITS.payloads) fail("payload berlebihan");

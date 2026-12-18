@@ -54,7 +54,7 @@ export async function putPin(
     if (!validRef(r)) throw new Error("Pin media tidak valid");
     const p = await tx.objectStore("media_assets").get(r.id);
     if (!p || p.digest !== r.digest || p.size !== r.size)
-      throw new Error("Media snapshot hilang/rusak");
+      throw new Error("Media salinan hilang/rusak");
   }
   await tx.objectStore("media_assets").put({
     id,
@@ -162,7 +162,7 @@ export class MediaRepository {
               validAsset(a) && a.original.digest === p.asset.original.digest,
           )
         )
-          throw new Error("File identik sudah tersedia; tidak ditimpa.");
+          throw new Error("Berkas identik sudah tersedia; tidak ditimpa.");
         if (await store.get(`deleted:${p.asset.id}`))
           throw new Error("Impor kedaluwarsa setelah penghapusan");
         for (const b of p.payloads) await store.add(b);
@@ -451,7 +451,7 @@ export class MediaRepository {
           const row = await store.get(key);
           if (k.startsWith("meta:")) {
             if (!validAsset(row))
-              throw new Error("Metadata rusak; cleanup diblokir");
+              throw new Error("Metadata rusak; pembersihan diblokir");
             used.add(row.original.id);
             used.add(row.thumbnail.id);
           } else if (k.startsWith("pin:")) {
@@ -461,10 +461,10 @@ export class MediaRepository {
               !Array.isArray(row.refs) ||
               !row.refs.every(validRef)
             )
-              throw new Error("Pin rusak; cleanup diblokir");
+              throw new Error("Pin rusak; pembersihan diblokir");
             for (const r of row.refs) used.add(r.id);
           } else if (!k.startsWith("deleted:"))
-            throw new Error("Record media tidak dikenal; cleanup diblokir");
+            throw new Error("Data media tidak dikenal; pembersihan diblokir");
         }
         const ensurePin = async (id: string, refs: AssetRef[]) => {
           if (!refs.length) return;
@@ -482,7 +482,7 @@ export class MediaRepository {
             )
           )
             throw new Error(
-              "Pin dependensi tema/checkpoint hilang atau rusak; cleanup diblokir",
+              "Pin dependensi tema/titik pulih hilang atau rusak; pembersihan diblokir",
             );
         };
         for (const theme of await tx.objectStore("themes").getAll()) {
@@ -493,7 +493,7 @@ export class MediaRepository {
           )
             continue;
           if (!validTheme(theme))
-            throw new Error("Tema rusak/tidak didukung; cleanup diblokir");
+            throw new Error("Tema rusak/tidak didukung; pembersihan diblokir");
           const refs = backgroundRefs(theme.spec);
           await ensurePin(`pin:theme:${theme.id}`, refs);
           for (const r of refs) used.add(r.id);
@@ -503,7 +503,7 @@ export class MediaRepository {
           .get("phase3:checkpoint");
         if (checkpoint !== undefined) {
           if (!validCheckpoint(checkpoint))
-            throw new Error("Checkpoint rusak; cleanup diblokir");
+            throw new Error("Titik pulih rusak; pembersihan diblokir");
           const refs = checkpoint.live ? mediaRefs(checkpoint.live.deck) : [];
           await ensurePin("pin:checkpoint", refs);
           for (const r of refs) used.add(r.id);
@@ -514,12 +514,12 @@ export class MediaRepository {
           if (candidate.kind !== "candidate") {
             if (!operationalRecord(candidate))
               throw new Error(
-                "Record recovery tidak dikenal; cleanup diblokir",
+                "Data pemulihan tidak dikenal; pembersihan diblokir",
               );
             continue;
           }
           if (!validCheckpoint(candidate.checkpoint))
-            throw new Error("Kandidat recovery rusak; cleanup diblokir");
+            throw new Error("Kandidat pemulihan rusak; pembersihan diblokir");
           const refs = candidate.checkpoint.live
             ? mediaRefs(candidate.checkpoint.live.deck)
             : [];

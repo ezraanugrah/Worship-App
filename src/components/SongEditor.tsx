@@ -9,13 +9,14 @@ import {
   move,
   nextSectionChoice,
   sectionChoices,
+  sectionLabel,
   type Song,
   type SongDraft,
   type SongInput,
   type SongSection,
 } from "../domain/models";
 /** Name shown for a part: its label, or its type when the label is blank. */
-const sectionName = (s: SongSection) => s.label.trim() || s.type;
+const sectionName = (s: SongSection) => sectionLabel(s.label.trim() || s.type);
 export function SongEditor({
   songId,
   song,
@@ -38,10 +39,10 @@ export function SongEditor({
   );
   const [status, setStatus] = useState<SaveState>({
     message: draft
-      ? "Draft dipulihkan. Lengkapi lalu pilih Simpan sekarang."
+      ? "Draf dipulihkan. Lengkapi lalu pilih Simpan sekarang."
       : song
-        ? "Tersimpan lokal"
-        : "Lagu baru · isi judul dan lirik untuk autosave.",
+        ? "Tersimpan di perangkat"
+        : "Lagu baru · isi judul dan lirik untuk simpan otomatis.",
     error: false,
     pending: false,
   });
@@ -126,7 +127,7 @@ export function SongEditor({
     >
       <div className="editor-title">
         <div>
-          <span className="tiny-label">SONG EDITOR · AUTOSAVE</span>
+          <span className="tiny-label">EDITOR LAGU · SIMPAN OTOMATIS</span>
           <h2>{value.title || t("Lagu baru")}</h2>
         </div>
         <button
@@ -212,7 +213,7 @@ export function SongEditor({
                     }}
                   >
                     {/* A part saved earlier under another name (e.g.
-                        "Ending", "Verse 3") stays as it is until changed. */}
+                        "Penutup", "Bait 3") stays as it is until changed. */}
                     {!sectionChoices.some(
                       (c) => c.label === sectionName(section),
                     ) && <option>{sectionName(section)}</option>}
@@ -359,7 +360,7 @@ export function SongEditor({
                 if (
                   window.confirm(
                     t(
-                      "Tutup tanpa menyimpan perubahan terakhir? Draft yang sudah tersimpan tetap dipertahankan.",
+                      "Tutup tanpa menyimpan perubahan terakhir? Draf yang sudah tersimpan tetap dipertahankan.",
                     ),
                   )
                 ) {
@@ -374,7 +375,7 @@ export function SongEditor({
         </div>
         <p className="field-help">
           {t(
-            "Draft yang belum lengkap dipisahkan dari lagu tersimpan. Perubahan ini tidak mengirim materi ke LIVE.",
+            "Draf yang belum lengkap dipisahkan dari lagu tersimpan. Perubahan ini tidak mengirim materi ke tayangan.",
           )}
         </p>
       </div>

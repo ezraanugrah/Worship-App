@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { weekName, weekNumber, weekSchedules, WEEKS } from "./weeks";
+import {
+  scheduleLabel,
+  weekLabel,
+  weekName,
+  weekNumber,
+  weekSchedules,
+  WEEKS,
+} from "./weeks";
 import type { Schedule } from "./models";
 
 const schedule = (id: string, name: string, createdAt: string): Schedule => ({
@@ -25,6 +32,18 @@ describe("fixed Week 1–4 playlists", () => {
     expect(weekNumber("Week 5")).toBeNull();
     expect(weekNumber("Week 1 (salinan)")).toBeNull();
     expect(weekNumber("Ibadah Minggu")).toBeNull();
+  });
+  it("shows the weeks in Indonesian and still reads both names", () => {
+    expect(WEEKS.map(weekLabel)).toEqual([
+      "Minggu 1",
+      "Minggu 2",
+      "Minggu 3",
+      "Minggu 4",
+    ]);
+    expect(weekNumber("Minggu 3")).toBe(3);
+    expect(scheduleLabel("Week 2")).toBe("Minggu 2");
+    expect(scheduleLabel("Minggu 4")).toBe("Minggu 4");
+    expect(scheduleLabel("Ibadah Natal")).toBe("Ibadah Natal");
   });
   it("maps the oldest matching schedule to each week and ignores others", () => {
     const list = [

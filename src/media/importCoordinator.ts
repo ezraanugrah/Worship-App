@@ -163,9 +163,9 @@ export async function prepareFile(
       compatibility:
         kind === "video"
           ? heavyVideoHint(width, height, file.size, duration ?? 0) ||
-            "Metadata dan frame awal didekode; playback penuh bergantung codec."
+            "Metadata dan bingkai awal didekode; pemutaran penuh bergantung codec."
           : kind === "pdf"
-            ? "PDF lokal; halaman terpilih diverifikasi saat Preview."
+            ? "PDF lokal; halaman terpilih diverifikasi saat Pratinjau."
             : "Gambar didekode lokal.",
     },
     payloads: [original, poster],

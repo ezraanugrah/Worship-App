@@ -69,12 +69,12 @@ describe("generation, authorization, immutable LIVE and recovery", () => {
     expect(deck.pages).toHaveLength(2);
     expect(new Set(deck.frames.map((f) => f.id)).size).toBe(6);
     expect(deck.frames.map((f) => f.label)).toEqual([
-      "Verse 1",
-      "Chorus",
-      "Verse 1",
-      "Verse 1",
-      "Chorus",
-      "Verse 1",
+      "Bait 1",
+      "Reff",
+      "Bait 1",
+      "Bait 1",
+      "Reff",
+      "Bait 1",
     ]);
   });
   it("paginates exact logical lines and preserves long Unicode tokens without clipping", () => {
@@ -130,7 +130,7 @@ describe("generation, authorization, immutable LIVE and recovery", () => {
     controller.goLive();
     const before = clone(controller.snapshot().live);
     controller.select(1);
-    await controller.apply("Temporary preview text", {
+    await controller.apply("Temporary pratinjau text", {
       ...style,
       theme: "purple",
     });
@@ -147,7 +147,7 @@ describe("generation, authorization, immutable LIVE and recovery", () => {
     );
     controller.goLive();
     expect(frameText(controller.snapshot().live!.deck, 1)).toBe(
-      "Temporary preview text",
+      "Temporary pratinjau text",
     );
   });
   it("navigates across schedule boundaries without wrapping and preserves output modes", async () => {
@@ -237,9 +237,9 @@ describe("generation, authorization, immutable LIVE and recovery", () => {
     controller.navigate(1);
     const before = controller.snapshot().live!;
     controller.toggle("black");
-    controller.editLive("Edited on the projector.");
+    controller.editLive("Edited on the proyektor.");
     const live = controller.snapshot().live!;
-    expect(frameText(live.deck, 1)).toBe("Edited on the projector.");
+    expect(frameText(live.deck, 1)).toBe("Edited on the proyektor.");
     expect(frameText(live.deck, 0)).toBe(frameText(before.deck, 0));
     expect(live.mode).toBe("black");
     expect(validLive(live)).toBe(true);
@@ -338,7 +338,7 @@ describe("generation, authorization, immutable LIVE and recovery", () => {
       { kind: "song", songId: "song" },
       style,
     );
-    expect(() => controller.alert("Too early")).toThrow("Go Live");
+    expect(() => controller.alert("Too early")).toThrow("Tayangkan");
     controller.goLive();
     controller.alert("  Parkir penuh  ");
     expect(controller.snapshot().live?.alert).toEqual({ text: "Parkir penuh" });
@@ -391,7 +391,7 @@ describe("generation, authorization, immutable LIVE and recovery", () => {
     await fresh.loadRecovery();
     expect(fresh.snapshot().live).toBeNull();
     expect(fresh.snapshot().recovery?.live?.mode).toBe("black");
-    expect(() => fresh.goLive()).toThrow("Resume");
+    expect(() => fresh.goLive()).toThrow("Lanjutkan");
     await fresh.resume();
     expect(fresh.snapshot().live?.mode).toBe("black");
     await fresh.settled();

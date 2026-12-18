@@ -94,7 +94,7 @@ export async function loadPreferences() {
     if (!row) return { ...defaults };
     if (!validatePreferences(row.value))
       throw new Error(
-        "Preferensi lokal tidak valid. Data dipertahankan; muat ulang atau pulihkan dari backup pada fase berikutnya.",
+        "Preferensi lokal tidak valid. Data dipertahankan; muat ulang atau pulihkan dari cadangan pada fase berikutnya.",
       );
     return row.value as Preferences;
   } finally {

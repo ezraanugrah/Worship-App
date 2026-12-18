@@ -34,7 +34,8 @@ export function useWriter() {
   /** Take edit rights from another Worship-App tab (it becomes read-only), then
    * reload so this tab starts as the only writer. */
   const takeOver = useCallback(async () => {
-    if (!navigator.locks) throw new Error("Browser tidak mendukung Web Locks.");
+    if (!navigator.locks)
+      throw new Error("Peramban tidak mendukung Web Locks.");
     await navigator.locks.request(
       "worship-workspace-writer",
       { steal: true },

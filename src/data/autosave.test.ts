@@ -47,16 +47,16 @@ describe("validated autosave lifecycle", () => {
       () => {},
       () => {},
     );
-    // Clearing "Verse 1" to retype it used to fail with "Draft tidak valid".
+    // Clearing "Bait 1" to retype it used to fail with "Draf tidak valid".
     saver.edit({
       ...input,
       sections: input.sections.map((x) => ({ ...x, label: "" })),
     });
     await saver.flush();
     expect(saver.state.error).toBe(false);
-    expect(saver.state.message).toBe("Tersimpan lokal");
+    expect(saver.state.message).toBe("Tersimpan di perangkat");
     const saved = (await repo.load()).songs[0];
-    expect(saved.sections[0].label).toBe(input.sections[0].type);
+    expect(saved.sections[0].label).toBe("Bait");
     expect(saver.unsaved).toBe(false);
     saver.stop();
   });
@@ -79,7 +79,7 @@ describe("validated autosave lifecycle", () => {
     await saver.flush();
     expect(saver.state.error).toBe(false);
     expect(saver.state.message).toBe(
-      "Draft tersimpan. Isi judul lagu dan lirik minimal satu bagian untuk menyimpan lagu.",
+      "Draf tersimpan. Isi judul lagu dan lirik minimal satu bagian untuk menyimpan lagu.",
     );
     expect((await repo.load()).drafts).toHaveLength(1);
     saver.stop();
@@ -100,7 +100,7 @@ describe("validated autosave lifecycle", () => {
     await saver.flush();
     expect((await repo.load()).songs[0].title).toBe(input.title);
     expect((await repo.load()).drafts[0].value.title).toBe("");
-    expect(saver.state.message).toContain("Draft tersimpan");
+    expect(saver.state.message).toContain("Draf tersimpan");
     saver.edit({ ...input, title: "Recovered" });
     await saver.flush();
     expect((await repo.load()).drafts).toEqual([]);

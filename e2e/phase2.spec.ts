@@ -7,7 +7,7 @@ async function createSong(page: Page, title: string) {
   const editor = page.getByRole("region", { name: "Editor lagu" });
   await editor.getByLabel("Judul lagu", { exact: true }).fill(title);
   await editor.getByLabel("Lirik bagian 1", { exact: true }).fill(lyric);
-  await expect(editor.getByRole("status")).toHaveText("Tersimpan lokal");
+  await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();
@@ -20,7 +20,7 @@ function row(page: Page, title: string) {
   });
 }
 function playlists(page: Page) {
-  return page.getByRole("list", { name: "Playlist Jadwal" });
+  return page.getByRole("list", { name: "Daftar Jadwal" });
 }
 async function confirmNext(page: Page, accept = true) {
   page.once("dialog", (dialog) =>
@@ -71,7 +71,7 @@ test("songs create/edit/search/duplicate/delete and reload persistence", async (
   await editor
     .getByLabel("Judul lagu", { exact: true })
     .fill("Evening rehearsal");
-  await expect(editor.getByRole("status")).toHaveText("Tersimpan lokal");
+  await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();
@@ -107,14 +107,14 @@ test("all section types, keyboard and drag ordering survive reload", async ({
       .click();
     await editor
       .getByLabel(`Jenis bagian ${i}`, { exact: true })
-      .selectOption(["Verse 2", "Pre Chorus", "Chorus", "Bridge"][i - 2]);
+      .selectOption(["Bait 2", "Pra-Reff", "Reff", "Jembatan"][i - 2]);
     await editor
       .getByLabel(`Lirik bagian ${i}`, { exact: true })
       .fill(`Original section ${i} for testing.`);
   }
   await editor
     .getByLabel("Jenis bagian 1", { exact: true })
-    .selectOption("Intro");
+    .selectOption("Pembuka");
   // No "Tambahkan ke urutan": the order lists each part once.
   await expect(editor.getByLabel("Tambahkan ke urutan")).toHaveCount(0);
   await expect(editor.getByTestId("section-order-item")).toHaveCount(5);
@@ -122,16 +122,16 @@ test("all section types, keyboard and drag ordering survive reload", async ({
     .getByRole("button", { name: "Turunkan bagian urutan 1", exact: true })
     .click();
   await expect(editor.getByTestId("section-order-item").first()).toContainText(
-    "Verse 2",
+    "Bait 2",
   );
   await editor
     .getByTestId("section-order-item")
     .first()
     .dragTo(editor.getByTestId("section-order-item").nth(2));
   await expect(editor.getByTestId("section-order-item").nth(2)).toContainText(
-    "Verse 2",
+    "Bait 2",
   );
-  await expect(editor.getByRole("status")).toHaveText("Tersimpan lokal");
+  await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();
@@ -142,35 +142,35 @@ test("all section types, keyboard and drag ordering survive reload", async ({
   await expect(page.getByTestId("section-order-item")).toHaveCount(5);
   expect((await readStore(page, "song_sections")).length).toBe(5);
 });
-test("Week 1–4 playlists switch, persist, clear and remove items without touching songs", async ({
+test("Minggu 1–4 playlists switch, persist, clear and remove items without touching songs", async ({
   page,
 }) => {
-  await createSong(page, "Schedule composition");
+  await createSong(page, "Jadwal composition");
   // Only Week 1–4 are offered; there is no free-form playlist creation.
   await expect(playlists(page).getByRole("button")).toHaveCount(4);
   await expect(page.getByRole("button", { name: "New playlist" })).toHaveCount(
     0,
   );
-  await expect(activeSchedule(page)).toHaveText("Jadwal Ibadah - Week 1");
+  await expect(activeSchedule(page)).toHaveText("Jadwal Ibadah - Minggu 1");
   await openWeek(page, 2);
-  await dragToWeek(row(page, "Schedule composition"));
-  await dragToWeek(row(page, "Schedule composition"));
+  await dragToWeek(row(page, "Jadwal composition"));
+  await dragToWeek(row(page, "Jadwal composition"));
   await expect(
     playlists(page)
-      .getByRole("button", { name: /^Week 2 \d+$/ })
+      .getByRole("button", { name: /^Minggu 2 \d+$/ })
       .locator(".side-count"),
   ).toHaveText("2");
   await openWeek(page, 1);
   await expect(page.getByTestId("schedule-item")).toHaveCount(0);
   await openWeek(page, 2);
   await page.reload();
-  await expect(activeSchedule(page)).toHaveText("Jadwal Ibadah - Week 2");
+  await expect(activeSchedule(page)).toHaveText("Jadwal Ibadah - Minggu 2");
   await expect(page.getByTestId("schedule-item")).toHaveCount(2);
   await page
     .getByRole("button", { name: "Hapus item 1 dari jadwal", exact: true })
     .click();
   await expect(page.getByTestId("schedule-item")).toHaveCount(1);
-  await expect(row(page, "Schedule composition")).toHaveCount(1);
+  await expect(row(page, "Jadwal composition")).toHaveCount(1);
   await confirmNext(page, false);
   await page
     .getByRole("button", { name: "Kosongkan jadwal", exact: true })
@@ -181,8 +181,8 @@ test("Week 1–4 playlists switch, persist, clear and remove items without touch
     .getByRole("button", { name: "Kosongkan jadwal", exact: true })
     .click();
   await expect(page.getByTestId("schedule-item")).toHaveCount(0);
-  await expect(activeSchedule(page)).toHaveText("Jadwal Ibadah - Week 2");
-  await expect(row(page, "Schedule composition")).toHaveCount(1);
+  await expect(activeSchedule(page)).toHaveText("Jadwal Ibadah - Minggu 2");
+  await expect(row(page, "Jadwal composition")).toHaveCount(1);
   await expect(playlists(page).getByRole("button")).toHaveCount(4);
 });
 test("schedule drag ordering and keyboard alternative persist", async ({
@@ -247,10 +247,10 @@ test("invalid edits preserve canonical songs and drafts recover after reload", a
     .click();
   let editor = page.getByRole("region", { name: "Editor lagu" });
   await editor.getByLabel("Judul lagu", { exact: true }).fill("");
-  await expect(editor.getByRole("status")).toContainText("Draft tersimpan");
+  await expect(editor.getByRole("status")).toContainText("Draf tersimpan");
   await page.reload();
   await expect(row(page, "Valid composition")).toHaveCount(1);
-  await page.getByRole("button", { name: "Buka draft", exact: true }).click();
+  await page.getByRole("button", { name: "Buka draf", exact: true }).click();
   editor = page.getByRole("region", { name: "Editor lagu" });
   await expect(editor.getByLabel("Judul lagu", { exact: true })).toHaveValue(
     "",
@@ -258,7 +258,7 @@ test("invalid edits preserve canonical songs and drafts recover after reload", a
   await editor
     .getByLabel("Judul lagu", { exact: true })
     .fill("Recovered composition");
-  await expect(editor.getByRole("status")).toHaveText("Tersimpan lokal");
+  await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();
@@ -288,7 +288,7 @@ test("secondary tabs are read-only and regain writing only after owner closes an
     }),
   ).toBeDisabled();
   await expect(
-    playlists(secondary).getByRole("button", { name: /^Week 1 \d+$/ }),
+    playlists(secondary).getByRole("button", { name: /^Minggu 1 \d+$/ }),
   ).toBeDisabled();
   await expect(
     secondary.getByRole("button", { name: "Kosongkan jadwal", exact: true }),
@@ -298,10 +298,10 @@ test("secondary tabs are read-only and regain writing only after owner closes an
   await secondary
     .getByRole("link", { name: "Pengaturan", exact: true })
     .click();
-  await expect(secondary.getByLabel("Font", { exact: true })).toBeDisabled();
+  await expect(secondary.getByLabel("Huruf", { exact: true })).toBeDisabled();
   await page.close();
   await secondary.reload();
-  await expect(secondary.getByLabel("Font", { exact: true })).toBeEnabled();
+  await expect(secondary.getByLabel("Huruf", { exact: true })).toBeEnabled();
 });
 test("lock stealing revokes the original editor and cancels future autosaves", async ({
   page,
@@ -370,7 +370,7 @@ test("production shell, song edits, schedules and ordering persist fully offline
   });
   await page.reload();
   await expect(
-    page.getByText("Shell offline siap", { exact: true }),
+    page.getByText("Siap dipakai tanpa internet", { exact: true }),
   ).toBeVisible();
   await context.setOffline(true);
   await page.reload();
@@ -383,7 +383,9 @@ test("production shell, song edits, schedules and ordering persist fully offline
   await offlineEditor
     .getByLabel("Lirik bagian 1", { exact: true })
     .fill("Original lyric edited while offline.");
-  await expect(offlineEditor.getByRole("status")).toHaveText("Tersimpan lokal");
+  await expect(offlineEditor.getByRole("status")).toHaveText(
+    "Tersimpan di perangkat",
+  );
   await offlineEditor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();
@@ -405,7 +407,7 @@ test("production shell, song edits, schedules and ordering persist fully offline
   );
   await expect(row(page, "Offline new composition")).toHaveCount(1);
   await expect(
-    page.getByRole("button", { name: "Go Live", exact: true }),
+    page.getByRole("button", { name: "Tayangkan", exact: true }),
   ).toBeDisabled();
 });
 for (const width of [320, 768, 1440])
@@ -466,7 +468,7 @@ test("failed canonical autosave preserves a durable draft and retries safely", a
     ) {
       if (this.name === "songs")
         throw new DOMException(
-          "Simulated storage quota failure",
+          "Simulated penyimpanan quota failure",
           "QuotaExceededError",
         );
       return original.apply(this, args);
@@ -540,8 +542,10 @@ test("Phase 1 preference records survive song and schedule operations", async ({
     { id: "legacy-theme", name: "Retained custom theme" },
   ]);
   await page.getByRole("link", { name: "Pengaturan", exact: true }).click();
-  await expect(page.getByLabel("Font", { exact: true })).toHaveValue("Georgia");
+  await expect(page.getByLabel("Huruf", { exact: true })).toHaveValue(
+    "Georgia",
+  );
   await expect(
-    page.getByRole("button", { name: "Ocean", exact: true }),
+    page.getByRole("button", { name: "Laut", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
 });

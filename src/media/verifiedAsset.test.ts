@@ -91,11 +91,11 @@ it("enforces the presentation snapshot boundary even when the payload is cached"
   const a = await imported("b");
   await readVerifiedAsset(a.original, [a.original], name);
   await expect(readVerifiedAsset(a.original, [], name)).rejects.toThrow(
-    "snapshot",
+    "salinan",
   );
   await expect(
     readVerifiedAsset(a.original, [{ ...a.original, width: 2 }], name),
-  ).rejects.toThrow("snapshot");
+  ).rejects.toThrow("salinan");
 });
 
 it("never caches a payload that failed verification", async () => {

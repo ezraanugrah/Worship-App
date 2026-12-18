@@ -8,7 +8,7 @@ async function song(page: Page, text = "Synthetic phase eight lyrics") {
     .getByLabel("Judul lagu", { exact: true })
     .fill("Phase eight synthetic");
   await editor.getByLabel("Lirik bagian 1", { exact: true }).fill(text);
-  await expect(editor.getByRole("status")).toHaveText("Tersimpan lokal");
+  await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();
@@ -19,7 +19,7 @@ async function settings(page: Page) {
 async function exported(page: Page) {
   const pending = page.waitForEvent("download");
   await page
-    .getByRole("button", { name: "Buat backup .worshipbak", exact: true })
+    .getByRole("button", { name: "Buat cadangan .worshipbak", exact: true })
     .click();
   const stream = await (await pending).createReadStream(),
     parts = [];
@@ -74,43 +74,43 @@ test("Phase 8 equal-parent aggregate conflict stays safe through browser backup,
         };
       }),
   );
-  await page.getByLabel("File backup", { exact: true }).setInputFiles(file);
+  await page.getByLabel("Berkas cadangan", { exact: true }).setInputFiles(file);
   await page
-    .getByRole("button", { name: "Siapkan restore", exact: true })
+    .getByRole("button", { name: "Siapkan pemulihan", exact: true })
     .click();
   await page
-    .getByLabel("Mode restore", { exact: true })
+    .getByLabel("Mode pemulihan", { exact: true })
     .selectOption("existing");
   await page
-    .getByRole("button", { name: "Tinjau konflik restore", exact: true })
+    .getByRole("button", { name: "Tinjau konflik pemulihan", exact: true })
     .click();
   await expect(
-    page.getByLabel("Dampak restore", { exact: true }),
+    page.getByLabel("Dampak pemulihan", { exact: true }),
   ).toContainText("Lewati dependensi");
   page.once("dialog", (d) => d.accept());
   await page
     .getByRole("button", {
-      name: "End Session untuk restore / repair",
+      name: "Akhiri Sesi untuk pemulihan / perbaikan",
       exact: true,
     })
     .click();
-  await page.getByLabel("Mode restore", { exact: true }).selectOption("both");
+  await page.getByLabel("Mode pemulihan", { exact: true }).selectOption("both");
   await page
-    .getByRole("button", { name: "Tinjau konflik restore", exact: true })
+    .getByRole("button", { name: "Tinjau konflik pemulihan", exact: true })
     .click();
   await expect(
-    page.getByLabel("Dampak restore", { exact: true }),
+    page.getByLabel("Dampak pemulihan", { exact: true }),
   ).toContainText("Duplikasi songs/");
   await expect(
-    page.getByLabel("Dampak restore", { exact: true }),
+    page.getByLabel("Dampak pemulihan", { exact: true }),
   ).toContainText("Duplikasi schedules/");
   await page
-    .getByLabel("Saya memahami dampak restore dan pilihan konflik")
+    .getByLabel("Saya memahami dampak pemulihan dan pilihan konflik")
     .check();
   await page
-    .getByRole("button", { name: "Publikasikan restore", exact: true })
+    .getByRole("button", { name: "Jalankan pemulihan", exact: true })
     .click();
-  await expect(page.getByText(/Restore atomik selesai/)).toBeVisible();
+  await expect(page.getByText(/Pemulihan atomik selesai/)).toBeVisible();
   const result = await page.evaluate(
     async () =>
       new Promise<any>((resolve, reject) => {
@@ -165,12 +165,14 @@ test("Phase 8 Unicode keyboard, responsive layout and explicit frozen recovery",
     .getByRole("button", { name: /^Phase eight synthetic/ })
     .click();
   const pending = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "Reconnect", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Sambung ulang", exact: true })
+    .click();
   const output = await pending;
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(output.locator(".slide-lines")).toHaveText(lyric);
   const controls = page.getByRole("region", {
-    name: "LIVE projector control",
+    name: "Kontrol layar tayang",
     exact: true,
   });
   await controls.focus();
@@ -189,19 +191,21 @@ test("Phase 8 Unicode keyboard, responsive layout and explicit frozen recovery",
       ),
     ).toBe(true);
   }
-  await expect(page.getByText(/Checkpoint tersimpan/)).toBeVisible();
+  await expect(page.getByText(/Titik pulih tersimpan/)).toBeVisible();
   await output.close();
   await page.reload();
   await expect(
     page.getByRole("region", { name: "Pemulihan presentasi" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Go Live", exact: true }),
+    page.getByRole("button", { name: "Tayangkan", exact: true }),
   ).toBeDisabled();
   await page
-    .getByRole("button", { name: "Resume presentasi", exact: true })
+    .getByRole("button", { name: "Lanjutkan presentasi", exact: true })
     .click();
   const nextPending = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "Reconnect", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Sambung ulang", exact: true })
+    .click();
   await expect((await nextPending).locator(".slide-lines")).toHaveText(lyric);
 });

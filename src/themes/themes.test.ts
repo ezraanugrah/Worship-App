@@ -91,10 +91,10 @@ it("validates structured typography, colors, gradient ordering, dimensions and f
   ).toBe(false);
   expect(contrast("#ffffff", "#000000")).toBe(21);
   expect((await builtins()).map((t) => t.name)).toEqual([
-    "Default Black",
-    "Sunset",
-    "Ocean",
-    "Purple",
+    "Hitam",
+    "Senja",
+    "Laut",
+    "Ungu",
   ]);
 });
 it("Kecerahan latar: a picture background can be darkened or brightened up to 200%", () => {
@@ -528,7 +528,7 @@ it("unified dependencies retain image backgrounds after library/theme deletion a
     dim: 0.4,
     fallback: "#000000",
   };
-  const t = await create("Background", themed);
+  const t = await create("Latar", themed);
   await songs.createSong("song", songFixture("song"));
   const data = await songs.load(),
     ctx = await resolveAppearance(

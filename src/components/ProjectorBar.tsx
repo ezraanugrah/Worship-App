@@ -58,7 +58,7 @@ export function ProjectorBar({
       controller.report(
         new Error(
           t(
-            "Susunan layar berubah. Periksa jendela/proyektor; LIVE dipertahankan.",
+            "Susunan layar berubah. Periksa jendela/proyektor; tayangan dipertahankan.",
           ),
         ),
       );
@@ -118,7 +118,7 @@ export function ProjectorBar({
             value={screen}
             onChange={(e) => choose(e.target.value, screens, true)}
           >
-            <option value="">{t("Manual / layar default")}</option>
+            <option value="">{t("Manual / layar bawaan")}</option>
             {screens.map((s, index) => (
               <option key={index} value={index}>
                 {s.label}
@@ -130,7 +130,7 @@ export function ProjectorBar({
       <button
         type="button"
         className="tool-button"
-        aria-label="Fullscreen Projector"
+        aria-label="Layar penuh proyektor"
         title={t("Jadikan jendela proyektor layar penuh")}
         disabled={!editable}
         onClick={() => run(() => controller.windows.fullscreen())}
@@ -138,12 +138,12 @@ export function ProjectorBar({
         <span className="tool-icon" aria-hidden="true">
           <Expand size={18} />
         </span>
-        <span className="tool-label">Fullscreen</span>
+        <span className="tool-label">Layar penuh</span>
       </button>
       <button
         type="button"
         className="tool-button"
-        aria-label="Reconnect"
+        aria-label="Sambung ulang"
         title={t("Buka atau sambungkan ulang jendela proyektor")}
         disabled={!editable}
         onClick={() =>
@@ -158,7 +158,7 @@ export function ProjectorBar({
         <span className="tool-icon" aria-hidden="true">
           <RefreshCw size={17} />
         </span>
-        <span className="tool-label">Reconnect</span>
+        <span className="tool-label">Sambung ulang</span>
       </button>
     </div>
   );

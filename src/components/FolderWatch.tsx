@@ -38,7 +38,7 @@ export function FolderWatchControls({
         <>
           <p className="field-help">
             {t(
-              "Pilih folder di laptop (mis. Downloads). File media baru di sana langsung terdeteksi.",
+              "Pilih folder di laptop (mis. Downloads). Berkas media baru di sana langsung terdeteksi.",
             )}
           </p>
           <button
@@ -55,7 +55,7 @@ export function FolderWatchControls({
             <FolderOpen size={14} aria-hidden="true" /> {s.name}
           </p>
           <p className="field-help">
-            {t("Browser minta izin lagi untuk folder ini.")}
+            {t("Peramban minta izin lagi untuk folder ini.")}
           </p>
           <button
             className="button secondary"
@@ -74,7 +74,7 @@ export function FolderWatchControls({
             <FolderOpen size={14} aria-hidden="true" /> {s.name}
           </p>
           <p className="field-help" role="status">
-            {t("Dipantau · {n} file belum di Media", {
+            {t("Dipantau · {n} berkas belum di Media", {
               n: s.files.filter((f) => !inLibrary(f, assets)).length,
             })}
           </p>
@@ -95,7 +95,7 @@ export function FolderWatchControls({
               disabled={!editable}
               onChange={(e) => void watch.setAuto(e.target.checked)}
             />
-            {t("Impor otomatis file baru")}
+            {t("Impor otomatis berkas baru")}
           </label>
           <div className="folder-actions">
             <button className="text-button" onClick={() => void watch.choose()}>
@@ -135,15 +135,18 @@ export function FolderWatchList({
     list = (watch.showAll ? missing : fresh).slice(0, 20);
   if (!list.length) return null;
   return (
-    <section className="folder-new" aria-label="File baru di folder">
+    <section className="folder-new" aria-label="Berkas baru di folder">
       <div className="folder-new-head">
         <strong>
           {watch.showAll
-            ? t("{n} file di “{name}” belum ada di Media", {
+            ? t("{n} berkas di “{name}” belum ada di Media", {
                 n: missing.length,
                 name: s.name,
               })
-            : t("{n} file baru di “{name}”", { n: fresh.length, name: s.name })}
+            : t("{n} berkas baru di “{name}”", {
+                n: fresh.length,
+                name: s.name,
+              })}
         </strong>
         <button
           className="button primary"
@@ -153,7 +156,7 @@ export function FolderWatchList({
           {t("Impor semua ({n})", { n: list.length })}
         </button>
       </div>
-      <ul aria-label="File di folder">
+      <ul aria-label="Berkas di folder">
         {list.map((f) => (
           <li key={fileKey(f)}>
             {isNew(f) && <span className="folder-badge">{t("Baru")}</span>}

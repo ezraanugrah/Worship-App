@@ -38,6 +38,6 @@ export const checkCancel = (signal?: AbortSignal) => {
     throw new DOMException("Operasi dibatalkan", "AbortError");
 };
 export function fail(message: string): never {
-  throw new Error(`Backup: ${message}`);
+  throw new Error(`Cadangan: ${message}`);
 }
 export const hashPattern = /^[a-f0-9]{64}$/;

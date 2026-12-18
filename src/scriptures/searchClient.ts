@@ -56,7 +56,7 @@ export class SearchClient {
         pending.done(value);
     };
     worker.onerror = () =>
-      this.pending?.error("Worker pencarian gagal. Muat ulang data.");
+      this.pending?.error("Proses pencarian gagal. Muat ulang data.");
     while (true) {
       const rows = await repo.batch(t, after);
       if (generation !== this.generation) return;

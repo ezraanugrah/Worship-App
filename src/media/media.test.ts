@@ -90,7 +90,7 @@ it("rejects duplicates, corrupt payloads, invalid metadata and scope escalation 
   const next = await prepared();
   await expect(repo.import(next)).rejects.toThrow("identik");
   await expect(readAsset(p.asset.original, [], name)).rejects.toThrow(
-    "snapshot",
+    "salinan",
   );
   const broken = await prepared("b");
   broken.payloads[0].blob = new Blob(["modified"], { type: "image/png" });
@@ -276,7 +276,7 @@ it("conservative cleanup refuses unknown/corrupt pins and reports payload tamper
 it("rejects malformed signatures, unsupported PPTX and excessive files before import", async () => {
   await expect(
     identify(new File(["not png"], "bad.png", { type: "image/png" })),
-  ).rejects.toThrow("signature");
+  ).rejects.toThrow("sidik");
   await expect(identify(new File(["PK"], "test.pptx"))).rejects.toThrow(
     "disetujui",
   );

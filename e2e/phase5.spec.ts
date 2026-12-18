@@ -8,7 +8,7 @@ async function library(page: Page) {
 async function image(page: Page, name = "synthetic.png", color = "#e9ad52") {
   await library(page);
   await page
-    .getByLabel("File media", { exact: true })
+    .getByLabel("Berkas media", { exact: true })
     .setInputFiles(await imageFile(page, name, color));
   await expect(
     page.getByRole("button", { name: `Pilih media ${name}`, exact: true }),
@@ -19,7 +19,7 @@ async function image(page: Page, name = "synthetic.png", color = "#e9ad52") {
 }
 async function prepare(page: Page) {
   await page
-    .getByRole("button", { name: "Preview media", exact: true })
+    .getByRole("button", { name: "Pratinjau media", exact: true })
     .click();
   await previewReady(page);
 }
@@ -27,7 +27,7 @@ async function output(page: Page) {
   return projectorWindow(page);
 }
 async function live(page: Page) {
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(page.getByTestId("connection-status")).toHaveText("Tersinkron");
 }
 test.beforeEach(async ({ page }) => {
@@ -67,17 +67,19 @@ test("image import/search/filter, immutable two-window output, source deletion, 
   ).toHaveCount(0);
   // Deleting frees the file's space at once, except what LIVE still uses.
   await expect(page.getByTestId("media-usage")).toContainText(
-    /Media di laptop ini: [\d.]+ MB · [\d.]+ MB lagi masih dipakai tema\/LIVE/,
+    /Media di laptop ini: [\d.]+ MB · [\d.]+ MB lagi masih dipakai tema\/tayangan/,
   );
   await p.reload();
   await expect(p.locator(".media-canvas img")).toBeVisible();
-  await expect(page.getByText(/Checkpoint tersimpan · LIVE/)).toBeVisible();
+  await expect(
+    page.getByText(/Titik pulih tersimpan · tayangan/),
+  ).toBeVisible();
   await page.reload();
   await expect(
     page.getByRole("region", { name: "Pemulihan presentasi" }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Resume presentasi", exact: true })
+    .getByRole("button", { name: "Lanjutkan presentasi", exact: true })
     .click();
   const recovered = await output(page);
   await expect(recovered.locator(".media-canvas img")).toBeVisible();
@@ -88,7 +90,7 @@ test("video Preview and LIVE are independent; playback controls, Black, refresh 
 }) => {
   await library(page);
   const fixture = await videoFile(page);
-  await page.getByLabel("File media", { exact: true }).setInputFiles(fixture);
+  await page.getByLabel("Berkas media", { exact: true }).setInputFiles(fixture);
   await expect(
     page.getByRole("button", {
       name: "Pilih media synthetic.webm",
@@ -101,36 +103,36 @@ test("video Preview and LIVE are independent; playback controls, Black, refresh 
   await prepare(page);
   const p = await output(page);
   await live(page);
-  const video = p.getByLabel("Video LIVE", { exact: true });
+  const video = p.getByLabel("Video tayangan", { exact: true });
   await expect(video).toBeVisible();
   await expect
     .poll(() => video.evaluate((v: HTMLVideoElement) => v.paused))
     .toBe(true);
-  await page.getByRole("button", { name: "Play LIVE", exact: true }).click();
+  await page.getByRole("button", { name: "Putar video", exact: true }).click();
   await expect
     .poll(() => video.evaluate((v: HTMLVideoElement) => v.paused))
     .toBe(false);
-  await page.getByLabel("Loop LIVE", { exact: true }).check();
+  await page.getByLabel("Ulangi video", { exact: true }).check();
   await expect
     .poll(() => video.evaluate((v: HTMLVideoElement) => v.loop))
     .toBe(true);
-  await page.getByRole("button", { name: "Pause LIVE", exact: true }).click();
+  await page.getByRole("button", { name: "Jeda video", exact: true }).click();
   await expect
     .poll(() => video.evaluate((v: HTMLVideoElement) => v.paused))
     .toBe(true);
-  await page.getByLabel("Volume LIVE", { exact: true }).fill("35");
+  await page.getByLabel("Volume video", { exact: true }).fill("35");
   await expect
     .poll(() => video.evaluate((v: HTMLVideoElement) => v.volume))
     .toBeCloseTo(0.35);
-  await page.getByLabel("Mute LIVE", { exact: true }).uncheck();
+  await page.getByLabel("Bisukan video", { exact: true }).uncheck();
   await expect
     .poll(() => video.evaluate((v: HTMLVideoElement) => v.muted))
     .toBe(false);
   // Above 100%: the projector keeps the element at full volume and adds the
   // rest with the volume boost (active after one click in that window).
-  await page.getByLabel("Volume LIVE", { exact: true }).fill("150");
+  await page.getByLabel("Volume video", { exact: true }).fill("150");
   const liveControls = page.getByRole("region", {
-    name: "LIVE projector control",
+    name: "Kontrol layar tayang",
   });
   await expect(liveControls).toContainText("150%");
   await expect
@@ -138,15 +140,15 @@ test("video Preview and LIVE are independent; playback controls, Black, refresh 
     .toBe(1);
   await p.getByTestId("slide-canvas").click();
   await expect(
-    liveControls.getByRole("status").filter({ hasText: /Paused|Playing/ }),
+    liveControls.getByRole("status").filter({ hasText: /Dijeda|Diputar/ }),
   ).not.toContainText("menunggu satu klik");
   // With the boost running the level is carried by Web Audio: the element
   // itself stays at 100% even when the operator turns the volume down.
-  await page.getByLabel("Volume LIVE", { exact: true }).fill("35");
+  await page.getByLabel("Volume video", { exact: true }).fill("35");
   await expect(liveControls).toContainText("35%");
   await page.waitForTimeout(500);
   expect(await video.evaluate((v: HTMLVideoElement) => v.volume)).toBe(1);
-  await page.getByRole("button", { name: "Black", exact: true }).click();
+  await page.getByRole("button", { name: "Hitam", exact: true }).click();
   await expect(p.getByTestId("slide-canvas")).toHaveAttribute(
     "data-mode",
     "black",
@@ -154,7 +156,7 @@ test("video Preview and LIVE are independent; playback controls, Black, refresh 
   await expect
     .poll(() => video.evaluate((v: HTMLVideoElement) => v.muted))
     .toBe(true);
-  await page.getByRole("button", { name: "Black", exact: true }).click();
+  await page.getByRole("button", { name: "Hitam", exact: true }).click();
   await expect
     .poll(() => video.evaluate((v: HTMLVideoElement) => v.paused))
     .toBe(true);
@@ -163,26 +165,26 @@ test("video Preview and LIVE are independent; playback controls, Black, refresh 
   });
   await context.setOffline(true);
   await p.reload();
-  await expect(p.getByLabel("Video LIVE", { exact: true })).toBeVisible();
+  await expect(p.getByLabel("Video tayangan", { exact: true })).toBeVisible();
   await expect
     .poll(() =>
       p
-        .getByLabel("Video LIVE", { exact: true })
+        .getByLabel("Video tayangan", { exact: true })
         .evaluate((v: HTMLVideoElement) => v.paused),
     )
     .toBe(true);
   await page.reload();
   await page
-    .getByRole("button", { name: "Resume presentasi", exact: true })
+    .getByRole("button", { name: "Lanjutkan presentasi", exact: true })
     .click();
   const recovered = await output(page);
   await expect(
-    recovered.getByLabel("Video LIVE", { exact: true }),
+    recovered.getByLabel("Video tayangan", { exact: true }),
   ).toBeVisible();
   await expect
     .poll(() =>
       recovered
-        .getByLabel("Video LIVE", { exact: true })
+        .getByLabel("Video tayangan", { exact: true })
         .evaluate((v: HTMLVideoElement) => v.paused),
     )
     .toBe(true);
@@ -192,15 +194,15 @@ test("malformed inputs, unsupported PPTX, read-only secondary window and respons
   context,
 }) => {
   await library(page);
-  await page.getByLabel("File media", { exact: true }).setInputFiles({
+  await page.getByLabel("Berkas media", { exact: true }).setInputFiles({
     name: "bad.png",
     mimeType: "image/png",
     buffer: nodeBuffer.from("not an image"),
   });
   await expect(
-    page.getByRole("status").filter({ hasText: "signature" }),
+    page.getByRole("status").filter({ hasText: "sidik" }),
   ).toBeVisible();
-  await page.getByLabel("File media", { exact: true }).setInputFiles({
+  await page.getByLabel("Berkas media", { exact: true }).setInputFiles({
     name: "test.pptx",
     mimeType: "application/octet-stream",
     buffer: nodeBuffer.from("PK"),
@@ -274,8 +276,8 @@ test("corrupt media cannot replace valid audience output and Black works through
     });
     db.close();
   });
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
-  await expect(page.getByTestId("connection-status")).toHaveText("Error");
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
+  await expect(page.getByTestId("connection-status")).toHaveText("Bermasalah");
   expect(await p.locator(".media-canvas").getAttribute("data-asset-id")).toBe(
     old,
   );
@@ -289,12 +291,12 @@ test("corrupt media cannot replace valid audience output and Black works through
       return original.apply(this, args);
     };
   });
-  await page.getByRole("button", { name: "Black", exact: true }).click();
+  await page.getByRole("button", { name: "Hitam", exact: true }).click();
   await expect(p.getByTestId("slide-canvas")).toHaveAttribute(
     "data-mode",
     "black",
   );
-  await expect(page.getByText(/Checkpoint gagal:/)).toBeVisible();
+  await expect(page.getByText(/Titik pulih gagal:/)).toBeVisible();
 });
 
 test("duplicate and stale media states cannot undo playback Pause or newer output", async ({
@@ -316,7 +318,7 @@ test("duplicate and stale media states cannot undo playback Pause or newer outpu
   await page.reload();
   await library(page);
   await page
-    .getByLabel("File media", { exact: true })
+    .getByLabel("Berkas media", { exact: true })
     .setInputFiles(await videoFile(page));
   await page
     .getByRole("button", { name: "Pilih media synthetic.webm", exact: true })
@@ -324,11 +326,11 @@ test("duplicate and stale media states cannot undo playback Pause or newer outpu
   await prepare(page);
   const p = await output(page);
   await live(page);
-  await page.getByRole("button", { name: "Play LIVE", exact: true }).click();
+  await page.getByRole("button", { name: "Putar video", exact: true }).click();
   await expect
     .poll(() =>
       p
-        .getByLabel("Video LIVE", { exact: true })
+        .getByLabel("Video tayangan", { exact: true })
         .evaluate((v: HTMLVideoElement) => v.paused),
     )
     .toBe(false);
@@ -337,11 +339,11 @@ test("duplicate and stale media states cannot undo playback Pause or newer outpu
       .filter((m) => m.type === "STATE")
       .at(-1)!,
   );
-  await page.getByRole("button", { name: "Pause LIVE", exact: true }).click();
+  await page.getByRole("button", { name: "Jeda video", exact: true }).click();
   await expect
     .poll(() =>
       p
-        .getByLabel("Video LIVE", { exact: true })
+        .getByLabel("Video tayangan", { exact: true })
         .evaluate((v: HTMLVideoElement) => v.paused),
     )
     .toBe(true);
@@ -354,7 +356,7 @@ test("duplicate and stale media states cannot undo playback Pause or newer outpu
   await expect
     .poll(() =>
       p
-        .getByLabel("Video LIVE", { exact: true })
+        .getByLabel("Video tayangan", { exact: true })
         .evaluate((v: HTMLVideoElement) => v.paused),
     )
     .toBe(true);
@@ -375,7 +377,7 @@ test("cancelled decode and quota preflight never publish a partial import", asyn
     }) as typeof createImageBitmap;
   });
   await page
-    .getByLabel("File media", { exact: true })
+    .getByLabel("Berkas media", { exact: true })
     .setInputFiles(await imageFile(page, "cancelled.png"));
   await page
     .getByRole("button", { name: "Batalkan impor media", exact: true })
@@ -393,10 +395,10 @@ test("cancelled decode and quota preflight never publish a partial import", asyn
     });
   });
   await page
-    .getByLabel("File media", { exact: true })
+    .getByLabel("Berkas media", { exact: true })
     .setInputFiles(await imageFile(page, "quota.png"));
   await expect(
-    page.getByRole("status").filter({ hasText: "Storage tidak mencukupi" }),
+    page.getByRole("status").filter({ hasText: "Penyimpanan tidak mencukupi" }),
   ).toBeVisible();
   await expect(
     page.getByRole("list", { name: "Daftar media" }).locator("li"),

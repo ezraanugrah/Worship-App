@@ -103,7 +103,7 @@ export async function makePlan(
   await validateRows(source);
   await validateRows(destination);
   if (mode === "fresh" && destination.length)
-    fail("workspace tidak kosong; gunakan merge");
+    fail("ruang kerja tidak kosong; gunakan gabung");
   const incoming = structuredClone(source),
     summary: string[] = [],
     map = new Map<string, string>(),
@@ -221,7 +221,7 @@ export async function makePlan(
     byStore(incoming, "slide_overrides").length
   )
     fail(
-      "merge dengan override memerlukan remapping signature yang tidak aman; gunakan workspace kosong atau backup tanpa konflik",
+      "gabung dengan penyesuaian memerlukan pemetaan ulang sidik yang tidak aman; gunakan ruang kerja kosong atau cadangan tanpa konflik",
     );
   const badSource = new Set(
     incoming.filter((r) => skipped.has(key(r))).map((r) => r.value.id),
@@ -258,7 +258,7 @@ export async function makePlan(
       (badSource.has(v.songId) || map.has(v.songId))
     )
       fail(
-        "draft berkonflik tidak dapat diremap aman; pilih arsip tanpa konflik draft",
+        "draf berkonflik tidak dapat dipetakan ulang dengan aman; pilih arsip tanpa konflik draf",
       );
     if (row.store === "live_session_state") {
       if (v.live) {
@@ -274,7 +274,7 @@ export async function makePlan(
           },
         });
         summary.push(
-          "Checkpoint masuk disimpan sebagai kandidat; Resume tidak otomatis",
+          "Titik pulih masuk disimpan sebagai kandidat; tidak dilanjutkan otomatis",
         );
       }
       // Fresh restore can preserve the checkpoint; old transport identifiers are neutralized below.
@@ -380,16 +380,16 @@ export async function makePlan(
   await validateRows(combined);
   // All retained payloads are intentionally included; no automatic reclamation during restore.
   summary.unshift(
-    `Payload masuk ${(
+    `Isi masuk ${(
       byStore(writes, "media_assets")
         .filter((v) => v.blob instanceof Blob)
         .reduce((n, v) => n + v.blob.size, 0) / 1048576
     ).toFixed(
       1,
-    )} MiB; staging dan publikasi memerlukan ruang tambahan. Estimasi browser bukan jaminan quota.`,
+    )} MiB; sementara dan publikasi memerlukan ruang tambahan. Estimasi peramban bukan jaminan kuota.`,
   );
   summary.unshift(
-    `${writes.length} record dipublikasikan; ${byStore(writes, "media_assets").filter(validAsset).length} media library`,
+    `${writes.length} data dipublikasikan; ${byStore(writes, "media_assets").filter(validAsset).length} pustaka media`,
   );
   return {
     id: crypto.randomUUID(),

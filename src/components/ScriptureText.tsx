@@ -21,8 +21,8 @@ export function SlideText({
   );
 }
 /**
- * The reference line ("Amsal 3:3–6 · AYT · 2024"); two-language slides name
- * both editions. The licence line is kept in the deck but not drawn.
+ * The reference line ("Amsal 3:3–6"). The edition ("AYT · 2024") and the
+ * licence line are kept in the deck for backups but not drawn on the slide.
  */
 export function CaptionText({
   caption,
@@ -42,17 +42,17 @@ export function CaptionText({
         {other ? (
           <>
             <span>
-              {caption.reference} · {caption.translation}
+              {caption.reference}
               {part}
             </span>
             <span>
-              {other.reference} · {other.translation}
+              {other.reference}
               {part}
             </span>
           </>
         ) : (
           <>
-            {caption.reference} · {caption.translation}
+            {caption.reference}
             {part}
           </>
         )}

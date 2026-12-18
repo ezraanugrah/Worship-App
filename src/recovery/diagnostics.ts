@@ -51,7 +51,7 @@ export async function diagnose(
           findings.push({
             id: p.id,
             severity: "error",
-            message: `Payload rusak: ${p.id}`,
+            message: `Isi rusak: ${p.id}`,
           });
           valid = false;
         }
@@ -61,17 +61,17 @@ export async function diagnose(
       const owner = p.id.startsWith("pin:theme:")
         ? `Tema ${byStore(rows, "themes").find((t) => `pin:theme:${t.id}` === p.id)?.name ?? p.id}`
         : p.id === "pin:checkpoint"
-          ? "Checkpoint pemulihan durabel"
+          ? "Titik pulih pemulihan durabel"
           : p.id.startsWith("pin:recovery:")
-            ? "Kandidat recovery yang dipertahankan"
+            ? "Kandidat pemulihan yang dipertahankan"
             : p.id.startsWith("pin:prepared:")
               ? "Halaman PDF yang pernah disiapkan"
               : p.id.startsWith("pin:retained:")
                 ? "Dependensi arsip dipertahankan secara konservatif"
                 : p.id.startsWith("pin:live:")
-                  ? "Snapshot sesi LIVE (keaktifan pemilik belum terbukti)"
+                  ? "Tayangan sesi (keaktifan pemilik belum terbukti)"
                   : p.id.startsWith("pin:preview:")
-                    ? "Snapshot Preview"
+                    ? "Salinan Pratinjau"
                     : "Pin dengan pemilik yang perlu ditinjau";
       findings.push({
         id: `info:${p.id}`,
@@ -133,7 +133,7 @@ export async function diagnose(
       findings.push({
         id: p.id,
         severity: "review",
-        message: `Payload tanpa pemilik yang terbukti: ${p.id}. Dipertahankan; tidak dihapus otomatis.`,
+        message: `Isi tanpa pemilik yang terbukti: ${p.id}. Dipertahankan; tidak dihapus otomatis.`,
       });
   return {
     fingerprint: await snapshotHash(rows),

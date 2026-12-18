@@ -272,7 +272,7 @@ it("excludes restricted dataset and whole affected schedule/checkpoint without l
   expect(got.rows.some((r) => r.store === "schedules")).toBe(false);
   expect(got.manifest.omissions.length).toBeGreaterThan(0);
   const raw = await encodeArchive(await readSnapshot(name));
-  await expect(backup.verify(raw.blob)).rejects.toThrow("Scripture");
+  await expect(backup.verify(raw.blob)).rejects.toThrow("Alkitab");
 });
 it("rejects truncated, future, corrupt, duplicate and malicious archives before staging", async () => {
   await seed();
@@ -326,12 +326,12 @@ it("requires explicit confirmation and End Session authority before atomic publi
   const a = await backup.create(),
     s = await stageTo(dest, a.blob),
     ready = vi.fn(() => {
-      throw new Error("LIVE active");
+      throw new Error("Tayangan active");
     }),
     r = new RestoreRepository(w.gate, ready, dest),
     p = await r.preview(s, "fresh");
   await expect(r.publish(p.id, false)).rejects.toThrow("konfirmasi");
-  await expect(r.publish(p.id, true)).rejects.toThrow("LIVE active");
+  await expect(r.publish(p.id, true)).rejects.toThrow("Tayangan active");
   expect((await new Repository(w.gate, dest).load()).songs).toHaveLength(0);
 });
 it("rolls back every destination store when final receipt exceeds quota", async () => {
@@ -524,7 +524,7 @@ it("rejects keep-both when existing overrides make signature remapping unsafe", 
       "stage",
       dest,
     ),
-  ).rejects.toThrow("signature");
+  ).rejects.toThrow("sidik");
 });
 it("cancel during publication rolls back earlier writes and the completion receipt", async () => {
   await seed();
@@ -597,7 +597,7 @@ it("staging source changed after preview cannot publish", async () => {
     p = await r.preview(s, "fresh");
   const db = await openDatabase(s.name);
   const rows = await db.getAll("songs");
-  await db.put("songs", { ...rows[0], title: "Changed staging intent" });
+  await db.put("songs", { ...rows[0], title: "Changed sementara intent" });
   db.close();
   await expect(r.publish(p.id, true)).rejects.toThrow("berubah");
   expect(await readSnapshot(dest)).toEqual([]);
@@ -810,7 +810,7 @@ it("canonical key ordering preserves compatible override application after fresh
   );
 });
 it.each(["quota", "cancel", "ownership", "stale", "maintenance"])(
-  "aggregate merge publication preserves populated destination under %s failure",
+  "aggregate gabung publication preserves populated destination under %s failure",
   async (failure) => {
     await seed();
     const source = await readSnapshot(name);

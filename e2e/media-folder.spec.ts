@@ -46,16 +46,16 @@ test("a file downloaded after choosing the folder is detected and imported with 
     .getByRole("button", { name: "Pilih folder", exact: true })
     .click();
   await expect(watch).toContainText("Downloads");
-  await expect(watch).toContainText("Dipantau · 1 file belum di Media");
+  await expect(watch).toContainText("Dipantau · 1 berkas belum di Media");
   // The old file is not announced as new.
   await expect(
-    page.getByRole("region", { name: "File baru di folder" }),
+    page.getByRole("region", { name: "Berkas baru di folder" }),
   ).toHaveCount(0);
 
   await download(page, "kebaktian.png", "#aa5522");
   await download(page, "video.mp4.crdownload", "#000000");
-  const fresh = page.getByRole("region", { name: "File baru di folder" });
-  await expect(fresh).toContainText("1 file baru di “Downloads”", {
+  const fresh = page.getByRole("region", { name: "Berkas baru di folder" });
+  await expect(fresh).toContainText("1 berkas baru di “Downloads”", {
     timeout: 15000,
   });
   await expect(fresh).toContainText("kebaktian.png");
@@ -78,11 +78,11 @@ test("a file downloaded after choosing the folder is detected and imported with 
     .getByRole("button", { name: "Lihat semua yang belum di Media" })
     .click();
   await page
-    .getByRole("region", { name: "File baru di folder" })
+    .getByRole("region", { name: "Berkas baru di folder" })
     .getByRole("button", { name: "Impor lama.png", exact: true })
     .click();
   await expect(card(page, "lama.png")).toBeVisible({ timeout: 15000 });
-  await expect(watch).toContainText("Dipantau · 0 file belum di Media");
+  await expect(watch).toContainText("Dipantau · 0 berkas belum di Media");
 });
 
 test("auto-import picks up a finished download, even while another tab is open, and the folder is remembered", async ({
@@ -94,7 +94,7 @@ test("auto-import picks up a finished download, even while another tab is open, 
   await watch
     .getByRole("button", { name: "Pilih folder", exact: true })
     .click();
-  await watch.getByLabel("Impor otomatis file baru").check();
+  await watch.getByLabel("Impor otomatis berkas baru").check();
   await page.getByRole("tab", { name: /Lagu/ }).click();
   await download(page, "otomatis.png", "#33aa77");
   await page.waitForTimeout(12000); // two scans: the file must stay unchanged
@@ -105,8 +105,8 @@ test("auto-import picks up a finished download, even while another tab is open, 
   await page.getByRole("tab", { name: /Media/ }).click();
   const again = page.getByRole("region", { name: "Folder pantauan" });
   await expect(again).toContainText("Downloads");
-  await expect(again.getByLabel("Impor otomatis file baru")).toBeChecked();
-  await expect(again).toContainText("Dipantau · 0 file belum di Media");
+  await expect(again.getByLabel("Impor otomatis berkas baru")).toBeChecked();
+  await expect(again).toContainText("Dipantau · 0 berkas belum di Media");
   await again
     .getByRole("button", { name: "Lepas folder", exact: true })
     .click();

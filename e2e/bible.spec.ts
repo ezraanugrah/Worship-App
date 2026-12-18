@@ -79,17 +79,17 @@ test("install the Indonesian Bible, pick Kejadian 1:3-10 and show it in one colu
   });
 
   await bible(page)
-    .getByRole("button", { name: "Preview", exact: true })
+    .getByRole("button", { name: "Pratinjau", exact: true })
     .click();
   // The whole pick on one slide, each verse numbered, the font shrunk to
   // fit (bundled Montserrat measures the same on every laptop).
-  await expect(previewPosition(page)).toHaveText("Slide 1 of 1");
+  await expect(previewPosition(page)).toHaveText("Slide 1 dari 1");
   // No Preview monitor: what Go Live shows is checked in Live Output. The
   // first Go Live also opens the projector window.
   const pending = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   const projector = await pending;
-  const live = page.getByRole("region", { name: "LIVE projector control" });
+  const live = page.getByRole("region", { name: "Kontrol layar tayang" });
   await expect(live.locator(".slide-lines").first()).toContainText(
     /³\s?Kemudian, Allah berfirman, “Jadilah terang\.”.*⁴\s?Allah melihat/,
   );
@@ -103,7 +103,8 @@ test("install the Indonesian Bible, pick Kejadian 1:3-10 and show it in one colu
   await expect(projector.locator(".slide-column")).toHaveCount(0);
   await expect(lines).not.toContainText("Let there be light");
   const footer = projector.locator(".scripture-footer");
-  await expect(footer).toContainText("Kejadian 1:3–10 · AYT · 2024");
+  await expect(footer).toHaveText("Kejadian 1:3–10");
+  await expect(footer).not.toContainText("AYT");
   await expect(footer).not.toContainText("Genesis");
   await expect(footer).not.toContainText("KJV");
   // Only the reference line: no licence line on the audience screen.
@@ -123,16 +124,14 @@ test("Preview shows the whole picked range together: Bilangan 4:4–7 on one sli
   await page.getByLabel("Ayat dari", { exact: true }).selectOption("4");
   await page.getByLabel("Ayat sampai", { exact: true }).selectOption("7");
   await bible(page)
-    .getByRole("button", { name: "Preview", exact: true })
+    .getByRole("button", { name: "Pratinjau", exact: true })
     .click();
-  await expect(previewPosition(page)).toHaveText("Slide 1 of 1");
+  await expect(previewPosition(page)).toHaveText("Slide 1 dari 1");
   // No Preview monitor: what Go Live shows is checked in Live Output.
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
-  const live = page.getByRole("region", { name: "LIVE projector control" });
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
+  const live = page.getByRole("region", { name: "Kontrol layar tayang" });
   await expect(live.locator(".slide-lines")).toContainText(/⁴.*⁵.*⁶.*⁷/);
-  await expect(live.locator(".scripture-footer")).toHaveText(
-    "Bilangan 4:4–7 · AYT · 2024",
-  );
+  await expect(live.locator(".scripture-footer")).toHaveText("Bilangan 4:4–7");
   await page.screenshot({
     path: test.info().outputPath("bible-range.png"),
   });
@@ -141,17 +140,18 @@ test("Preview shows the whole picked range together: Bilangan 4:4–7 on one sli
   await page.getByLabel("Cari ayat", { exact: true }).fill("Mzm 119:1-40");
   await page.getByRole("button", { name: "Pilih", exact: true }).click();
   await bible(page)
-    .getByRole("button", { name: "Preview", exact: true })
+    .getByRole("button", { name: "Pratinjau", exact: true })
     .click();
-  await expect(previewPosition(page)).toHaveText(/^Slide 1 of ([2-9]|\d\d)$/);
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await expect(previewPosition(page)).toHaveText(/^Slide 1 dari ([2-9]|\d\d)$/);
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   const footer = live.locator(".scripture-footer");
-  await expect(footer).toContainText(/Mazmur 119:1–(\d+) · AYT/);
+  await expect(footer).toContainText(/Mazmur 119:1–(\d+)/);
+  await expect(footer).not.toContainText("AYT");
   const end = Number(
     (await footer.innerText()).match(/Mazmur 119:1–(\d+)/)![1],
   );
   await page
-    .getByRole("button", { name: "Slide berikutnya LIVE", exact: true })
+    .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
     .click();
   await expect(footer).toContainText(`Mazmur 119:${end + 1}`);
 });
@@ -193,7 +193,7 @@ test("quick search, add to the Week, and stay installed after reload", async ({
   await expect(page.getByTestId("schedule-item")).toHaveCount(1);
   await expect(page.getByTestId("schedule-item")).toContainText("Yohanes 3:16");
   await expect(
-    page.getByText("Yohanes 3:16 ditambahkan ke Week 1."),
+    page.getByText("Yohanes 3:16 ditambahkan ke Minggu 1."),
   ).toBeVisible();
 
   await page.reload();
@@ -232,11 +232,11 @@ test("verses keep their own background: Themes do not change them, Latar ayat do
   await page.getByLabel("Cari ayat", { exact: true }).fill("Ams 3:3-6");
   await page.getByRole("button", { name: "Pilih", exact: true }).click();
   await bible(page)
-    .getByRole("button", { name: "Preview", exact: true })
+    .getByRole("button", { name: "Pratinjau", exact: true })
     .click();
   // Amsal 3:3–6 on one slide: verses 3–6, Indonesian only.
-  await expect(previewPosition(page)).toHaveText("Slide 1 of 1");
-  const live = page.getByRole("region", { name: "LIVE projector control" });
+  await expect(previewPosition(page)).toHaveText("Slide 1 dari 1");
+  const live = page.getByRole("region", { name: "Kontrol layar tayang" });
   await expect(live.locator(".slide-lines").first()).toContainText(
     /³\s?Kiranya kasih.*⁴.*⁵.*⁶/,
   );
@@ -244,7 +244,7 @@ test("verses keep their own background: Themes do not change them, Latar ayat do
   // A theme is for songs: the verses stay as they are.
   await createTheme(page, "Ibadah", "image");
   await page.getByRole("button", { name: APPLY_THEME, exact: true }).click();
-  await expect(previewPosition(page)).toHaveText("Slide 1 of 1");
+  await expect(previewPosition(page)).toHaveText("Slide 1 dari 1");
   await expect(live.locator(".themed-lines")).toHaveCount(0);
 
   // Latar ayat (Scriptures tab): a picture behind the verses only.
@@ -254,31 +254,31 @@ test("verses keep their own background: Themes do not change them, Latar ayat do
     "Hitam polos",
   );
   await background
-    .getByLabel("File latar ayat", { exact: true })
+    .getByLabel("Berkas latar ayat", { exact: true })
     .setInputFiles(await imageFile(page, "latar-ayat.png", "#2d5a8a"));
   await expect(background.getByTestId("scripture-bg-name")).toHaveText(
     "latar-ayat.png",
   );
   await expect(live.locator(".themed-lines")).toBeVisible();
   await expect(live.locator(".themed-lines.slide-columns")).toHaveCount(0);
-  await expect(live.locator(".themed-footer")).toContainText(
-    "Amsal 3:3–6 · AYT · 2024",
-  );
+  await expect(live.locator(".themed-footer")).toHaveText("Amsal 3:3–6");
   await background.scrollIntoViewIfNeeded();
   await page.screenshot({
     path: test.info().outputPath("bible-latar-ayat-tab.png"),
   });
 
   const pending = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "Reconnect", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Sambung ulang", exact: true })
+    .click();
   const projector = await pending;
   await expect(page.getByTestId("connection-status")).toHaveText("Tersinkron");
-  await page.getByRole("button", { name: "Go Live", exact: true }).click();
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
   await expect(projector.locator(".themed-lines")).toContainText(
     /³\s?Kiranya kasih.*⁶/,
   );
   const footer = projector.locator(".themed-footer");
-  await expect(footer).toHaveText("Amsal 3:3–6 · AYT · 2024");
+  await expect(footer).toHaveText("Amsal 3:3–6");
   await expect(projector.locator(".theme-dim")).toHaveCount(1);
 
   // Kecerahan latar: brighter than imported reaches the projector at once.

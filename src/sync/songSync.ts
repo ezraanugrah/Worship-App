@@ -112,14 +112,14 @@ export async function loginRefusal(response: Response) {
   if (response.status === 400 || response.status === 401)
     return "Email atau password salah. Password membedakan huruf besar/kecil. Bila lupa, admin bisa mengganti password akun ini di Supabase › Authentication › Users.";
   if (response.status >= 500)
-    return `Server sinkron tidak menjawab (HTTP ${response.status}). Bila project Supabase sedang dijeda, admin klik Restore project di dashboard Supabase.`;
-  return `Server login menolak (HTTP ${response.status}${text ? `: ${text}` : ""}).`;
+    return `Server sinkron tidak menjawab (HTTP ${response.status}). Bila project Supabase sedang dijeda, admin klik tombol Restore project di dasbor Supabase.`;
+  return `Server masuk menolak (HTTP ${response.status}${text ? `: ${text}` : ""}).`;
 }
 export class OfflineError extends Error {
   /** Ends the whole run (media/themes do not just skip and retry). */
   readonly stopsSync = true;
   constructor() {
-    super("Offline: perubahan dikirim saat internet tersambung lagi.");
+    super("Tanpa internet: perubahan dikirim saat internet tersambung lagi.");
   }
 }
 export class SignedOutError extends Error {
@@ -217,7 +217,7 @@ export class SongSync {
       throw new Error(await loginRefusal(response));
     if (response.status === 400 || response.status === 401) return null;
     if (!response.ok)
-      throw new Error(`Server login menolak (HTTP ${response.status}).`);
+      throw new Error(`Server masuk menolak (HTTP ${response.status}).`);
     const j = await response.json();
     if (
       typeof j?.access_token !== "string" ||

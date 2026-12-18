@@ -51,7 +51,7 @@ export class ImportCoordinator {
         file.size > FILE_LIMIT ||
         file.size === 0
       )
-        throw new Error("Pilih file JSON UTF-8, maksimum 32 MiB.");
+        throw new Error("Pilih berkas JSON UTF-8, maksimum 32 MiB.");
       const generation = ++this.generation;
       this.update({
         phase: "validating",
@@ -89,7 +89,7 @@ export class ImportCoordinator {
         if (generation === this.generation)
           this.update({
             phase: "error",
-            message: "Worker validasi gagal. Tidak ada data disimpan.",
+            message: "Proses validasi gagal. Tidak ada data disimpan.",
             prepared: null,
           });
         worker.terminate();
@@ -126,7 +126,7 @@ export class ImportCoordinator {
         estimate.quota - estimate.usage < prepared.byteLength * 3 + 1048576
       )
         throw new Error(
-          "Perkiraan storage tidak mencukupi. Data lama dipertahankan.",
+          "Perkiraan penyimpanan tidak mencukupi. Data lama dipertahankan.",
         );
       if (generation !== this.generation) return;
       await this.repo.importDataset(prepared, true, {
@@ -137,7 +137,7 @@ export class ImportCoordinator {
       if (generation === this.generation)
         this.update({
           phase: "done",
-          message: "Dataset diimpor. Seluruh ayat tersimpan offline.",
+          message: "Dataset diimpor. Seluruh ayat tersimpan di perangkat.",
           prepared: null,
           progress: 100,
         });

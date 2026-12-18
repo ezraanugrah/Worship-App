@@ -7,6 +7,7 @@ import {
   withSectionLabels,
   nextSectionChoice,
   sectionChoices,
+  sectionLabel,
   sectionTypes,
   now,
   type Song,
@@ -27,20 +28,27 @@ describe("song validation and ordering", () => {
   });
   it("offers six song parts that are all valid section types", () => {
     expect(sectionChoices.map((c) => c.label)).toEqual([
-      "Intro",
-      "Verse 1",
-      "Verse 2",
-      "Pre Chorus",
-      "Chorus",
-      "Bridge",
+      "Pembuka",
+      "Bait 1",
+      "Bait 2",
+      "Pra-Reff",
+      "Reff",
+      "Jembatan",
     ]);
     expect(sectionChoices.every((c) => sectionTypes.includes(c.type))).toBe(
       true,
     );
-    expect(nextSectionChoice([{ label: "Verse 1" }]).label).toBe("Verse 2");
+    expect(nextSectionChoice([{ label: "Bait 1" }]).label).toBe("Bait 2");
+    // A song saved with the old English labels counts them as used.
+    expect(nextSectionChoice([{ label: "Verse 1" }]).label).toBe("Bait 2");
+    expect(sectionLabel("Verse 3")).toBe("Bait 3");
+    expect(sectionLabel("Pre Chorus")).toBe("Pra-Reff");
+    expect(sectionLabel("chorus")).toBe("Reff");
+    expect(sectionLabel("Ending")).toBe("Penutup");
+    expect(sectionLabel("Reff 2")).toBe("Reff 2");
     expect(
       nextSectionChoice(sectionChoices.map((c) => ({ label: c.label }))).label,
-    ).toBe("Chorus");
+    ).toBe("Reff");
   });
   it("lets a draft keep a blank label and fills labels from the type when saving", () => {
     const input = songFixture("song");
@@ -54,9 +62,9 @@ describe("song validation and ordering", () => {
     expect(validSongInput(input, "song", true)).toBe(true);
     const song = withSectionLabels(input);
     expect(song.sections.map((x) => x.label)).toEqual([
-      "Verse",
+      "Bait",
       "Reff",
-      "Verse 2",
+      "Bait 2",
     ]);
     expect(validSongInput(song, "song")).toBe(true);
   });

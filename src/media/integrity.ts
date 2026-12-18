@@ -103,5 +103,5 @@ function checkShape(value: unknown, ref: AssetRef) {
     !Array.isArray(p.chunks) ||
     p.chunks.length !== Math.ceil(p.size / CHUNK)
   )
-    throw new Error("Aset hilang/rusak; output sebelumnya dipertahankan.");
+    throw new Error("Aset hilang/rusak; keluaran sebelumnya dipertahankan.");
 }

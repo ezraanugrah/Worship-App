@@ -320,7 +320,7 @@ describe("Scripture persistence, mixed schedules, and immutable snapshots", () =
         datasetId: t.id,
         checksum: t.contentHash,
         verseIds: resolveReference(t, "John 3:16-17"),
-        label: "Scripture test",
+        label: "Alkitab test",
       };
     const data = await repo.resolveWorkspace(await songs.load(), {
       kind: "scripture",

@@ -101,7 +101,9 @@ export type LibraryResult = {
 /** This laptop's stored copy no longer matches its fingerprint. */
 class LocalDamaged extends Error {
   constructor() {
-    super("file di laptop ini rusak, tidak dikirim. Impor ulang file aslinya.");
+    super(
+      "berkas di laptop ini rusak, tidak dikirim. Impor ulang berkas aslinya.",
+    );
   }
 }
 /** The server has no media/themes tables or no bucket yet (admin step). */
@@ -260,9 +262,9 @@ async function fetchPayload(
   const parts: Blob[] = new Array(files.chunks.length);
   await lanes(files.chunks, async (hash, i) => {
     const blob = await api.download(`chunks/${hash}`);
-    if (!blob) throw new Error("Potongan file media belum ada di server.");
+    if (!blob) throw new Error("Potongan berkas media belum ada di server.");
     if ((await sha(new Uint8Array(await blob.arrayBuffer()))) !== hash)
-      throw new Error("Potongan file media rusak di server.");
+      throw new Error("Potongan berkas media rusak di server.");
     parts[i] = blob;
     tick();
   });

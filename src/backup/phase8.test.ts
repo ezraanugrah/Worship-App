@@ -24,7 +24,7 @@ afterEach(async () => {
   await Promise.all(names.splice(0).map((name) => deleteDB(name)));
 });
 it.each([false, true])(
-  "real deleted-source Scripture checkpoint and candidate obey export=%s, preserving Unicode and attribution",
+  "real deleted-source Alkitab titik pulih and candidate obey export=%s, preserving Unicode and attribution",
   async (exportable) => {
     const name = database(),
       destination = database(),

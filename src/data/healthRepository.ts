@@ -28,15 +28,15 @@ export class HealthRepository {
     const ticket = this.gate.ticket();
     checkCancel(signal);
     this.ready();
-    if (!confirmed) fail("konfirmasi repair wajib");
+    if (!confirmed) fail("konfirmasi perbaikan wajib");
     const plan = this.plans.get(scanId),
       repair = plan?.findings.find((f) => f.id === findingId)?.repair;
     if (!plan?.full || !plan.valid || !repair)
-      fail("repair tidak didukung tanpa dependensi terverifikasi");
+      fail("perbaikan tidak didukung tanpa dependensi terverifikasi");
     // A new full scan prevents stale repair and rechecks actual bytes.
     const fresh = await diagnose(this.name, true, signal);
     if (fresh.fingerprint !== plan.fingerprint || !fresh.valid)
-      fail("data berubah; ulangi scan");
+      fail("data berubah; ulangi pemeriksaan");
     this.gate.assert(ticket);
     checkCancel(signal);
     await this.gate.exclusive(async (permit) => {

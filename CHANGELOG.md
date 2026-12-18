@@ -2,6 +2,19 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Slide ayat tanpa "AYT · 2024"
+
+- Baris referensi di slide ayat (Layar Tayang dan proyektor) kini hanya "Kitab pasal:ayat", misalnya "Amsal 3:3–6", tanpa "AYT · 2024".
+- Keterangan sumber AYT dan lisensinya tetap tertulis di judul tab Alkitab.
+
+## [Belum dirilis] — Semua teks bahasa Indonesia
+
+- Semua tombol, label, pesan, dan teks bantuan di layar operator dan jendela proyektor kini berbahasa Indonesia. Contoh: Go Live → **Tayangkan**, LIVE → **TAYANG**, Preview → **Pratinjau**, Live Output → **Layar Tayang**, Black → **Hitam**, Clear → **Kosongkan**, Alerts → **Pesan**, Fullscreen → **Layar penuh**, Reconnect → **Sambung ulang**, Resume/Discard → **Lanjutkan/Buang**, Backup & Recovery → **Cadangan & Pemulihan**, checkpoint → **titik pulih**.
+- Jadwal tampil sebagai **Minggu 1–4**. Di data tetap tersimpan sebagai "Week 1–4", jadi jadwal lama, cadangan, dan sinkron antar laptop tetap cocok.
+- Bagian lagu kini **Pembuka, Bait 1, Bait 2, Pra-Reff, Reff, Jembatan** (dan Penutup). Lagu lama berlabel Verse/Chorus/Bridge tetap tersimpan apa adanya dan tampil dengan nama Indonesia.
+- Tema bawaan: Hitam, Senja, Laut, Ungu.
+- Kata yang sudah umum dipakai dalam bahasa Indonesia tetap: slide, media, video, folder, edit, metadata.
+
 ## [Belum dirilis] — Tab Presentations dihapus
 
 - Tab perpustakaan kini **Lagu · Alkitab · Media · Latar** (sebelumnya Songs, Scriptures, Media, Presentations, Themes). Tab Presentations dan impor PDF dihapus; Media hanya untuk gambar dan video.

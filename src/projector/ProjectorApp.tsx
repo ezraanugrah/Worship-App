@@ -133,13 +133,13 @@ export default function ProjectorApp() {
       if (document.fullscreenElement) await document.exitFullscreen();
       else if (document.documentElement.requestFullscreen)
         await document.documentElement.requestFullscreen();
-      else throw new Error("Fullscreen tidak didukung.");
+      else throw new Error("Layar penuh tidak didukung.");
       setHint("");
       // Release focus so the button fades out instead of staying on screen.
       (document.activeElement as HTMLElement | null)?.blur?.();
     } catch {
       setHint(
-        "Fullscreen ditolak browser. Klik tombol ini langsung atau gunakan fullscreen browser.",
+        "Layar penuh ditolak peramban. Klik tombol ini langsung atau gunakan layar penuh peramban.",
       );
     }
     send(rendered.current.sequence < 0 ? "HELLO" : "PONG");
@@ -171,7 +171,7 @@ export default function ProjectorApp() {
           await withTimeout(
             preflight(m.live ?? null),
             PREPARE_MS,
-            "Jendela proyektor terlalu lama memuat slide ini. Klik Reconnect di Worship-App.",
+            "Jendela proyektor terlalu lama memuat slide ini. Klik Sambung ulang di Worship-App.",
           );
           if (!active || generation !== loadGeneration.current) return;
           const result = receiver.accept(m);
@@ -233,7 +233,7 @@ export default function ProjectorApp() {
       () =>
         send(
           "ERROR",
-          "Jendela proyektor memakai versi Worship-App yang berbeda. Tutup jendela proyektor, lalu klik Go Live lagi.",
+          "Jendela proyektor memakai versi Worship-App yang berbeda. Tutup jendela proyektor, lalu klik Tayangkan lagi.",
         ),
     );
     transport.current = endpoint;
@@ -341,16 +341,16 @@ export default function ProjectorApp() {
       >
         <button
           onClick={() => void fullscreen()}
-          aria-label="Fullscreen proyektor"
+          aria-label="Layar penuh proyektor"
         >
-          Fullscreen
+          Layar penuh
         </button>
         {hint && <span role="status">{t(hint)}</span>}
       </div>
       {waitingLong && current.sequence < 0 && (
         <p className="projector-waiting" role="status">
           {t(
-            "Layar proyektor Worship-App · menunggu jendela utama Worship-App. Klik Go Live atau Reconnect di Worship-App.",
+            "Layar proyektor Worship-App · menunggu jendela utama Worship-App. Klik Tayangkan atau Sambung ulang di Worship-App.",
           )}
         </p>
       )}

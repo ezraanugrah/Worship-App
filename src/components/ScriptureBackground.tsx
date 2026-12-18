@@ -116,7 +116,7 @@ export function ScriptureBackground({
           {name}
           {media?.kind === "video" ? ` · ${t("tanpa suara, berulang")}` : ""}
         </small>
-        <small>{t("Khusus ayat; tidak ikut tema di Themes.")}</small>
+        <small>{t("Khusus ayat; tidak ikut tema di Latar.")}</small>
       </div>
       <div className="scripture-bg-actions">
         <button
@@ -167,7 +167,7 @@ export function ScriptureBackground({
         type="file"
         className="sr-only"
         accept={ACCEPT}
-        aria-label="File latar ayat"
+        aria-label="Berkas latar ayat"
         onChange={(e) => {
           const picked = e.target.files?.[0];
           e.target.value = "";

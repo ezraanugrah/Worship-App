@@ -50,7 +50,7 @@ export function ThemesLibrary({
   /**
    * "Impor media" (like the Media tab): images/videos go into the Media
    * library. One file opens a new theme with it as background; several are
-   * listed under "Media background" in the theme editor.
+   * listed under "Media latar" in the theme editor.
    */
   async function importMedia(files: File[]) {
     if (!onImportMedia || !files.length) return;
@@ -121,7 +121,7 @@ export function ThemesLibrary({
   return (
     <div className="themes-library">
       <div className="section-heading">
-        <h3>Themes Library</h3>
+        <h3>Pustaka Latar</h3>
         <div className="section-actions">
           {onImportMedia && (
             <>
@@ -139,7 +139,7 @@ export function ThemesLibrary({
                 type="file"
                 multiple
                 accept=".jpg,.jpeg,.png,.webp,.mp4,.webm"
-                aria-label="File media tema"
+                aria-label="Berkas media tema"
                 disabled={!editable || busy || !!editor}
                 onChange={(e) => {
                   const files = Array.from(e.target.files ?? []);
@@ -230,8 +230,10 @@ export function ThemesLibrary({
                     </span>
                     <strong>{th.name}</strong>
                     <small>
-                      {th.id.startsWith("builtin:") ? "Built-in" : "Custom"} ·{" "}
-                      {th.spec.background.kind}
+                      {th.id.startsWith("builtin:")
+                        ? "Bawaan"
+                        : "Buatan sendiri"}{" "}
+                      · {th.spec.background.kind}
                       {services.settings.defaultThemeId === th.id
                         ? ` · ${t("Dipakai")}`
                         : ""}
@@ -249,12 +251,12 @@ export function ThemesLibrary({
                   disabled={!editable || busy}
                   onClick={() => void onApply(theme.id)}
                 >
-                  {t("Terapkan ke item Live Output")}
+                  {t("Terapkan ke item Layar Tayang")}
                 </button>
               </div>
               <p className="field-help">
                 {t(
-                  "Tema langsung tampil di Live Output dan tetap dipakai untuk lagu, ayat, atau item jadwal apa pun yang ditampilkan berikutnya, sampai tema lain dipilih. Black / Clear Text tetap seperti semula.",
+                  "Tema langsung tampil di Layar Tayang dan tetap dipakai untuk lagu, ayat, atau item jadwal apa pun yang ditampilkan berikutnya, sampai tema lain dipilih. Hitam / Teks kosong tetap seperti semula.",
                 )}
               </p>
             </section>

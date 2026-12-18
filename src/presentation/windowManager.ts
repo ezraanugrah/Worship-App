@@ -12,7 +12,7 @@ export type Connection = {
     | "Menunggu render"
     | "Tidak merespons"
     | "Ditutup"
-    | "Error";
+    | "Bermasalah";
   ack: number;
   fullscreen: boolean;
   error: string;
@@ -42,11 +42,11 @@ export const HANDSHAKE_MS = 10000;
 /** Automatic reloads of a silent projector window before Worship-App asks the operator. */
 export const HANDSHAKE_RELOADS = 2;
 export const HANDSHAKE_FAILED =
-  "Handshake belum berhasil. Klik Reconnect untuk memuat ulang jendela proyektor, atau tutup jendela itu lalu klik Go Live lagi.";
+  "Sambungan belum berhasil. Klik Sambung ulang untuk memuat ulang jendela proyektor, atau tutup jendela itu lalu klik Tayangkan lagi.";
 export const HANDSHAKE_RETRYING =
   "Jendela proyektor belum menjawab. Worship-App memuatnya ulang…";
 export const STOPPED_ANSWERING =
-  "Jendela proyektor berhenti menjawab. Klik Reconnect untuk memuat ulang jendela proyektor.";
+  "Jendela proyektor berhenti menjawab. Klik Sambung ulang untuk memuat ulang jendela proyektor.";
 export class WindowManager {
   private output: Window | null = null;
   private transport: Transport | null = null;
@@ -115,7 +115,7 @@ export class WindowManager {
     if (!this.output || this.output.closed) return;
     if (m.v !== 4) {
       this.update({
-        status: "Error",
+        status: "Bermasalah",
         error:
           "Versi proyektor tidak kompatibel. Tutup dan muat ulang kedua jendela.",
       });
@@ -162,8 +162,8 @@ export class WindowManager {
         status:
           ack === this.seq
             ? "Tersinkron"
-            : this.state.status === "Error"
-              ? "Error"
+            : this.state.status === "Bermasalah"
+              ? "Bermasalah"
               : "Menunggu render",
         // Answering again: a "not answering" message no longer applies.
         error:
@@ -173,7 +173,7 @@ export class WindowManager {
       });
     } else if (m.type === "RESYNC_REQUEST") this.sendState();
     else if (m.type === "ERROR")
-      this.update({ error: m.error ?? "Render gagal.", status: "Error" });
+      this.update({ error: m.error ?? "Render gagal.", status: "Bermasalah" });
   }
   private tick() {
     if (!this.output) return;
@@ -231,12 +231,12 @@ export class WindowManager {
       ready = output.document.readyState;
       visible = output.document.visibilityState;
     } catch {
-      return "Diagnosis: jendela proyektor menampilkan halaman error (mis. tidak ada internet), bukan Worship-App.";
+      return "Diagnosis: jendela proyektor menampilkan halaman kesalahan (mis. tidak ada internet), bukan Worship-App.";
     }
     if (!href || href === "about:blank")
       return "Diagnosis: jendela proyektor belum memuat Worship-App (alamat kosong).";
     if (!new URL(href).hash.startsWith("#/projector"))
-      return "Diagnosis: jendela proyektor menampilkan dashboard Worship-App, bukan layar proyektor.";
+      return "Diagnosis: jendela proyektor menampilkan beranda Worship-App, bukan layar proyektor.";
     const probe = readProbe(output);
     if (!probe)
       return ready === "complete"
@@ -251,7 +251,7 @@ export class WindowManager {
       `layar ${visible === "visible" ? "terlihat" : "tersembunyi"}`,
     ].join(", ");
     return probe.errors.length
-      ? `Diagnosis: jendela proyektor error: ${probe.errors[0]} (${facts}).`
+      ? `Diagnosis: jendela proyektor bermasalah: ${probe.errors[0]} (${facts}).`
       : `Diagnosis: ${facts}.`;
   }
   publish(live: Live, seq: number) {
@@ -314,7 +314,7 @@ export class WindowManager {
     const output = window.open(url.href, PROJECTOR_WINDOW, features);
     if (!output) {
       this.update({
-        status: "Error",
+        status: "Bermasalah",
         error:
           "Popup diblokir. Izinkan popup untuk Worship-App lalu coba lagi.",
       });
@@ -332,7 +332,7 @@ export class WindowManager {
     this.authorized();
     this.output?.close();
     if (this.hasOpenOutput())
-      throw new Error("Tutup projector window sebelum melanjutkan.");
+      throw new Error("Tutup jendela proyektor sebelum melanjutkan.");
     clearInterval(this.timer);
     this.transport?.close();
     this.transport = null;
@@ -371,11 +371,11 @@ export class WindowManager {
   fullscreen() {
     this.authorized();
     if (!this.output || this.output.closed)
-      throw new Error("Buka projector window terlebih dahulu.");
+      throw new Error("Buka jendela proyektor terlebih dahulu.");
     this.output.focus();
     if (this.nonce) this.transport?.send(this.message("FULLSCREEN_REQUEST"));
     this.update({
-      error: "Jika browser menolak, klik Fullscreen di jendela proyektor.",
+      error: "Jika peramban menolak, klik Layar penuh di jendela proyektor.",
     });
   }
 }

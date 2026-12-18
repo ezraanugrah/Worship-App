@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { imageFile, videoFile } from "./mediaFixtures";
 
 /** The single action left in the theme details. */
-export const APPLY_THEME = "Terapkan ke item Live Output";
+export const APPLY_THEME = "Terapkan ke item Layar Tayang";
 
 type MediaInput = Awaited<ReturnType<typeof imageFile>>;
 
@@ -19,7 +19,7 @@ export async function createTheme(
 ) {
   await page.getByRole("tab", { name: /Latar/ }).click();
   await page
-    .getByLabel("File media tema", { exact: true })
+    .getByLabel("Berkas media tema", { exact: true })
     .setInputFiles(
       file ??
         (kind === "video" ? await videoFile(page) : await imageFile(page)),

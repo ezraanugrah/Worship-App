@@ -40,7 +40,7 @@ export async function downloadBible(
     response = await fetcher(bible.file, { cache: "no-cache" });
   } catch {
     throw new Error(
-      `Tidak bisa mengunduh ${bible.label}. Periksa koneksi internet; cukup sekali, setelah itu tersimpan offline.`,
+      `Tidak bisa mengunduh ${bible.label}. Periksa koneksi internet; cukup sekali, setelah itu tersimpan di perangkat.`,
     );
   }
   if (!response.ok)

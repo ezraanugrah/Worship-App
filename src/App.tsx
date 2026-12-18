@@ -48,10 +48,10 @@ import {
 } from "lucide-react";
 import { defaults, loadPreferences, type Preferences } from "./db";
 const themes = [
-  { id: "black", name: "Default Black" },
-  { id: "sunset", name: "Sunset" },
-  { id: "ocean", name: "Ocean" },
-  { id: "purple", name: "Purple" },
+  { id: "black", name: "Hitam" },
+  { id: "sunset", name: "Senja" },
+  { id: "ocean", name: "Laut" },
+  { id: "purple", name: "Ungu" },
 ];
 function route() {
   return location.hash === "#/settings" ? "settings" : "dashboard";
@@ -179,7 +179,7 @@ export default function App() {
     };
     const fail = () =>
       setNotice(
-        "Cache offline belum berhasil disiapkan. Coba muat ulang saat terhubung.",
+        "Mode tanpa internet belum berhasil disiapkan. Coba muat ulang saat terhubung.",
       );
     const blocked = () => {
       gate.revoke();
@@ -198,7 +198,7 @@ export default function App() {
       .then((v) => {
         setPrefs(v);
         setLoaded(true);
-        setSaved("Tersimpan lokal");
+        setSaved("Tersimpan di perangkat");
       })
       .catch((e) => {
         setError(String(e.message));
@@ -239,7 +239,7 @@ export default function App() {
     setSaved("Menyimpan…");
     pending.current = pending.current
       .then(() => repo.savePreferences(next))
-      .then(() => setSaved("Tersimpan lokal"))
+      .then(() => setSaved("Tersimpan di perangkat"))
       .catch((e) => {
         setError(e.message);
         setSaved("Gagal menyimpan");
@@ -250,11 +250,11 @@ export default function App() {
       const granted = await navigator.storage?.persist?.();
       setNotice(
         granted
-          ? "Penyimpanan persisten diberikan browser."
-          : "Browser belum memberikan penyimpanan persisten. Hindari menghapus data situs Worship-App.",
+          ? "Penyimpanan persisten diberikan peramban."
+          : "Peramban belum memberikan penyimpanan persisten. Hindari menghapus data situs Worship-App.",
       );
     } catch {
-      setNotice("Permintaan penyimpanan tidak tersedia pada browser ini.");
+      setNotice("Permintaan penyimpanan tidak tersedia pada peramban ini.");
     }
   }
   function applyUpdate() {
@@ -307,17 +307,17 @@ export default function App() {
     : !live
       ? {
           state: "ready",
-          label: presentationState.preparing ? t("MENYIAPKAN") : "READY",
+          label: presentationState.preparing ? t("MENYIAPKAN") : "SIAP",
         }
       : live.mode === "black"
-        ? { state: "black", label: "BLACK" }
+        ? { state: "black", label: "HITAM" }
         : live.mode === "clearText"
-          ? { state: "clear", label: "CLEAR TEXT" }
-          : { state: "live", label: "LIVE" };
+          ? { state: "clear", label: "TEKS KOSONG" }
+          : { state: "live", label: "TAYANG" };
   return (
     <div className="app-shell worship-ui" data-page={page}>
       <header className="topbar">
-        <a href="#/" className="brand" aria-label="Worship-App Dashboard">
+        <a href="#/" className="brand" aria-label="Beranda Worship-App">
           <img
             className="brand-logo"
             src="/logo-mark.png"
@@ -339,7 +339,7 @@ export default function App() {
         </a>
         <nav className="menu" aria-label="Navigasi utama">
           <a className={page === "dashboard" ? "nav active" : "nav"} href="#/">
-            Dashboard
+            Beranda
           </a>
           <a
             className={page === "settings" ? "nav active" : "nav"}
@@ -392,7 +392,7 @@ export default function App() {
             >
               <span>
                 <strong>{t("Tab ini hanya baca")}</strong> —{" "}
-                {t("tombol LIVE dan edit dinonaktifkan.")} {t(writerMessage)}
+                {t("tombol Tayang dan edit dinonaktifkan.")} {t(writerMessage)}
               </span>
               <button
                 className="button secondary"
@@ -406,7 +406,7 @@ export default function App() {
                   if (
                     window.confirm(
                       t(
-                        "Pakai tab ini untuk mengedit? Tab/jendela Worship-App lain menjadi hanya baca, termasuk kontrol LIVE di sana. Layar proyektor tetap menampilkan slide terakhir.",
+                        "Pakai tab ini untuk mengedit? Tab/jendela Worship-App lain menjadi hanya baca, termasuk kontrol tayangan di sana. Layar proyektor tetap menampilkan slide terakhir.",
                       ),
                     )
                   )
@@ -433,12 +433,12 @@ export default function App() {
             >
               <strong>
                 {t(
-                  "Checkpoint presentasi tersedia. Tidak dilanjutkan otomatis.",
+                  "Titik pulih presentasi tersedia. Tidak dilanjutkan otomatis.",
                 )}
               </strong>
               <span>
                 {t(
-                  "Resume mengembalikan snapshot tersimpan, termasuk mode Black/Clear Text.",
+                  "Lanjutkan mengembalikan tayangan tersimpan, termasuk mode Hitam/Teks kosong.",
                 )}
               </span>
               <p role="status">{t(presentationState.checkpoint)}</p>
@@ -451,7 +451,7 @@ export default function App() {
                     .catch((e) => presentation.report(e))
                 }
               >
-                {t("Resume presentasi")}
+                {t("Lanjutkan presentasi")}
               </button>
               <button
                 className="button secondary"
@@ -460,7 +460,7 @@ export default function App() {
                   if (
                     window.confirm(
                       t(
-                        "Buang checkpoint presentasi? Materi sumber tidak dihapus.",
+                        "Buang titik pulih presentasi? Materi sumber tidak dihapus.",
                       ),
                     )
                   )
@@ -469,7 +469,7 @@ export default function App() {
                       .catch((e) => presentation.report(e));
                 }}
               >
-                Discard checkpoint
+                Buang titik pulih
               </button>
             </div>
           )}
@@ -495,7 +495,7 @@ export default function App() {
               <span>
                 {t("Versi baru Worship-App tersedia.")}
                 {onAir && autoIn === null
-                  ? ` ${t("LIVE sedang berjalan: muat versi baru setelah ibadah selesai.")}`
+                  ? ` ${t("Tayangan sedang berjalan: muat versi baru setelah ibadah selesai.")}`
                   : autoIn !== null
                     ? ` ${t("Dipasang otomatis dalam {n} detik.", { n: autoIn })}`
                     : ""}
@@ -513,7 +513,7 @@ export default function App() {
                     onAir &&
                     !window.confirm(
                       t(
-                        "LIVE sedang berjalan. Halaman ini akan dimuat ulang; layar proyektor tetap menampilkan slide terakhir dan Anda perlu Resume. Lanjutkan?",
+                        "Tayangan sedang berjalan. Halaman ini akan dimuat ulang; layar proyektor tetap menampilkan slide terakhir dan Anda perlu menekan Lanjutkan. Teruskan?",
                       ),
                     )
                   )
@@ -596,9 +596,9 @@ export default function App() {
                 </PanelTitle>
                 <fieldset disabled={!loaded || !editable}>
                   <label>
-                    Font
+                    Huruf
                     <select
-                      aria-label="Font"
+                      aria-label="Huruf"
                       value={lyricFont(prefs.font)}
                       onChange={(e) => change("font", e.target.value)}
                     >
@@ -634,7 +634,7 @@ export default function App() {
                     </output>
                     <input
                       type="range"
-                      aria-label="Outline"
+                      aria-label="Garis tepi"
                       min="1"
                       max="100"
                       value={percentOf(
@@ -661,7 +661,7 @@ export default function App() {
                   </label>
                   <p className="field-help">
                     {t(
-                      "Lirik selalu Extra Bold, putih, dengan outline hitam. Font, ukuran, dan outline berlaku untuk semua slide, dengan atau tanpa tema; tema hanya mengatur latar. Ukuran dan outline juga bisa diubah langsung di bawah Live Output.",
+                      "Lirik selalu sangat tebal, putih, dengan garis tepi hitam. Huruf, ukuran, dan garis tepi berlaku untuk semua slide, dengan atau tanpa tema; tema hanya mengatur latar. Ukuran dan outline juga bisa diubah langsung di bawah Layar Tayang.",
                     )}
                   </p>
                 </fieldset>
@@ -709,8 +709,8 @@ export default function App() {
                 <fieldset disabled={!loaded || !editable}>
                   {(
                     [
-                      { key: "loopLive", title: "Loop video LIVE" },
-                      { key: "loopPreview", title: "Loop video Preview" },
+                      { key: "loopLive", title: "Ulangi video tayangan" },
+                      { key: "loopPreview", title: "Ulangi video Pratinjau" },
                     ] as const
                   ).map((x) => (
                     <label className="toggle-row" key={x.key}>
@@ -723,10 +723,10 @@ export default function App() {
                     </label>
                   ))}
                   <label>
-                    Volume default <output>{prefs.volume}%</output>
+                    Volume bawaan <output>{prefs.volume}%</output>
                     <input
                       type="range"
-                      aria-label="Volume default"
+                      aria-label="Volume bawaan"
                       min="0"
                       max="200"
                       step="5"
@@ -736,7 +736,7 @@ export default function App() {
                   </label>
                   <p className="field-help">
                     {t(
-                      "Video dari tab Media selalu mulai bersuara (Mute LIVE bisa mematikannya); latar video tema selalu tanpa suara. Default untuk persiapan video berikutnya. LIVE yang sedang berjalan tetap menggunakan snapshot. Di atas 100% = penguat volume di proyektor (maks. 200%); suara bisa pecah jika video sudah keras.",
+                      "Video dari tab Media selalu mulai bersuara (Bisukan video bisa mematikannya); latar video tema selalu tanpa suara. Bawaan untuk persiapan video berikutnya. Tayangan yang sedang berjalan tetap menggunakan salinan. Di atas 100% = penguat volume di proyektor (maks. 200%); suara bisa pecah jika video sudah keras.",
                     )}
                   </p>
                 </fieldset>
@@ -766,7 +766,7 @@ export default function App() {
                   <p>{t(usage)}</p>
                   <p className="field-help">
                     {t(
-                      "IndexedDB · Skema v1 · Data disimpan pada browser dan origin ini.",
+                      "IndexedDB · Skema v1 · Data disimpan pada peramban dan origin ini.",
                     )}
                   </p>
                   <button className="button secondary" onClick={persistent}>
@@ -776,7 +776,7 @@ export default function App() {
                   <div className="settings-rule" />
                   <p className="field-help">
                     {t(
-                      "Gunakan panel Backup & Recovery untuk salinan eksternal dan pemulihan.",
+                      "Gunakan panel Cadangan & Pemulihan untuk salinan eksternal dan pemulihan.",
                     )}
                   </p>
                   <button
@@ -786,61 +786,61 @@ export default function App() {
                       if (
                         window.confirm(
                           t(
-                            "Kembalikan semua preferensi ke nilai default? Materi tidak dihapus.",
+                            "Kembalikan semua preferensi ke nilai bawaan? Materi tidak dihapus.",
                           ),
                         )
                       ) {
                         setPrefs({ ...defaults });
                         pending.current = pending.current
                           .then(() => repo.savePreferences({ ...defaults }))
-                          .then(() => setSaved("Tersimpan lokal"))
+                          .then(() => setSaved("Tersimpan di perangkat"))
                           .catch((e) => setError(e.message));
                       }
                     }}
                   >
                     <RotateCcw size={14} />
-                    {t("Reset preferensi")}
+                    {t("Atur ulang preferensi")}
                   </button>
                 </div>
               </section>
               <section className="panel settings-panel">
                 <PanelTitle icon={<Monitor size={18} />}>
-                  Display output
+                  Keluaran layar
                 </PanelTitle>
                 <div className="settings-content">
                   <div className="spec-row">
-                    <span>Active LIVE reference</span>
+                    <span>Ukuran tayangan aktif</span>
                     <strong>
                       {presentationState.live?.deck.render
                         ? `${presentationState.live.deck.render.canvas.width} × ${presentationState.live.deck.render.canvas.height} · 16:9`
-                        : "1920 × 1080 · legacy"}
+                        : "1920 × 1080 · lama"}
                     </strong>
                   </div>
                   <div className="spec-row">
-                    <span>Projector window</span>
+                    <span>Jendela proyektor</span>
                     <strong>{t(presentationState.connection.status)}</strong>
                   </div>
                   <p className="field-help">
                     {t(
-                      "Pemilihan monitor dan fullscreen akan mengikuti dukungan serta izin browser.",
+                      "Pemilihan monitor dan layar penuh akan mengikuti dukungan serta izin peramban.",
                     )}
                   </p>
                 </div>
               </section>
               <section className="panel settings-panel">
                 <PanelTitle icon={<Keyboard size={18} />}>
-                  {t("Shortcut presentasi")}
+                  {t("Pintasan presentasi")}
                 </PanelTitle>
                 <div className="settings-content shortcuts">
                   {[
                     ["← / →", "Slide sebelumnya / berikutnya"],
                     [
                       "PageUp / PageDown",
-                      "Slide sebelumnya / berikutnya (clicker)",
+                      "Slide sebelumnya / berikutnya (remote presentasi)",
                     ],
                     ["Space", "Slide berikutnya"],
-                    ["B atau .", "Black / Restore"],
-                    ["C", "Clear text / Restore"],
+                    ["B atau .", "Hitam / kembali"],
+                    ["C", "Teks kosong / kembali"],
                   ].map(([key, label]) => (
                     <div key={key}>
                       <kbd>{t(key)}</kbd>
@@ -849,7 +849,7 @@ export default function App() {
                   ))}
                   <p className="field-help">
                     {t(
-                      "Aktif selama LIVE di seluruh jendela operator dan jendela proyektor, kecuali saat mengetik atau di dalam editor. Escape mengikuti perilaku fullscreen browser.",
+                      "Aktif selama tayang di seluruh jendela operator dan jendela proyektor, kecuali saat mengetik atau di dalam editor. Escape mengikuti perilaku layar penuh peramban.",
                     )}
                   </p>
                 </div>
@@ -862,23 +862,23 @@ export default function App() {
             <i className={loaded ? "dot" : "dot amber"} />
             {t(saved)}
           </span>
-          {presentationState.checkpoint !== "Belum ada checkpoint" && (
+          {presentationState.checkpoint !== "Belum ada titik pulih" && (
             <span
               className={
-                presentationState.checkpoint.startsWith("Checkpoint gagal")
+                presentationState.checkpoint.startsWith("Titik pulih gagal")
                   ? "checkpoint-status failed"
                   : "checkpoint-status"
               }
               role="status"
             >
               {t(presentationState.checkpoint)}
-              {presentationState.checkpoint.startsWith("Checkpoint gagal") && (
+              {presentationState.checkpoint.startsWith("Titik pulih gagal") && (
                 <button
                   className="text-button"
                   disabled={!editable || !presentationState.live}
                   onClick={() => presentation.retryCheckpoint()}
                 >
-                  {t("Coba checkpoint lagi")}
+                  {t("Coba simpan titik pulih lagi")}
                 </button>
               )}
             </span>
@@ -887,7 +887,7 @@ export default function App() {
             {offline ? (
               <>
                 <Check size={13} />
-                {t("Shell offline siap")}
+                {t("Siap dipakai tanpa internet")}
               </>
             ) : (
               <>
@@ -895,7 +895,7 @@ export default function App() {
                 Offline shell:{" "}
                 {import.meta.env.DEV
                   ? t("uji pada production build")
-                  : t("menyiapkan cache")}
+                  : t("sedang disiapkan")}
               </>
             )}
           </span>

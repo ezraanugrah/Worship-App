@@ -10,7 +10,7 @@ export async function verifyArchive(
     const archive = await decodeArchive(file, signal);
     await validateRows(archive.rows, signal);
     if (portableRows(archive.rows).omissions.length)
-      throw new Error("Scripture tanpa izin ekspor");
+      throw new Error("Alkitab tanpa izin ekspor");
     return archive;
   }
   return new Promise((resolve, reject) => {
@@ -34,7 +34,7 @@ export async function verifyArchive(
     worker.onerror = () => {
       stop();
       reject(
-        new Error("Worker backup gagal; tidak ada data workspace diubah."),
+        new Error("Proses cadangan gagal; tidak ada data ruang kerja diubah."),
       );
     };
     worker.postMessage({ file });

@@ -27,12 +27,12 @@ export function AdvancedSettings({
       className="panel settings-panel advanced-settings"
       aria-label="Pengaturan lanjutan"
     >
-      <div className="panel-title">Themes & Advanced Settings</div>
+      <div className="panel-title">Latar & Pengaturan Lanjutan</div>
       <fieldset disabled={!editable || saving}>
         <label>
-          Default theme
+          Latar bawaan
           <select
-            aria-label="Default theme"
+            aria-label="Latar bawaan"
             value={draft.defaultThemeId ?? ""}
             onChange={(e) =>
               setDraft({ ...draft, defaultThemeId: e.target.value || null })
@@ -49,9 +49,9 @@ export function AdvancedSettings({
           </select>
         </label>
         <label>
-          Reference canvas
+          Ukuran acuan layar
           <select
-            aria-label="Reference canvas"
+            aria-label="Ukuran acuan layar"
             value={draft.reference}
             onChange={(e) =>
               setDraft({
@@ -65,9 +65,9 @@ export function AdvancedSettings({
           </select>
         </label>
         <label>
-          Display scaling
+          Penyesuaian tampilan
           <select
-            aria-label="Display scaling"
+            aria-label="Penyesuaian tampilan"
             value={draft.scaling}
             onChange={(e) =>
               setDraft({
@@ -76,13 +76,13 @@ export function AdvancedSettings({
               })
             }
           >
-            <option value="fit">{t("Fit · aspect ratio tetap")}</option>
+            <option value="fit">{t("Pas · rasio tetap")}</option>
             <option value="no-upscale">{t("Fit tanpa pembesaran")}</option>
           </select>
         </label>
         <label>
           <input
-            aria-label="Reduced motion"
+            aria-label="Kurangi gerakan"
             type="checkbox"
             checked={draft.reducedMotion}
             onChange={(e) =>
@@ -104,7 +104,7 @@ export function AdvancedSettings({
         </label>
         <p className="field-help">
           {t(
-            "Default theme = tema yang sedang dipakai (sama dengan pilihan di tab Themes), untuk lagu yang ditampilkan berikutnya; LIVE tidak berubah. Font dan ukuran lirik diatur di Tipografi lirik. Reference canvas tidak mengubah resolusi monitor fisik. Latar video tema selalu tanpa suara dan berputar sendiri saat tayang.",
+            "Latar bawaan = latar yang sedang dipakai (sama dengan pilihan di tab Latar), untuk lagu yang ditampilkan berikutnya; tayangan tidak berubah. Huruf dan ukuran lirik diatur di Tipografi lirik. Ukuran acuan layar tidak mengubah resolusi monitor fisik. Latar video tema selalu tanpa suara dan berputar sendiri saat tayang.",
           )}
         </p>
         <button
@@ -137,7 +137,7 @@ export function AdvancedSettings({
           if (
             !window.confirm(
               t(
-                "Reset pengaturan lanjutan ke default? Tema, media, lagu, dan LIVE tidak dihapus/diubah.",
+                "Atur ulang pengaturan lanjutan ke bawaan? Tema, media, lagu, dan tayangan tidak dihapus/diubah.",
               ),
             )
           )
@@ -157,16 +157,16 @@ export function AdvancedSettings({
           }
         }}
       >
-        {t("Reset pengaturan lanjutan")}
+        {t("Atur ulang pengaturan lanjutan")}
       </button>
       {error && <p role="status">{t(error)}</p>}
       {services.error && <p role="alert">{t(services.error)}</p>}
       <button className="button secondary" onClick={onCalibration}>
-        {t("Siapkan kalibrasi di Preview")}
+        {t("Siapkan kalibrasi di Pratinjau")}
       </button>
       <p className="field-help">
         {t(
-          "Kalibrasi tampil di panel Live Output dulu; ke proyektor hanya dengan Go Live. Buka proyektor dengan tombol Live di kanan atas (Layar/Fullscreen di kiri atas); jika izin layar ditolak, pindahkan jendela secara manual.",
+          "Kalibrasi tampil di panel Layar Tayang dulu; ke proyektor hanya dengan Tayangkan. Buka proyektor dengan tombol Tayang di kanan atas (Layar/Layar penuh di kiri atas); jika izin layar ditolak, pindahkan jendela secara manual.",
         )}
       </p>
     </section>

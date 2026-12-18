@@ -69,24 +69,24 @@ export function LiveToolbar({
   const goLiveHint = !editable
     ? readOnlyHint
     : state.recovery && state.preview
-      ? t("Presentasi sebelumnya belum dilanjutkan: Go Live akan membuangnya")
+      ? t("Presentasi sebelumnya belum dilanjutkan: Tayangkan akan membuangnya")
       : state.preparing
         ? t("Menyiapkan slide…")
         : !state.preview
-          ? t("Klik lagu atau item jadwal untuk Preview dulu")
+          ? t("Klik lagu atau item jadwal untuk Pratinjau dulu")
           : dirty
-            ? t("Apply Preview atau buang perubahan dulu")
+            ? t("Terapkan Pratinjau atau buang perubahan dulu")
             : controller.windows.hasOpenOutput()
-              ? t("Tampilkan slide Preview ke jemaat")
+              ? t("Tampilkan slide Pratinjau ke jemaat")
               : t(
-                  "Tampilkan slide Preview ke jemaat (membuka jendela proyektor)",
+                  "Tampilkan slide Pratinjau ke jemaat (membuka jendela proyektor)",
                 );
   const liveHint = (action: string) =>
-    !editable ? readOnlyHint : !live ? t("Go Live dulu") : t(action);
+    !editable ? readOnlyHint : !live ? t("Tayangkan dulu") : t(action);
   return (
-    <div className="live-toolbar" role="toolbar" aria-label="Kontrol LIVE">
+    <div className="live-toolbar" role="toolbar" aria-label="Kontrol tayangan">
       <ToolButton
-        label="Go Live"
+        label="Tayangkan"
         title={goLiveHint}
         icon={<MonitorPlay size={20} />}
         tone="go"
@@ -105,7 +105,7 @@ export function LiveToolbar({
             replace &&
             !window.confirm(
               t(
-                "Presentasi sebelumnya belum dilanjutkan. Buang presentasi itu dan tampilkan slide Preview ini?",
+                "Presentasi sebelumnya belum dilanjutkan. Buang presentasi itu dan tampilkan slide Pratinjau ini?",
               ),
             )
           )
@@ -123,7 +123,7 @@ export function LiveToolbar({
       <span className="toolbar-divider" aria-hidden="true" />
       <div className="tool-menu">
         <ToolButton
-          label="Alerts"
+          label="Pesan"
           title={liveHint("Teks berjalan untuk jemaat")}
           icon={<BellRing size={20} />}
           menu
@@ -137,15 +137,15 @@ export function LiveToolbar({
             className="tool-popover"
             ref={popover}
             role="dialog"
-            aria-label="Alert untuk jemaat"
+            aria-label="Pesan untuk jemaat"
             onKeyDown={(e) => {
               if (e.key === "Escape") setAlertOpen(false);
             }}
           >
             <label>
-              {t("Pesan alert")}
+              {t("Isi pesan")}
               <textarea
-                aria-label="Pesan alert"
+                aria-label="Isi pesan"
                 rows={2}
                 maxLength={ALERT_MAX}
                 autoFocus
@@ -165,7 +165,7 @@ export function LiveToolbar({
                     if (run(() => controller.alert(null))) setAlertOpen(false);
                   }}
                 >
-                  {t("Hentikan alert")}
+                  {t("Hentikan pesan")}
                 </button>
               )}
               <button
@@ -176,14 +176,14 @@ export function LiveToolbar({
                   if (run(() => controller.alert(message))) setAlertOpen(false);
                 }}
               >
-                {t("Tampilkan alert")}
+                {t("Tampilkan pesan")}
               </button>
             </div>
           </div>
         )}
       </div>
       <ToolButton
-        label="Black"
+        label="Hitam"
         title={liveHint("Layar hitam (klik lagi untuk kembali)")}
         icon={<Square size={20} fill="currentColor" />}
         pressed={live?.mode === "black"}
@@ -191,8 +191,8 @@ export function LiveToolbar({
         onClick={() => run(() => controller.toggle("black"))}
       />
       <ToolButton
-        label="Clear"
-        name="Clear Text"
+        label="Kosongkan"
+        name="Teks kosong"
         title={liveHint("Sembunyikan teks (klik lagi untuk kembali)")}
         icon={<Eraser size={20} />}
         pressed={live?.mode === "clearText"}

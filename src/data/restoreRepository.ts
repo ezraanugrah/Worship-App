@@ -26,7 +26,7 @@ export class RestoreRepository {
     try {
       journal = await db.get("backup_manifest", stage.name);
       if (journal?.kind !== "stage" || journal.state !== "ready")
-        fail("staging belum lengkap/terdaftar");
+        fail("sementara belum lengkap/terdaftar");
     } finally {
       db.close();
     }
@@ -35,7 +35,7 @@ export class RestoreRepository {
       source.length !== journal.count ||
       (await snapshotHash(source)) !== journal.expectedFingerprint
     )
-      fail("staging berbeda dari arsip tervalidasi");
+      fail("sementara berbeda dari arsip tervalidasi");
     const plan = await makePlan(
       source,
       await readSnapshot(this.name),
@@ -48,11 +48,11 @@ export class RestoreRepository {
     return structuredClone(plan);
   }
   async publish(id: string, confirmed: boolean, signal?: AbortSignal) {
-    if (!confirmed) fail("konfirmasi restore wajib");
+    if (!confirmed) fail("konfirmasi pemulihan wajib");
     const ticket = this.gate.ticket();
     this.ready();
     const plan = this.plans.get(id);
-    if (!plan) fail("preview restore tidak tersedia");
+    if (!plan) fail("pratinjau pemulihan tidak tersedia");
     checkCancel(signal);
     // Read and hash before the destination transaction; never perform external async work inside it.
     const source = await readSnapshot(plan.stage),
@@ -63,7 +63,7 @@ export class RestoreRepository {
       (await snapshotHash(source)) !== plan.incomingFingerprint ||
       (await snapshotHash(destination)) !== plan.fingerprint
     )
-      fail("data berubah; ulangi preview restore");
+      fail("data berubah; ulangi pratinjau pemulihan");
     this.gate.assert(ticket);
     await this.gate.exclusive(async (permit) => {
       this.ready();
@@ -100,7 +100,7 @@ export class RestoreRepository {
               ),
           );
         if (plain(current) !== plain(destination))
-          fail("tujuan berubah setelah preview");
+          fail("tujuan berubah setelah pratinjau");
         for (const row of plan.rows) {
           this.gate.assert(permit);
           checkCancel(signal);
@@ -130,7 +130,7 @@ export class RestoreRepository {
     });
     changed();
     this.gate.revoke(
-      "Restore selesai. Muat ulang aplikasi sebelum mengedit atau Resume.",
+      "Pemulihan selesai. Muat ulang aplikasi sebelum mengedit atau melanjutkan.",
     );
   }
   async candidates() {
@@ -196,7 +196,7 @@ export class RestoreRepository {
           .objectStore("live_session_state")
           .get("phase3:checkpoint");
         if (canonicalJSON(actual ?? null) !== canonicalJSON(old ?? null))
-          fail("checkpoint berubah");
+          fail("titik pulih berubah");
         const actualCandidate = await tx.objectStore("backup_manifest").get(id);
         if (canonicalJSON(actualCandidate) !== canonicalJSON(candidate))
           fail("kandidat berubah");

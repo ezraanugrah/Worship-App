@@ -1,10 +1,10 @@
 import { defaultType, type ThemeSpec, type ThemeSnapshot } from "./models";
 import { sha256, canonicalJSON } from "../scriptures/importFormat";
 export const builtinNames = {
-  black: "Default Black",
-  sunset: "Sunset",
-  ocean: "Ocean",
-  purple: "Purple",
+  black: "Hitam",
+  sunset: "Senja",
+  ocean: "Laut",
+  purple: "Ungu",
 };
 const backgrounds: Record<keyof typeof builtinNames, ThemeSpec["background"]> =
   {

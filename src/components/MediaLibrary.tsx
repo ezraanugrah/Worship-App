@@ -29,7 +29,7 @@ function cardDetail(a: MediaAsset) {
     return `Video · ${clock(a.original.duration ?? 0)} · ${size}`;
   return `${t("Gambar")} · ${a.original.width}×${a.original.height} · ${size}`;
 }
-/** Import status "a.mp4: tersimpan offline · b.pdf: …": each message translated. */
+/** Import status "a.mp4: tersimpan di perangkat · b.pdf: …": each message translated. */
 export function mediaStatus(status: string) {
   return status
     .split(" · ")
@@ -103,7 +103,7 @@ export function MediaLibrary({
                 lib: mb(value.libraryBytes),
               }),
               value.retainedBytes > 0
-                ? t("{kept} MB lagi masih dipakai tema/LIVE", {
+                ? t("{kept} MB lagi masih dipakai tema/tayangan", {
                     kept: mb(value.retainedBytes),
                   })
                 : "",
@@ -234,7 +234,7 @@ export function MediaLibrary({
           type="file"
           multiple
           accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,image/jpeg,image/png,image/webp,video/mp4,video/webm"
-          aria-label="File media"
+          aria-label="Berkas media"
           disabled={!editable || services.working}
           onChange={(e) => {
             const files = Array.from(e.target.files ?? []);
@@ -265,9 +265,9 @@ export function MediaLibrary({
       </aside>
       <div className="lib-main">
         <div className="lib-head">
-          <span>Title</span>
+          <span>Judul</span>
           <span className="lib-count">
-            {t("{n} item · tarik ke Schedule", { n: assets.length })}
+            {t("{n} item · tarik ke Jadwal", { n: assets.length })}
           </span>
         </div>
         {watch && (
@@ -405,7 +405,7 @@ export function MediaLibrary({
                   disabled={selected.kind === "pdf" && !editable}
                   onClick={() => action(() => onPreview(selection()))}
                 >
-                  {t("Preview media")}
+                  {t("Pratinjau media")}
                 </button>
                 <button
                   className="button secondary"
@@ -415,7 +415,7 @@ export function MediaLibrary({
                       if (
                         !window.confirm(
                           t(
-                            "Hapus “{title}” dan item jadwal terkait? Yang sedang tampil di LIVE tetap aman sampai diganti.",
+                            "Hapus “{title}” dan item jadwal terkait? Yang sedang tayang tetap aman sampai diganti.",
                             { title: selected.title },
                           ),
                         )
@@ -439,7 +439,7 @@ export function MediaLibrary({
           )}
         {selected?.kind === "pdf" && (
           <p className="field-help">
-            {t("Halaman yang dipilih ikut saat kartu ini ditarik ke Schedule.")}
+            {t("Halaman yang dipilih ikut saat kartu ini ditarik ke Jadwal.")}
           </p>
         )}
         {usage && (
@@ -450,7 +450,7 @@ export function MediaLibrary({
         {syncLine ?? (
           <p className="field-help">
             {t(
-              "Media ikut tersinkron ke laptop lain setelah masuk di Songs › Sinkron antar laptop.",
+              "Media ikut tersinkron ke laptop lain setelah masuk di Lagu › Sinkron antar laptop.",
             )}
           </p>
         )}

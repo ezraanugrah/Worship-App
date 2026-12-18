@@ -40,7 +40,7 @@ export async function identify(
     throw new Error(
       ext === "pptx"
         ? "PPTX belum disetujui. Ekspor lokal sebagai PDF/gambar."
-        : "Format atau signature file tidak didukung.",
+        : "Format atau sidik berkas tidak didukung.",
     );
   if (!file.size || file.size > LIMITS[kind])
     throw new Error(`Batas ${kind}: ${LIMITS[kind] / 1048576} MiB.`);
@@ -50,7 +50,7 @@ export async function identify(
       file.type !== mime &&
       file.type !== "application/octet-stream")
   )
-    throw new Error("Nama/MIME file tidak sesuai.");
+    throw new Error("Nama/MIME berkas tidak sesuai.");
   if (kind === "image") {
     if (mime === "image/png" && h.length >= 24) {
       const view = new DataView(h.buffer, h.byteOffset, h.byteLength);
@@ -107,12 +107,12 @@ export function waitEvent(
       cleanup();
       if (signal?.aborted) reject(new DOMException("Dibatalkan", "AbortError"));
       else if (e?.type === "error")
-        reject(new Error("Codec/file tidak dapat didekode browser."));
+        reject(new Error("Codec/berkas tidak dapat didekode peramban."));
       else resolve();
     };
     const timer = setTimeout(() => {
       cleanup();
-      reject(new Error("Batas waktu decode media."));
+      reject(new Error("Batas waktu dekode media."));
     }, ms);
     const cleanup = () => {
       clearTimeout(timer);
