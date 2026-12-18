@@ -8,7 +8,7 @@ const bible = (page: Page) => page.getByRole("region", { name: "Alkitab" });
 const rows = (page: Page) =>
   page.getByRole("table", { name: "Daftar ayat" }).getByRole("row");
 async function scriptures(page: Page) {
-  await page.getByRole("tab", { name: /Scriptures/ }).click();
+  await page.getByRole("tab", { name: /Alkitab/ }).click();
 }
 async function install(page: Page) {
   await scriptures(page);

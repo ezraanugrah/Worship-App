@@ -208,7 +208,7 @@ test("media and themes follow the same account to the other laptop", async ({
     }),
   ).toBeVisible({ timeout: 30000 });
   await expect(b.page.getByTestId("media-sync")).toContainText(/\d+ media/);
-  await b.page.getByRole("tab", { name: /Themes/ }).click();
+  await b.page.getByRole("tab", { name: /Latar/ }).click();
   const theme = b.page.getByRole("button", {
     name: "Pilih tema Tema Sinkron",
     exact: true,
@@ -217,10 +217,10 @@ test("media and themes follow the same account to the other laptop", async ({
   await theme.click();
   await b.page.screenshot({ path: test.info().outputPath("media-sync.png") });
 
-  await b.page.getByRole("tab", { name: "Songs", exact: true }).click();
+  await b.page.getByRole("tab", { name: "Lagu", exact: true }).click();
   await expect(panel(b.page)).toContainText(/\d+ media · 1 tema/);
   // Signed out: the Media tab says files stay on this laptop.
-  await a.page.getByRole("tab", { name: "Songs", exact: true }).click();
+  await a.page.getByRole("tab", { name: "Lagu", exact: true }).click();
   await panel(a.page)
     .getByRole("button", { name: "Keluar", exact: true })
     .click();
@@ -273,14 +273,14 @@ test("Terang is each laptop's own: brightening on one laptop leaves the other's 
   expect(serverDim()).toEqual([0.35]);
   // Each laptop shows its own song with that theme on its own projector.
   async function onAir(page: Page, title: string) {
-    await page.getByRole("tab", { name: "Songs", exact: true }).click();
+    await page.getByRole("tab", { name: "Lagu", exact: true }).click();
     await addSong(page, title);
     await row(page, title)
       .getByRole("button", { name: new RegExp(`^${title}`) })
       .click();
     await previewReady(page);
     const p = await projectorWindow(page);
-    await page.getByRole("tab", { name: /Themes/ }).click();
+    await page.getByRole("tab", { name: /Latar/ }).click();
     const theme = page.getByRole("button", {
       name: "Pilih tema Tema Terang",
       exact: true,
@@ -316,7 +316,7 @@ test("Terang is each laptop's own: brightening on one laptop leaves the other's 
   await expect(onB.p.locator(".theme-dim")).toHaveCSS("opacity", "0.5");
   // Both laptops sync again: neither brightness travels to the other.
   for (const page of [a.page, b.page, a.page]) {
-    await page.getByRole("tab", { name: "Songs", exact: true }).click();
+    await page.getByRole("tab", { name: "Lagu", exact: true }).click();
     await panel(page)
       .getByRole("button", { name: "Sinkron sekarang", exact: true })
       .click();
@@ -332,7 +332,7 @@ test("Terang is each laptop's own: brightening on one laptop leaves the other's 
   await expect(onB.p.locator(".theme-dim")).toHaveCSS("opacity", "0.5");
   await expect(onB.p.locator(".theme-background")).toHaveCSS("filter", "none");
   // Laptop A keeps its own value for that theme the next time it is used.
-  await a.page.getByRole("tab", { name: /Themes/ }).click();
+  await a.page.getByRole("tab", { name: /Latar/ }).click();
   await a.page
     .getByRole("button", { name: "Pilih tema Tema Terang", exact: true })
     .click();

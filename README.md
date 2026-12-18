@@ -77,7 +77,7 @@ Tidak ada migrasi schema: IndexedDB tetap v1. Seluruh pemeriksaan produksi/offli
 
 ## Phase 4 — Scriptures
 
-Tab **Scriptures** berisi **Alkitab** bahasa Indonesia saja: **Alkitab Yang Terbuka (AYT)**, Kejadian sampai Wahyu. Klik **Pasang Alkitab** sekali (centang persetujuan pemakaian non-komersial), lalu pilih **Kitab**, **Pasal**, **Ayat** dari–sampai (atau ketik `Kej 1:3-10` / `Yoh 3:16`). **Preview** dan LIVE menampilkan ayat dalam satu kolom dengan referensi dan edisinya. **Tambahkan ke jadwal** memasukkan ayat ke Week aktif (atau Week 1). Tidak ada versi lain atau sumber online: Alkitab cukup AYT, © 2011–2024 YLSA · Creative Commons BY-NC-SA (non-komersial, sebutkan sumber). Format dataset dan checksum: [docs/SCRIPTURE-DATASET.md](docs/SCRIPTURE-DATASET.md).
+Tab **Alkitab** berisi Alkitab bahasa Indonesia saja: **Alkitab Yang Terbuka (AYT)**, Kejadian sampai Wahyu. Klik **Pasang Alkitab** sekali (centang persetujuan pemakaian non-komersial), lalu pilih **Kitab**, **Pasal**, **Ayat** dari–sampai (atau ketik `Kej 1:3-10` / `Yoh 3:16`). **Preview** dan LIVE menampilkan ayat dalam satu kolom dengan referensi dan edisinya. **Tambahkan ke jadwal** memasukkan ayat ke Week aktif (atau Week 1). Tidak ada versi lain atau sumber online: Alkitab cukup AYT, © 2011–2024 YLSA · Creative Commons BY-NC-SA (non-komersial, sebutkan sumber). Format dataset dan checksum: [docs/SCRIPTURE-DATASET.md](docs/SCRIPTURE-DATASET.md).
 
 Pilih terjemahan, kitab, pasal, lalu centang ayat; gunakan referensi seperti `Yoh 3:16-18,20` berdasarkan nama/alias dataset, atau pencarian teks literal offline. Pilihan dapat ditambahkan ke jadwal bersama lagu, diurutkan, diduplikasi bersama jadwal, atau disiapkan untuk Preview. Teks ayat tidak dapat diedit dalam Preview. Slide menampilkan referensi dan edisi terjemahan (mis. "Amsal 3:3–6 · AYT · 2024") pada setiap kelanjutan; baris lisensi tidak ditampilkan di slide, tetapi tetap tersimpan di data materi dan backup. Ayat yang dipilih (mis. Amsal 3:3–6) tampil utuh dalam **satu slide**, huruf mengecil otomatis sampai muat (minimal 24 px pada layar 1080p); hanya pilihan yang terlalu panjang dibagi rata ke beberapa slide. Latar ayat diatur sendiri di **Scriptures › Latar ayat** (gambar/video atau hitam polos) dan tidak ikut tema di Themes.
 
@@ -87,11 +87,11 @@ Skema IndexedDB tetap v1. Checkpoint baru dan protokol proyektor menggunakan ver
 
 ## Phase 5 — Media Library
 
-Tab **Media** mengimpor JPG/PNG/WebP, MP4/WebM yang dapat didekode browser, serta PDF. File disimpan offline sebagai Blob IndexedDB; metadata, thumbnail, checksum, jadwal, dan pin presentasi memiliki transaksi tervalidasi. Skema database tetap v1. Tidak ada unggahan atau layanan konversi eksternal.
+Tab **Media** mengimpor JPG/PNG/WebP dan MP4/WebM yang dapat didekode browser. File disimpan offline sebagai Blob IndexedDB; metadata, thumbnail, checksum, jadwal, dan pin presentasi memiliki transaksi tervalidasi. Skema database tetap v1. Tidak ada unggahan atau layanan konversi eksternal.
 
 **Folder pantauan:** di sidebar Media, klik **Pilih folder** (mis. Downloads) sekali. Selama aplikasi terbuka (tab apa pun), folder diperiksa tiap 5 detik; file media baru muncul di atas grid dengan tanda **Baru** dan tombol **Impor** / **Impor semua**, dan tab Media menampilkan jumlahnya. Centang **Impor otomatis file baru** agar unduhan yang sudah selesai langsung masuk Media. Butuh Chrome/Edge di laptop; aplikasi hanya membaca folder itu, dan pilihan folder tidak ikut backup.
 
-Pilih kartu media, periksa metadata/kompatibilitas, lalu gunakan **Preview media** atau **Tambahkan media ke jadwal**. PDF mendukung thumbnail halaman dan input rentang seperti `1-3,5`. Halaman terpilih dirasterisasi lokal sebelum presentasi. Jadwal dapat mencampur lagu, ayat, gambar, video, dan halaman PDF.
+Pilih kartu media, periksa metadata/kompatibilitas, lalu gunakan **Preview media** atau **Tambahkan media ke jadwal**. Jadwal dapat mencampur lagu, ayat, gambar, dan video. Tidak ada tab Presentations: slide PowerPoint/Keynote diekspor dulu menjadi gambar (JPG/PNG), lalu diimpor di Media.
 
 Video masuk LIVE dalam kondisi paused. **Play LIVE**, **Pause LIVE**, Loop, Mute, dan Volume hanya mengendalikan output yang dipasangkan. Kontrol video Preview terpisah; monitor LIVE operator tidak mengeluarkan audio. Black menyembunyikan output, menghentikan video, dan mematikan suaranya; Restore tidak otomatis memulai playback kembali. Refresh/recovery video selalu paused dan membutuhkan Play baru.
 
@@ -99,7 +99,7 @@ Penghapusan sumber juga membersihkan referensi jadwal setelah konfirmasi, tetapi
 
 Checkpoint format 3 dan protokol proyektor v3 mendukung referensi media tanpa mengirim Blob melalui pesan sinkronisasi. Projector hanya membaca aset yang ada pada snapshot tervalidasi dan tidak memiliki WriterGate. Checkpoint lama tetap dapat dibaca. Setelah update PWA, tutup output lama dan buka kedua jendela dengan versi yang sama.
 
-PPTX baru dievaluasi terpisah, belum didukung langsung oleh aplikasi. Gunakan ekspor lokal ke PDF/gambar sambil menunggu keputusan dukungan PPTX. Hasil: [docs/PHASE-5.md](docs/PHASE-5.md). Batas ukuran, codec, PDF, dan retensi: [docs/MEDIA-FORMATS.md](docs/MEDIA-FORMATS.md).
+PPTX baru dievaluasi terpisah, belum didukung langsung oleh aplikasi. Gunakan ekspor lokal ke gambar per slide. Hasil: [docs/PHASE-5.md](docs/PHASE-5.md). Batas ukuran, codec, PDF, dan retensi: [docs/MEDIA-FORMATS.md](docs/MEDIA-FORMATS.md).
 
 ## Phase 6 — Themes & Advanced Settings
 

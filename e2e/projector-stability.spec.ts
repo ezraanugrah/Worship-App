@@ -15,7 +15,7 @@ function row(page: Page) {
   });
 }
 async function song(page: Page) {
-  await page.getByRole("tab", { name: /Songs/ }).click();
+  await page.getByRole("tab", { name: /Lagu/ }).click();
   await page.getByRole("button", { name: "Tambah lagu", exact: true }).click();
   const editor = page.getByRole("region", { name: "Editor lagu" });
   await editor.getByLabel("Judul lagu", { exact: true }).fill(title);
@@ -41,7 +41,7 @@ async function song(page: Page) {
   await expect(editor).toHaveCount(0);
 }
 async function prepare(page: Page) {
-  await page.getByRole("tab", { name: /Songs/ }).click();
+  await page.getByRole("tab", { name: /Lagu/ }).click();
   await row(page)
     .getByRole("button", { name: new RegExp(`^${title}`) })
     .click();

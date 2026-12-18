@@ -17,7 +17,7 @@ export async function createTheme(
   kind: "solid" | "gradient" | "image" | "video" = "solid",
   file?: MediaInput,
 ) {
-  await page.getByRole("tab", { name: /Themes/ }).click();
+  await page.getByRole("tab", { name: /Latar/ }).click();
   await page
     .getByLabel("File media tema", { exact: true })
     .setInputFiles(

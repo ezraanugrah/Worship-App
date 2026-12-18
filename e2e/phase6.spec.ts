@@ -7,7 +7,7 @@ import { APPLY_THEME, createTheme } from "./themeHelpers";
 const lyric =
   "Original synthetic theme song.\nA clear second line for testing.";
 async function song(page: Page) {
-  await page.getByRole("tab", { name: /Songs/ }).click();
+  await page.getByRole("tab", { name: /Lagu/ }).click();
   await page.getByRole("button", { name: "Tambah lagu", exact: true }).click();
   await page.getByLabel("Judul lagu", { exact: true }).fill("Theme rehearsal");
   await page.getByLabel("Lirik bagian 1", { exact: true }).fill(lyric);
@@ -24,7 +24,7 @@ async function song(page: Page) {
   await previewReady(page);
 }
 async function themes(page: Page) {
-  await page.getByRole("tab", { name: /Themes/ }).click();
+  await page.getByRole("tab", { name: /Latar/ }).click();
 }
 const create = createTheme;
 async function apply(page: Page) {
@@ -272,7 +272,7 @@ test("advanced resolution/scaling affects preparation only and the theme editor 
   await expect(p.locator(".slide-reference")).toHaveCSS("width", "1920px");
   await page.getByRole("link", { name: "Dashboard", exact: true }).click();
   // A new preparation uses the saved 720p reference canvas.
-  await page.getByRole("tab", { name: /Songs/ }).click();
+  await page.getByRole("tab", { name: /Lagu/ }).click();
   await page
     .getByTestId("song-row")
     .getByRole("button", { name: /^Theme rehearsal/ })
@@ -283,7 +283,7 @@ test("advanced resolution/scaling affects preparation only and the theme editor 
   await expect(p.locator(".themed-lines")).toContainText(
     "Original synthetic theme song.",
   );
-  await page.getByRole("tab", { name: /Themes/ }).click();
+  await page.getByRole("tab", { name: /Latar/ }).click();
   await page
     .getByLabel("File media tema", { exact: true })
     .setInputFiles(await imageFile(page, "sample.png", "#334155"));
@@ -418,7 +418,7 @@ test("unsaved edits warn, failed theme writes rollback, and stale protocol canno
     .setInputFiles(await imageFile(page, "draft.png", "#0f766e"));
   await page.getByLabel("Nama tema", { exact: true }).fill("Uncommitted theme");
   page.once("dialog", (d) => d.dismiss());
-  await page.getByRole("tab", { name: /Songs/ }).click();
+  await page.getByRole("tab", { name: /Lagu/ }).click();
   await expect(page.getByRole("region", { name: "Editor tema" })).toBeVisible();
   await page.evaluate(() => {
     const put = IDBObjectStore.prototype.put;
@@ -515,7 +515,7 @@ test("Terang is saved on this laptop: closing Worship-App right after moving it 
     again.getByRole("button", { name: "Tambah lagu", exact: true }),
   ).toBeEnabled();
   // The song prepared afresh with that theme shows this laptop's Terang…
-  await again.getByRole("tab", { name: /Songs/ }).click();
+  await again.getByRole("tab", { name: /Lagu/ }).click();
   await again
     .getByTestId("song-row")
     .getByRole("button", { name: /^Theme rehearsal/ })

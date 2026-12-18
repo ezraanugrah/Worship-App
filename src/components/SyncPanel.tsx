@@ -28,7 +28,7 @@ export function syncLine(sync: Sync) {
     .join(" · ");
 }
 /**
- * Media / Presentations: whether files go to the other laptops, and what
+ * Media: whether files go to the other laptops, and what
  * the sync is doing now.
  */
 export function MediaSyncLine({ sync }: { sync: Sync }) {

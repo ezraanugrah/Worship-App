@@ -2,6 +2,12 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Tab Presentations dihapus
+
+- Tab perpustakaan kini **Lagu · Alkitab · Media · Latar** (sebelumnya Songs, Scriptures, Media, Presentations, Themes). Tab Presentations dan impor PDF dihapus; Media hanya untuk gambar dan video.
+- Slide PowerPoint/Keynote bisa diekspor menjadi gambar (JPG/PNG) lalu diimpor di Media.
+- PDF yang sudah ada di jadwal dari versi lama tetap bisa ditayangkan dan ikut backup.
+
 ## [Belum dirilis] — Alkitab cukup AYT
 
 - Sumber online TB (Alkitab SABDA) dan TB2 (Bible API LAI) dihapus, termasuk panel **Sumber online** dan tautan sabda.org. Tab Scriptures hanya memakai **Indonesia · Alkitab Yang Terbuka (AYT)**, dengan baris lisensi "© 2011–2024 YLSA · Creative Commons BY-NC-SA (non-komersial, sebutkan sumber)" di judulnya.

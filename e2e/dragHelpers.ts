@@ -44,7 +44,7 @@ export function activeSchedule(page: Page) {
 
 /** Open Week 1–4 from "Playlist Jadwal" in the Songs tab (created on first use). */
 export async function openWeek(page: Page, week: number) {
-  const songs = page.getByRole("tab", { name: "Songs", exact: true });
+  const songs = page.getByRole("tab", { name: "Lagu", exact: true });
   if ((await songs.getAttribute("aria-selected")) !== "true")
     await songs.click();
   await page

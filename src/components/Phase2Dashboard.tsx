@@ -44,7 +44,7 @@ import { SchedulePanel, type ScheduleSlide } from "./SchedulePanel";
 import { SlidesPanel } from "./SlidesPanel";
 import { weekName, weekSchedules } from "../domain/weeks";
 
-const tabs = ["Songs", "Scriptures", "Media", "Presentations", "Themes"];
+const tabs = ["Lagu", "Alkitab", "Media", "Latar"];
 export function Phase2Dashboard({
   repo,
   editable,
@@ -723,18 +723,6 @@ export function Phase2Dashboard({
                 onChanged={() => void reload()}
               />
             ) : tab === 3 ? (
-              <MediaLibrary
-                mode="presentations"
-                services={mediaServices}
-                syncLine={<MediaSyncLine sync={sync} />}
-                data={data}
-                editable={editable}
-                onPreview={(selection) =>
-                  void prepare({ kind: "media", selection })
-                }
-                onChanged={() => void reload()}
-              />
-            ) : tab === 4 ? (
               <ThemesLibrary
                 onImportMedia={async (file) => {
                   const asset = await mediaServices.importBackground(file);

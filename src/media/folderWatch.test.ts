@@ -49,7 +49,7 @@ describe("watched folder", () => {
         "kosong.jpg": [0, 6000],
       }),
     );
-    // PDFs belong to the Presentations tab, not the Media folder.
+    // PDFs are not taken: the Media folder is pictures and videos only.
     expect(files.map((f) => f.name)).toEqual(["Ibadah.MP4", "lama.png"]);
     expect((await files[0].read()).size).toBe(20);
     expect(isWatchable("foto.JPEG")).toBe(true);

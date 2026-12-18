@@ -95,7 +95,7 @@ test("auto-import picks up a finished download, even while another tab is open, 
     .getByRole("button", { name: "Pilih folder", exact: true })
     .click();
   await watch.getByLabel("Impor otomatis file baru").check();
-  await page.getByRole("tab", { name: /Songs/ }).click();
+  await page.getByRole("tab", { name: /Lagu/ }).click();
   await download(page, "otomatis.png", "#33aa77");
   await page.waitForTimeout(12000); // two scans: the file must stay unchanged
   await page.getByRole("tab", { name: /Media/ }).click();

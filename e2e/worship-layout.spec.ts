@@ -6,7 +6,7 @@ import {
   editLiveText,
 } from "./previewHelpers";
 import { imageFile, syntheticPDF, videoFile } from "./mediaFixtures";
-import { activeSchedule, dragToWeek, mediaCard, openWeek } from "./dragHelpers";
+import { activeSchedule, dragToWeek, openWeek } from "./dragHelpers";
 import { APPLY_THEME, createTheme } from "./themeHelpers";
 
 // WorshipApp workspace: Schedule | Preview | Live, one LIVE toolbar on top,
@@ -78,7 +78,7 @@ test("SONGS tab lists playlists and folders, and switches the active Week", asyn
   page,
 }) => {
   await expect(
-    page.getByRole("tab", { name: "Songs", exact: true }),
+    page.getByRole("tab", { name: "Lagu", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
   // Songs category: only "Playlist Jadwal" (Week 1–4) and the "Musik" folder.
   const playlists = page.getByRole("list", { name: "Playlist Jadwal" });
@@ -359,7 +359,7 @@ test("a chosen theme shows on Live Output and stays on for any song shown next",
   await song(page, "Tema satu", ["Tema satu line."]);
   await song(page, "Tema dua", ["Tema dua line."]);
   await preview(page, "Tema satu");
-  await page.getByRole("tab", { name: "Themes", exact: true }).click();
+  await page.getByRole("tab", { name: "Latar", exact: true }).click();
   await page
     .getByRole("button", { name: "Pilih tema Ocean", exact: true })
     .click();
@@ -370,7 +370,7 @@ test("a chosen theme shows on Live Output and stays on for any song shown next",
     page.getByRole("button", { name: "Pilih tema Ocean", exact: true }),
   ).toContainText("Dipakai");
   // Any song picked afterwards keeps the chosen theme.
-  await page.getByRole("tab", { name: "Songs", exact: true }).click();
+  await page.getByRole("tab", { name: "Lagu", exact: true }).click();
   await preview(page, "Tema dua");
   await page.getByRole("button", { name: "Go Live", exact: true }).click();
   await expect(live.locator(".themed-lines")).toHaveText("Tema dua line.");
@@ -378,68 +378,6 @@ test("a chosen theme shows on Live Output and stays on for any song shown next",
     "background-image",
     /rgb\(16, 42, 50\)/,
   );
-});
-
-test("Presentations tab lists only PDF presentations and drags them into the Week", async ({
-  page,
-}) => {
-  await openWeek(page, 1);
-  await page.getByRole("tab", { name: "Presentations", exact: true }).click();
-  await page.getByLabel("File presentasi", { exact: true }).setInputFiles({
-    name: "khotbah.pdf",
-    mimeType: "application/pdf",
-    buffer: syntheticPDF(),
-  });
-  await expect(
-    page.getByRole("button", { name: "Pilih media khotbah.pdf", exact: true }),
-  ).toBeVisible();
-  await page.getByRole("tab", { name: "Media", exact: true }).click();
-  await page
-    .getByLabel("File media", { exact: true })
-    .setInputFiles(await imageFile(page));
-  await expect(
-    page.getByRole("button", {
-      name: "Pilih media synthetic.png",
-      exact: true,
-    }),
-  ).toBeVisible();
-  // The Media tab holds pictures and videos only: no PDF category, no PDFs.
-  await expect(
-    page.getByRole("button", { name: "Pilih media khotbah.pdf", exact: true }),
-  ).toHaveCount(0);
-  const kinds = page.getByRole("list", { name: "Jenis media" });
-  await expect(kinds.getByRole("button")).toHaveText([
-    /^Semua media\s*1$/,
-    /^Gambar\s*1$/,
-    /^Video\s*0$/,
-  ]);
-  await page.getByRole("button", { name: /^Video/ }).click();
-  await expect(
-    page.getByRole("button", {
-      name: "Pilih media synthetic.png",
-      exact: true,
-    }),
-  ).toHaveCount(0);
-  await page.getByRole("button", { name: /^Semua media/ }).click();
-  await page.getByRole("tab", { name: "Presentations", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Pilih media khotbah.pdf", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", {
-      name: "Pilih media synthetic.png",
-      exact: true,
-    }),
-  ).toHaveCount(0);
-  await dragToWeek(mediaCard(page, "khotbah.pdf"));
-  await expect(page.getByTestId("schedule-item")).toContainText("khotbah.pdf");
-  await page
-    .getByRole("button", { name: "Pilih media khotbah.pdf", exact: true })
-    .click();
-  await page
-    .getByRole("button", { name: "Preview media", exact: true })
-    .click();
-  await previewReady(page);
 });
 
 test("dropping a song before picking a Week fills Week 1", async ({ page }) => {
@@ -653,7 +591,7 @@ test("the projector changes only when Go Live is clicked; the panel shows the pi
 test("Themes Library imports media (image or video) like the Media tab", async ({
   page,
 }) => {
-  await page.getByRole("tab", { name: "Themes", exact: true }).click();
+  await page.getByRole("tab", { name: "Latar", exact: true }).click();
   // "Impor media" is the only way to add a theme: one image opens a new
   // theme with it.
   await page
@@ -726,7 +664,7 @@ test("Themes Library imports media (image or video) like the Media tab", async (
     ).toHaveCount(1);
 });
 
-test("Media tab imports only pictures and videos and sends PDFs to Presentations", async ({
+test("Media tab imports only pictures and videos and refuses PDFs", async ({
   page,
 }) => {
   await page.getByRole("tab", { name: "Media", exact: true }).click();
@@ -744,13 +682,15 @@ test("Media tab imports only pictures and videos and sends PDFs to Presentations
   await expect(
     page.getByRole("status").filter({ hasText: "khotbah.pdf:" }),
   ).toContainText(
-    "foto.png: tersimpan offline · khotbah.pdf: Tab Media hanya untuk gambar dan video. PDF diimpor di tab Presentations.",
+    "foto.png: tersimpan offline · khotbah.pdf: Tab Media hanya untuk gambar dan video.",
   );
   await expect(
     page.getByRole("button", { name: "Pilih media foto.png", exact: true }),
   ).toContainText(/Gambar · \d+×\d+ · /);
-  await page.getByRole("tab", { name: "Presentations", exact: true }).click();
-  await expect(page.getByText(/^Belum ada presentasi/)).toBeVisible();
+  // No Presentations tab: the library is Lagu, Alkitab, Media and Latar.
+  await expect(
+    page.getByRole("tablist", { name: "Perpustakaan" }).getByRole("tab"),
+  ).toHaveText(["Lagu", "Alkitab", "Media", "Latar"]);
 });
 
 test("song editor: title and author, six part choices, an empty part is a blank slide, one Simpan sekarang button", async ({

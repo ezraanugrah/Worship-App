@@ -8,20 +8,16 @@ import { readAsset } from "../media/assetReader";
 import { endDrag, startDrag } from "./dragState";
 import type { useFolderWatch } from "../hooks/useFolderWatch";
 import { FolderWatchControls, FolderWatchList } from "./FolderWatch";
-import {
-  MEDIA_TAB_KINDS,
-  PRESENTATION_KINDS,
-} from "../media/importCoordinator";
+import { MEDIA_TAB_KINDS } from "../media/importCoordinator";
 /** Drag payload type: a JSON MediaSelection dragged into the active Week. */
 export const MEDIA_DRAG_TYPE = "application/x-worship-media";
-/** The Media tab holds pictures and videos; PDFs live in Presentations. */
+/** The Media tab holds pictures and videos only. */
 const KINDS = [
   { id: "all", label: "Semua media" },
   { id: "image", label: "Gambar" },
   { id: "video", label: "Video" },
 ];
-const inTab = (a: MediaAsset, presentations: boolean) =>
-  presentations ? a.kind === "pdf" : a.kind !== "pdf";
+const inTab = (a: MediaAsset) => a.kind !== "pdf";
 const clock = (seconds: number) => {
   const s = Math.round(seconds);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -73,7 +69,6 @@ export function MediaLibrary({
   editable,
   onPreview,
   onChanged,
-  mode = "media",
   watch,
   syncLine,
 }: {
@@ -86,10 +81,7 @@ export function MediaLibrary({
   editable: boolean;
   onPreview: (s: MediaSelection) => void;
   onChanged: () => void;
-  /** "presentations" shows only PDF presentations (exported slides). */
-  mode?: "media" | "presentations";
 }) {
-  const presentations = mode === "presentations";
   const input = useRef<HTMLInputElement>(null),
     [query, setQuery] = useState(""),
     [filter, setFilter] = useState("all"),
@@ -137,10 +129,8 @@ export function MediaLibrary({
     );
     return () => clearTimeout(timer);
   }, [editable, services.repo]);
-  const tabAssets = (data.mediaAssets ?? []).filter((a) =>
-    inTab(a, presentations),
-  );
-  const kind = presentations ? "pdf" : filter;
+  const tabAssets = (data.mediaAssets ?? []).filter(inTab);
+  const kind = filter;
   const assets = tabAssets.filter(
     (a) =>
       (kind === "all" || a.kind === kind) &&
@@ -197,14 +187,10 @@ export function MediaLibrary({
     <div className="media-library lib-split">
       <aside className="lib-side">
         <label className="lib-search">
-          <span className="sr-only">
-            {presentations ? t("Cari presentasi") : t("Cari media")}
-          </span>
+          <span className="sr-only">{t("Cari media")}</span>
           <input
-            aria-label={presentations ? "Cari presentasi" : "Cari media"}
-            placeholder={
-              presentations ? t("Cari presentasi…") : t("Cari media…")
-            }
+            aria-label="Cari media"
+            placeholder={t("Cari media…")}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -212,67 +198,47 @@ export function MediaLibrary({
             }}
           />
         </label>
-        <div className="side-title">
-          {presentations ? "Presentations" : "Media"}
-        </div>
-        {presentations ? (
-          <ul className="side-list">
-            <li>
-              <span className="folder active">
-                <span className="side-name">PDF presentasi</span>
-                <span className="side-count">{assets.length}</span>
-              </span>
+        <div className="side-title">Media</div>
+        <ul className="side-list" aria-label="Jenis media">
+          {KINDS.map((k) => (
+            <li key={k.id}>
+              <button
+                className={filter === k.id ? "active" : ""}
+                aria-pressed={filter === k.id}
+                onClick={() => {
+                  setFilter(k.id);
+                  setOffset(0);
+                }}
+              >
+                <span className="side-name">{t(k.label)}</span>
+                <span className="side-count">
+                  {
+                    tabAssets.filter((a) => k.id === "all" || a.kind === k.id)
+                      .length
+                  }
+                </span>
+              </button>
             </li>
-          </ul>
-        ) : (
-          <ul className="side-list" aria-label="Jenis media">
-            {KINDS.map((k) => (
-              <li key={k.id}>
-                <button
-                  className={filter === k.id ? "active" : ""}
-                  aria-pressed={filter === k.id}
-                  onClick={() => {
-                    setFilter(k.id);
-                    setOffset(0);
-                  }}
-                >
-                  <span className="side-name">{t(k.label)}</span>
-                  <span className="side-count">
-                    {
-                      tabAssets.filter((a) => k.id === "all" || a.kind === k.id)
-                        .length
-                    }
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+          ))}
+        </ul>
         <button
           className="button primary lib-import"
           disabled={!editable || services.working}
           onClick={() => input.current?.click()}
         >
-          {presentations ? t("Impor presentasi") : t("Impor media")}
+          {t("Impor media")}
         </button>
         <input
           className="sr-only"
           ref={input}
           type="file"
           multiple
-          accept={
-            presentations
-              ? ".pdf,application/pdf"
-              : ".jpg,.jpeg,.png,.webp,.mp4,.webm,image/jpeg,image/png,image/webp,video/mp4,video/webm"
-          }
-          aria-label={presentations ? "File presentasi" : "File media"}
+          accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,image/jpeg,image/png,image/webp,video/mp4,video/webm"
+          aria-label="File media"
           disabled={!editable || services.working}
           onChange={(e) => {
             const files = Array.from(e.target.files ?? []);
-            void services.importFiles(
-              files,
-              presentations ? PRESENTATION_KINDS : MEDIA_TAB_KINDS,
-            );
+            void services.importFiles(files, MEDIA_TAB_KINDS);
             e.target.value = "";
           }}
         />
@@ -285,11 +251,9 @@ export function MediaLibrary({
           </button>
         )}
         <p className="field-help">
-          {presentations
-            ? t("PDF hasil ekspor PowerPoint, Keynote, atau Google Slides.")
-            : t(
-                "Gambar: JPG · PNG · WebP. Video: MP4 · WebM (paling lancar: MP4 H.264 1080p).",
-              )}
+          {t(
+            "Gambar: JPG · PNG · WebP. Video: MP4 · WebM (paling lancar: MP4 H.264 1080p).",
+          )}
         </p>
         {watch && (
           <FolderWatchControls
@@ -321,13 +285,9 @@ export function MediaLibrary({
         )}
         {!assets.length && (
           <p className="lib-empty">
-            {presentations
-              ? t(
-                  "Belum ada presentasi. Ekspor PowerPoint/Keynote ke PDF, lalu impor di sini.",
-                )
-              : t(
-                  "Belum ada gambar atau video. Klik Impor media (JPG, PNG, WebP, MP4, WebM). PDF presentasi diimpor di tab Presentations.",
-                )}
+            {t(
+              "Belum ada gambar atau video. Klik Impor media (JPG, PNG, WebP, MP4, WebM).",
+            )}
           </p>
         )}
         <ul className="media-grid" aria-label="Daftar media">
@@ -381,7 +341,7 @@ export function MediaLibrary({
           </div>
         )}
         {selected &&
-          inTab(selected, presentations) &&
+          inTab(selected) &&
           data.mediaAssets?.some((a) => a.id === selected.id) && (
             <section className="media-details" aria-label="Detail media">
               <h3>{selected.title}</h3>

@@ -1,12 +1,7 @@
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
 import { previewPosition } from "./previewHelpers";
 import { dragToWeek, mediaCard, openWeek } from "./dragHelpers";
-import {
-  imageFile,
-  nodeBuffer,
-  videoFile,
-  syntheticPDF,
-} from "./mediaFixtures";
+import { imageFile, nodeBuffer, videoFile } from "./mediaFixtures";
 import { createTheme } from "./themeHelpers";
 const BufferNode = (globalThis as any).Buffer;
 async function settings(page: Page) {
@@ -133,21 +128,10 @@ test("offline portable backup restores mixed image, theme, song and settings int
     .getByRole("button", { name: "Pilih media backup.png", exact: true })
     .click();
   await dragToWeek(mediaCard(page, "backup.png"));
-  await page.getByRole("tab", { name: "Presentations", exact: true }).click();
-  await page.getByLabel("File presentasi", { exact: true }).setInputFiles({
-    name: "portable.pdf",
-    mimeType: "application/pdf",
-    buffer: syntheticPDF(),
-  });
-  await page
-    .getByRole("button", { name: "Pilih media portable.pdf", exact: true })
-    .click();
-  await page.getByLabel("Halaman PDF", { exact: true }).fill("1-2");
-  await dragToWeek(mediaCard(page, "portable.pdf"));
   await page
     .getByRole("button", { name: "Preview media", exact: true })
     .click();
-  await expect(previewPosition(page)).toHaveText(/ of 2$/);
+  await expect(previewPosition(page)).toHaveText(/ of 1$/);
   // Themes are made through Impor media (backup.png is reused from Media).
   await createTheme(
     page,
@@ -155,7 +139,7 @@ test("offline portable backup restores mixed image, theme, song and settings int
     "solid",
     await imageFile(page, "backup.png"),
   );
-  await expect(page.getByTestId("schedule-item")).toHaveCount(3);
+  await expect(page.getByTestId("schedule-item")).toHaveCount(2);
   await settings(page);
   await offline(context, page);
   const file = await exportFile(page);
@@ -189,7 +173,7 @@ test("offline portable backup restores mixed image, theme, song and settings int
       exact: true,
     }),
   ).toBeVisible();
-  await expect(target.getByTestId("schedule-item")).toHaveCount(3);
+  await expect(target.getByTestId("schedule-item")).toHaveCount(2);
   await target
     .getByTestId("song-row")
     .getByRole("button", { name: /^Backup composition/ })
@@ -198,16 +182,14 @@ test("offline portable backup restores mixed image, theme, song and settings int
   await expect(
     target.getByRole("button", { name: "Pilih media backup.png", exact: true }),
   ).toBeVisible();
-  await target.getByRole("tab", { name: "Presentations", exact: true }).click();
   await target
-    .getByRole("button", { name: "Pilih media portable.pdf", exact: true })
+    .getByRole("button", { name: "Pilih media backup.png", exact: true })
     .click();
-  await target.getByLabel("Halaman PDF", { exact: true }).fill("1-2");
   await target
     .getByRole("button", { name: "Preview media", exact: true })
     .click();
-  await expect(previewPosition(target)).toHaveText(/ of 2$/);
-  await target.getByRole("tab", { name: /Themes/ }).click();
+  await expect(previewPosition(target)).toHaveText(/ of 1$/);
+  await target.getByRole("tab", { name: /Latar/ }).click();
   await expect(
     target.getByRole("button", {
       name: "Pilih tema Portable theme",

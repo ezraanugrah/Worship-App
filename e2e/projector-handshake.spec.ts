@@ -8,7 +8,7 @@ const title = "Handshake composition";
 const verse = "Original verse written for the handshake test.";
 
 async function song(page: Page) {
-  await page.getByRole("tab", { name: /Songs/ }).click();
+  await page.getByRole("tab", { name: /Lagu/ }).click();
   await page.getByRole("button", { name: "Tambah lagu", exact: true }).click();
   const editor = page.getByRole("region", { name: "Editor lagu" });
   await editor.getByLabel("Judul lagu", { exact: true }).fill(title);
