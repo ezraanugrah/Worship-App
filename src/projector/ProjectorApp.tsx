@@ -1,4 +1,4 @@
-import { t, useLang } from "../i18n";
+import { t } from "../i18n";
 import { preflight } from "./preflight";
 import { lyricFontsReady } from "../presentation/fonts";
 import { fitsFrame } from "../presentation/scriptureAdapter";
@@ -69,8 +69,6 @@ class RenderGuard extends Component<
   }
 }
 export default function ProjectorApp() {
-  // Follows the operator's language choice (shared per laptop).
-  useLang();
   const [pairing, setPairing] = useState<Pairing>(readPairing);
   const [controlsVisible, setControlsVisible] = useState(false),
     hideControls = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

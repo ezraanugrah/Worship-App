@@ -538,7 +538,9 @@ test("Terang is saved on this laptop: closing Worship-App right after moving it 
   expect(
     Object.values(
       await again.evaluate(() =>
-        JSON.parse(localStorage.getItem("worship.backgroundBrightness") ?? "{}"),
+        JSON.parse(
+          localStorage.getItem("worship.backgroundBrightness") ?? "{}",
+        ),
       ),
     ),
   ).toEqual([-0.2]);

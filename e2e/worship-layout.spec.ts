@@ -1009,58 +1009,24 @@ test("Media videos play with sound; if Chrome blocks sound, the projector plays 
   );
 });
 
-test("the language switch shows the operator screens in English or Indonesian, kept per laptop; lyrics stay as typed", async ({
+test("the operator screens are in Indonesian only, with no language switch", async ({
   page,
 }) => {
-  const toggle = page.getByTestId("language-toggle");
-  await expect(toggle).toHaveText("ID");
+  await expect(page.getByTestId("language-toggle")).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("lang", "id");
   await expect(
-    page.getByRole("button", { name: "Tambah lagu", exact: true }),
+    page.getByRole("link", { name: "Pengaturan", exact: true }),
   ).toBeVisible();
-  await toggle.click();
-  await expect(toggle).toHaveText("EN");
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(
-    page.getByRole("link", { name: "Settings", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("region", { name: "Jadwal ibadah" }),
-  ).toContainText("Service Schedule");
-  // A song made in English: labels and messages in English, lyrics as typed.
-  await page.getByRole("button", { name: "Add song", exact: true }).click();
-  const editor = page.getByRole("region", { name: "Editor lagu" });
-  await editor.getByLabel("Song title", { exact: true }).fill("Kudus");
-  await expect(editor.getByRole("status")).toHaveText(
-    "Draft saved. Fill in lyrics in at least one part to save the song.",
-  );
-  await editor
-    .getByLabel("Lirik bagian 1", { exact: true })
-    .fill("Kudus kudus kudus");
-  await expect(editor.getByRole("status")).toHaveText("Saved locally");
-  await editor.getByRole("button", { name: "Save now", exact: true }).click();
-  await expect(editor).toHaveCount(0);
-  await expect(page.locator(".songs-count")).toHaveText("1 song");
-  await page
-    .getByTestId("song-row")
-    .getByRole("button", { name: /^Kudus/ })
-    .click();
-  const live = page.getByRole("region", { name: "LIVE projector control" });
-  await expect(live.locator(".slide-lines")).toHaveText("Kudus kudus kudus");
-  await expect(live.getByTestId("staged-badge")).toHaveText(
-    "Not live yet · click Go Live",
-  );
-  // Kept on this laptop after a reload.
+  // An English choice saved by an older version is ignored.
+  await page.evaluate(() => localStorage.setItem("worship-language", "en"));
   await page.reload();
-  await expect(toggle).toHaveText("EN");
-  await expect(
-    page.getByRole("button", { name: "Add song", exact: true }),
-  ).toBeVisible();
-  await toggle.click();
-  await expect(toggle).toHaveText("ID");
   await expect(page.locator("html")).toHaveAttribute("lang", "id");
   await expect(
     page.getByRole("button", { name: "Tambah lagu", exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Jadwal ibadah" }),
+  ).toContainText("Jadwal Ibadah");
 });
 
 test("after Worship-App reloads, Go Live still reaches the projector window that is open", async ({

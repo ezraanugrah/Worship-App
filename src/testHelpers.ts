@@ -7,7 +7,8 @@ export function writerFixture() {
       _name: string,
       _options: unknown,
       callback: (lock: Lock) => Promise<void>,
-    ) => callback({ name: "worship-workspace-writer", mode: "exclusive" } as Lock),
+    ) =>
+      callback({ name: "worship-workspace-writer", mode: "exclusive" } as Lock),
   } as LockManager;
   const stop = gate.start(locks);
   return { gate, stop };

@@ -315,7 +315,8 @@ export class WindowManager {
     if (!output) {
       this.update({
         status: "Error",
-        error: "Popup diblokir. Izinkan popup untuk Worship-App lalu coba lagi.",
+        error:
+          "Popup diblokir. Izinkan popup untuk Worship-App lalu coba lagi.",
       });
       return;
     }

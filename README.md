@@ -1,6 +1,6 @@
 # Worship-App
 
-Aplikasi presentasi ibadah untuk gereja mana pun: lagu, jadwal ibadah, Alkitab dua bahasa, media, tema, dan jendela proyektor, tetap jalan tanpa internet. Cara memasangnya online: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Aplikasi presentasi ibadah untuk gereja mana pun: lagu, jadwal ibadah, Alkitab dua bahasa, media, tema, dan jendela proyektor, tetap jalan tanpa internet. Layar operator berbahasa Indonesia. Cara memasangnya online: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 Phase 7 Backup, Restore, Recovery & Security untuk aplikasi presentasi ibadah offline. Implementasi lokal sesuai [PRD](docs/PRD.md), tanpa analitik. Data tetap tersimpan offline di tiap perangkat; satu-satunya layanan online opsional adalah sinkron lagu Musik antar laptop lewat Supabase milik gereja ([docs/SYNC.md](docs/SYNC.md)). Alkitab bawaan: AYT (Indonesia, CC BY-NC-SA) dan KJV (English, domain publik).
 
@@ -58,14 +58,6 @@ npm audit --omit=dev
 Playwright menjalankan preview **production build** pada `127.0.0.1:4174` dan menggunakan browser context baru pada setiap tes. Jalankan build terlebih dahulu. Tes IndexedDB menggunakan nama database acak dan membersihkan hanya database tes tersebut. Tidak ada tes yang menggunakan profil browser pribadi atau menghapus data workspace pengguna.
 
 Suite mencakup CRUD, urutan lagu/jadwal, reload, draft/retry, transaksi gagal, data rusak, tab hanya baca, kehilangan lock, kompatibilitas Phase 1, dan offline. Screenshot responsif serta jejak kegagalan berada di `test-results/`; laporan HTML di `playwright-report/` (`npm run test:e2e:report`).
-
-## Susun Otomatis (Musik)
-
-Di tab **Songs**, tombol **✨ Susun Otomatis** di samping **Tambah lagu**: isi judul, penyanyi/pencipta, dan tempel lirik lengkap, lalu klik **Susun Otomatis**. Tanpa AI dan tanpa internet; lirik tidak dikirim ke mana pun dan kata-katanya tidak diubah.
-
-- Label di lirik dikenali: `Verse 1`, `[Verse 1]`, `V1`, `Bait 2`, `Pre-Chorus`, `Pre-Reff`, `Chorus`, `Reff`/`Reff:`, `Refrain`, `Post-Chorus`, `Bridge`, `Intro`, `Instrumental`/`Interlude`, `Outro`/`Ending`/`Coda`, juga `Chorus 2x`. Label yang diulang tanpa lirik (atau dengan lirik sama) mengulang bagian itu di urutan; bagiannya disimpan sekali.
-- Tanpa label: bait dipisah baris kosong; bait yang muncul lagi dianggap Chorus, sisanya Verse 1, 2, …; semua tebakan bertanda **Perlu dicek**. Intro, Bridge, atau Instrumental tidak pernah dikarang.
-- Hasil bisa dikoreksi (label, lirik, hapus bagian, urutan naik/turun/hapus/tambah) dan baru tersimpan setelah **Simpan ke Song Library**. Lagu tersimpan seperti lagu biasa (editor, slide, tema, jadwal, sinkron, backup); tidak ada format data baru. Kode: `src/songs/autoArrange.ts`, `src/components/AutoArrange.tsx`.
 
 ## Sinkron lagu antar laptop
 

@@ -1,5 +1,4 @@
-import { t, useLang } from "./i18n";
-import { LanguageToggle } from "./components/LanguageToggle";
+import { t } from "./i18n";
 import { BackupRecovery } from "./components/BackupRecovery";
 import {
   DEFAULT_OUTLINE_PX,
@@ -77,8 +76,6 @@ function PanelTitle({
   );
 }
 export default function App() {
-  // Re-render every screen when the language changes.
-  useLang();
   const [page, setPage] = useState(route),
     [prefs, setPrefs] = useState<Preferences>(defaults),
     [loaded, setLoaded] = useState(false),
@@ -186,7 +183,9 @@ export default function App() {
       );
     const blocked = () => {
       gate.revoke();
-      setError("Versi database berubah. Tutup tab Worship-App lain dan muat ulang.");
+      setError(
+        "Versi database berubah. Tutup tab Worship-App lain dan muat ulang.",
+      );
     };
     window.addEventListener("hashchange", hash);
     window.addEventListener("online", connection);
@@ -368,7 +367,6 @@ export default function App() {
           >
             <i aria-hidden="true">*</i> {appStatus.label}
           </span>
-          <LanguageToggle />
         </div>
       </header>
       <div className="main-shell">

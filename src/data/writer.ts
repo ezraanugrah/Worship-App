@@ -91,26 +91,30 @@ export class WriterGate {
       return cleanup;
     }
     void locks
-      .request("worship-workspace-writer", { ifAvailable: true }, async (lock) => {
-        if (cancelled) return;
-        if (!lock) {
-          this.revoke(
-            "Workspace sedang diedit pada tab lain. Tab ini hanya baca. Tutup tab lain, lalu muat ulang untuk mengedit.",
-          );
-          return;
-        }
-        this.epoch++;
-        this.owned = true;
-        this.message = "";
-        this.notify();
-        try {
-          await new Promise<void>((resolve) => {
-            this.release = resolve;
-          });
-        } finally {
-          if (!cancelled && this.owned) this.revoke();
-        }
-      })
+      .request(
+        "worship-workspace-writer",
+        { ifAvailable: true },
+        async (lock) => {
+          if (cancelled) return;
+          if (!lock) {
+            this.revoke(
+              "Workspace sedang diedit pada tab lain. Tab ini hanya baca. Tutup tab lain, lalu muat ulang untuk mengedit.",
+            );
+            return;
+          }
+          this.epoch++;
+          this.owned = true;
+          this.message = "";
+          this.notify();
+          try {
+            await new Promise<void>((resolve) => {
+              this.release = resolve;
+            });
+          } finally {
+            if (!cancelled && this.owned) this.revoke();
+          }
+        },
+      )
       .catch(() => {
         if (!cancelled)
           this.revoke(

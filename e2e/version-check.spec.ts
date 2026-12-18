@@ -20,7 +20,9 @@ test("shows this laptop's version and confirms when it is the newest", async ({
   await expect(page.getByTestId("version-status")).toHaveText(
     "Laptop ini sudah memakai versi terbaru.",
   );
-  await expect(page.getByText("Versi baru Worship-App tersedia.")).toHaveCount(0);
+  await expect(page.getByText("Versi baru Worship-App tersedia.")).toHaveCount(
+    0,
+  );
   await expect(page.getByTestId("snapshot-host")).toHaveCount(0);
 });
 

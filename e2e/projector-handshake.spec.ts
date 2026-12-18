@@ -97,7 +97,9 @@ test("after the automatic reloads, Reconnect loads the silent projector window a
     page.getByText(/Diagnosis: versi \w+, terkirim \d+, diterima 0/),
   ).toBeVisible();
   // The projector window says it is Worship-App's screen, still waiting.
-  await expect(output.getByText(/menunggu jendela utama Worship-App/)).toBeVisible();
+  await expect(
+    output.getByText(/menunggu jendela utama Worship-App/),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Reconnect", exact: true }).click();
   await expect(page.getByTestId("connection-status")).toHaveText("Tersinkron", {
     timeout: 15000,

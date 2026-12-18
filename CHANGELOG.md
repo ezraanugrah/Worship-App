@@ -2,6 +2,11 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Bahasa Indonesia saja, tanpa Susun Otomatis
+
+- Layar operator dan jendela proyektor hanya berbahasa Indonesia. Tombol bahasa ID/EN di kanan atas dan kamus bahasa Inggris dihapus; pilihan English yang tersimpan dari versi sebelumnya diabaikan. Alkitab tetap dua kolom (AYT dan KJV) dan lirik tetap seperti diketik.
+- **Susun Otomatis** di tab Songs dihapus (tombol, layarnya, dan kodenya). Lagu dibuat lewat **Tambah lagu**; lagu yang sudah ada tidak berubah.
+
 ## [Belum dirilis] — Worship-App, versi umum
 
 Aplikasi kini bernama **Worship-App** dan tidak lagi terikat pada satu gereja.
