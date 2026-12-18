@@ -14,22 +14,7 @@ It covers Genesis–Revelation (66 books, 1,189 chapters, 31,102 verses) with OS
 - **Pick:** Kitab, Pasal, Ayat dari–sampai, or the quick search box (one range within one chapter). Selections are stored on the AYT dataset, exactly like any Scripture selection, so schedules, backups and restore are unchanged.
 - **One language:** slides show the Indonesian text only. Earlier versions also installed the English KJV and showed it in a right-hand column; a KJV dataset still on a device is ignored and never added to slides. The two-column slide fields (`Page.parallel`, `ScriptureCaption.parallel`) stay in the format so older checkpoints and backups still open.
 - **Slides:** the picked verses go on as few slides as possible. Consecutive verses share a slide, each starting with its number ("⁴ … ⁵ …"), with the font shrunk as far as needed (plain style: down to half the normal size and as many lines as the screen height allows, stored per slide as `Page.fontSize`; themed decks: the theme's own shrink down to its minimum size). When more than one slide is needed the verses are spread evenly (`appendScripture`, two-pointer fit check plus an even split). A slide holding a single verse keeps that verse's exact text at the normal size and continues over several slides when it is too long.
-- **Not bundled:** TB and TB Edisi Kedua (© LAI) forbid distributing a complete Bible without written permission; they are available through their official sources instead (below).
-
-### TB 1974 from Alkitab SABDA (no key)
-
-Choosing **TB · online (Alkitab SABDA)** for the left column (after its consent checkbox and **Pakai TB**) fetches the picked verses from SABDA's passage API, `https://alkitab.sabda.org/api/passage.php?passage=<Kitab pasal:ayat-ayat>&version=tb`, which returns XML (`<book_id>`, `<chap>`, `<verse><number>/<title>/<text>`). SABDA sends no CORS headers, so the app calls `/api/sabda` on its own address: `vercel.json` rewrites it to that URL in production and the Vite dev/preview proxy does the same locally. The answer must match the requested book number, chapter and verses; section titles are skipped and the text is kept as published (half verses such as "(35-22b) …" stay in their verse). TB is © LAI 1974: it is quoted per passage for non-commercial worship under LAI's text-use policy (no more than 1,000 verses and not a whole book), at most 500 verses are cached, the slides say "TB © LAI 1974", and checkpoints holding it stay out of backups. The picked chapter has a **sabda.org ↗** link (`https://sabda.org/alkitab/tb/?kitab=<n>&pasal=<n>`).
-
-### Online TB2 (LAI Bible API, church's own key)
-
-The **Sumber online** panel under the verse table sets **Versi Alkitab** to **TB** (Alkitab SABDA, above) or **TB2** (LAI Bible API). Code: `src/scriptures/online.ts`.
-
-- **Keys** are typed by the operator and kept only in that browser's `localStorage` (`worship-bible-online`). They are never in the code, the public site, IndexedDB or backups. "Hapus key" removes the key and its cached text.
-- **Consent:** each version needs its own checkbox (TB: LAI's text-use policy; TB2: LAI licence agreement) before it can be chosen.
-- **Fetching:** only the picked range is requested, 0.5 s after the pick and again on Preview / Tambahkan ke jadwal if anything is missing. TB2: `GET <alamat API>/bible/<kode versi>/<kitab>/<pasal>/<ayat>` with `Authorization: Bearer <key>` (book as `kejadian`, `1-raja-raja`, `kisah-para-rasul`), following the example on bible-api.alkitab.or.id; LAI's Postman documentation links were offline, so the address and version code (`tb2`) are editable and **Tes TB2** checks four books. Answers must contain exactly the requested verses or they are refused; text is never reworded (only verse markers and indentation are removed).
-- **Cache:** at most 500 verses per version (oldest dropped), expiring after 30 days, clearable with **Hapus cache online**.
-- **Slides:** selections stay on AYT. When slides are prepared, `applyOnline` swaps the text for the cached TB/TB2 text (translation `online:tb` / `online:tb2`, licence kind `permission`, export off, so checkpoints holding it are left out of backups). Attributions: `TB © LAI 1974`, `TB2 © LAI 2023`. Verses not cached (e.g. offline) stay AYT, labelled as such, and the operator gets a note.
-- Not verified against the live LAI API without a real key; unit and E2E tests use mocked responses.
+- **No other versions:** the tab offers AYT only. Earlier versions could also fetch TB (Alkitab SABDA), TB2 (LAI Bible API) and ESV online; those sources were removed, and the API keys and verse text they kept in the browser are deleted when the app starts.
 
 ### Building the files
 

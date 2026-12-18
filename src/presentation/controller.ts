@@ -411,7 +411,7 @@ export class PresentationController {
                 a.id === source.id && a.original.digest === source.checksum,
             )
           : source.kind === "scripture"
-            ? // TB/TB2 text from the online sources is a frozen copy, not a stored dataset.
+            ? // TB/TB2 text saved by older versions is a frozen copy, not a stored dataset.
               !source.id.startsWith("online:") &&
               !data.translations?.some(
                 (t) => t.id === source.id && t.contentHash === source.checksum,

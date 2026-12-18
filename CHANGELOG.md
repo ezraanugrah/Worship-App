@@ -2,6 +2,12 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Alkitab cukup AYT
+
+- Sumber online TB (Alkitab SABDA) dan TB2 (Bible API LAI) dihapus, termasuk panel **Sumber online** dan tautan sabda.org. Tab Scriptures hanya memakai **Indonesia · Alkitab Yang Terbuka (AYT)**, dengan baris lisensi "© 2011–2024 YLSA · Creative Commons BY-NC-SA (non-komersial, sebutkan sumber)" di judulnya.
+- Saat aplikasi dibuka, API key dan teks ayat online yang disimpan versi lama di browser dihapus.
+- Alamat `/api/sabda` (vercel.json dan proxy Vite) dihapus.
+
 ## [Belum dirilis] — Alkitab bahasa Indonesia saja
 
 - Tab Scriptures kini hanya bahasa Indonesia: Alkitab Yang Terbuka (AYT). Kolom English (KJV), nama kitab bahasa Inggris, tautan esv.org, dan sumber online ESV dihapus.

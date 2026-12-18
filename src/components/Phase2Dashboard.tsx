@@ -16,7 +16,6 @@ import {
   setLocalBrightness,
   withLocalAppearance,
 } from "../themes/localBrightness";
-import { applyOnline, loadSettings } from "../scriptures/online";
 import { useFolderWatch } from "../hooks/useFolderWatch";
 import { useSongSync } from "../hooks/useSongSync";
 import { libraryRepos } from "../sync/libraryAdapters";
@@ -176,10 +175,6 @@ export function Phase2Dashboard({
           typeof scriptureServices.scriptureRepo.resolveWorkspace
         >[1],
       );
-      // TB / TB2 text from the official sources, when chosen and cached.
-      const online = await applyOnline(resolved, loadSettings());
-      resolved = online.data;
-      if (online.notes.length) setMessage(online.notes.join(" "));
       resolved = await mediaServices.repo.resolveWorkspace(
         resolved,
         selection as Parameters<typeof mediaServices.repo.resolveWorkspace>[1],

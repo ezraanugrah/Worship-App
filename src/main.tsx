@@ -14,6 +14,14 @@ import "@fontsource/poppins/latin-800.css";
 import "@fontsource/poppins/latin-ext-800.css";
 import "@fontsource/bebas-neue/latin-400.css";
 import "@fontsource/bebas-neue/latin-ext-400.css";
+// The online Bible sources (TB, TB2, ESV) were removed: forget the API keys
+// and verse text older versions kept in this browser.
+try {
+  localStorage.removeItem("worship-bible-online");
+  localStorage.removeItem("worship-bible-online-cache");
+} catch {
+  /* storage blocked: nothing was kept */
+}
 const updateSW = registerSW({
   onOfflineReady() {
     window.dispatchEvent(new Event("worship-offline-ready"));

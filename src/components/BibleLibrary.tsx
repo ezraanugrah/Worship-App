@@ -20,20 +20,6 @@ import {
   downloadBible,
   findBible,
 } from "../scriptures/bundledBible";
-import {
-  LAI_BASE,
-  ONLINE_ATTRIBUTION,
-  ONLINE_LIMIT,
-  OnlineCache,
-  ensureOnline,
-  fetchLai,
-  fetchSabda,
-  sabdaChapterUrl,
-  loadSettings,
-  saveSettings,
-  usesOnline,
-  type OnlineSettings,
-} from "../scriptures/online";
 type Target = { id: string; name: string; revision: number };
 /** Waits until the importer reaches one of the given phases. */
 function settle(importer: ImportCoordinator, phases: ImportState["phase"][]) {
@@ -90,8 +76,12 @@ export function BibleLibrary({
             <BookOpen size={22} />
           </span>
           <div>
-            <h3>Alkitab</h3>
-            <p>{t("Alkitab Yang Terbuka (AYT) · tersimpan offline")}</p>
+            <h3>Indonesia · Alkitab Yang Terbuka (AYT)</h3>
+            <p>
+              {t(
+                "© 2011–2024 YLSA · Creative Commons BY-NC-SA (non-komersial, sebutkan sumber)",
+              )}
+            </p>
           </div>
         </div>
         {background}
@@ -234,12 +224,7 @@ function Picker({
     [query, setQuery] = useState(""),
     [rows, setRows] = useState<Verse[]>([]),
     [message, setMessage] = useState(""),
-    [error, setError] = useState(""),
-    [settings, setSettings] = useState(() => loadSettings()),
-    [cache] = useState(() => new OnlineCache()),
-    // Bumped after online text is cached so the table re-reads it.
-    [cached, setCached] = useState(0),
-    [fetching, setFetching] = useState(false);
+    [error, setError] = useState("");
   const book = id.books.find((b) => b.id === bookId) ?? id.books[0],
     verses =
       book.chapters.find((c) => c.number === chapter)?.verses ??
@@ -257,49 +242,14 @@ function Picker({
       current = false;
     };
   }, [repo, id.id, book.id, chapter]);
-  const online = usesOnline(settings),
-    passage = {
-      book: { id: book.id, order: book.order, idName: book.name },
-      chapter,
-      from,
-      to,
-    };
-  /** Fetches TB/TB2 for the picked verses; errors are shown, never thrown. */
-  async function fetchOnline() {
-    if (!online) return;
-    setFetching(true);
-    try {
-      await ensureOnline(settings, passage, cache);
-      setError("");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setFetching(false);
-      setCached((n) => n + 1);
-    }
-  }
-  useEffect(() => {
-    if (!online) return;
-    const timer = setTimeout(() => void fetchOnline(), 500);
-    return () => clearTimeout(timer);
-  }, [online, settings, book.id, chapter, from, to]);
   const shown = useMemo(
     () =>
       range(from, to).map((n) => ({
         n,
-        text:
-          settings.left === "ayt"
-            ? rows.find((v) => v.verse === n)?.text
-            : cache.get(settings.left, book.id, chapter, n),
+        text: rows.find((v) => v.verse === n)?.text,
       })),
-    [rows, from, to, settings, cached, book.id, chapter],
+    [rows, from, to],
   );
-  const leftName =
-    settings.left === "tb"
-      ? "TB (SABDA)"
-      : settings.left === "tb2"
-        ? "TB2 (online)"
-        : "AYT";
   const label = `${book.name} ${chapter}:${from}${to > from ? `–${to}` : ""}`;
   function selection(): ScriptureSelection {
     return {
@@ -339,7 +289,6 @@ function Picker({
     }
   }
   async function add() {
-    await fetchOnline();
     try {
       const schedule = await onTarget();
       await repo.addToSchedule(schedule.id, selection(), schedule.revision);
@@ -441,19 +390,10 @@ function Picker({
       </div>
       <div className="bible-actions">
         <strong>{label}</strong>
-        <a
-          className="bible-ext-link"
-          href={sabdaChapterUrl(book.order, chapter)}
-          target="_blank"
-          rel="noreferrer"
-          title={t("Buka pasal ini (TB) di sabda.org")}
-        >
-          sabda.org ↗
-        </a>
         <button
           className="button secondary"
           disabled={busy}
-          onClick={() => void fetchOnline().then(() => onPreview(selection()))}
+          onClick={() => onPreview(selection())}
         >
           Preview
         </button>
@@ -470,18 +410,6 @@ function Picker({
           {t(message)}
         </p>
       )}
-      {fetching && (
-        <p className="field-help" role="status">
-          {t("Mengambil {what} dari API resmi…", {
-            what: [
-              settings.left === "tb" && t("TB dari Alkitab SABDA"),
-              settings.left === "tb2" && "TB2",
-            ]
-              .filter(Boolean)
-              .join(` ${t("dan")} `),
-          })}
-        </p>
-      )}
       {error && (
         <div className="alert" role="alert">
           {t(error)}
@@ -491,7 +419,7 @@ function Picker({
       <div className="bible-columns" role="table" aria-label="Daftar ayat">
         <div className="bible-row bible-head" role="row">
           <span role="columnheader">{t("Ayat")}</span>
-          <span role="columnheader">{leftName}</span>
+          <span role="columnheader">AYT</span>
         </div>
         {shown.map(({ n, text }) => (
           <div className="bible-row" role="row" key={n}>
@@ -504,313 +432,6 @@ function Picker({
           </div>
         ))}
       </div>
-      {/* The bundled AYT needs no licence line here; TB and TB2 from the
-          online sources keep their notice in this tab. Slides show only the
-          reference line (edition named, e.g. "· TB · 1974"). */}
-      {settings.left !== "ayt" && (
-        <p className="field-help">
-          {settings.left === "tb"
-            ? `${ONLINE_ATTRIBUTION.tb} (Alkitab SABDA)`
-            : ONLINE_ATTRIBUTION.tb2}
-          .
-        </p>
-      )}
-      <OnlineSources
-        settings={settings}
-        cache={cache}
-        onChange={(next) => {
-          setSettings(next);
-          setCached((n) => n + 1);
-        }}
-      />
     </div>
-  );
-}
-
-/**
- * TB (Alkitab SABDA, no key) and TB2 (LAI Bible API, the church's own key),
- * kept only in this browser. See src/scriptures/online.ts for the rules.
- */
-function OnlineSources({
-  settings,
-  cache,
-  onChange,
-}: {
-  settings: OnlineSettings;
-  cache: OnlineCache;
-  onChange: (settings: OnlineSettings) => void;
-}) {
-  const [tb2Key, setTb2Key] = useState(settings.tb2?.key ?? ""),
-    [tb2Base, setTb2Base] = useState(settings.tb2?.base ?? LAI_BASE),
-    [tb2Version, setTb2Version] = useState(settings.tb2?.version ?? "tb2"),
-    [tb2Agreed, setTb2Agreed] = useState(settings.tb2?.agreed ?? false),
-    [tbAgreed, setTbAgreed] = useState(settings.tb?.agreed ?? false),
-    [status, setStatus] = useState({ tb: "", tb2: "" }),
-    [, setTick] = useState(0);
-  const tb2 = {
-    key: tb2Key.trim(),
-    base: tb2Base.trim() || LAI_BASE,
-    version: tb2Version.trim() || "tb2",
-    agreed: tb2Agreed,
-  };
-  function save(next: OnlineSettings, version: "tb" | "tb2", note: string) {
-    try {
-      saveSettings(next);
-      onChange(next);
-      setStatus((s) => ({ ...s, [version]: note }));
-    } catch (e) {
-      setStatus((s) => ({ ...s, [version]: (e as Error).message }));
-    }
-  }
-  const refresh = () => setTick((n) => n + 1),
-    counts = {
-      tb: cache.count("tb"),
-      tb2: cache.count("tb2"),
-    };
-  async function test(version: "tb" | "tb2") {
-    setStatus((s) => ({ ...s, [version]: "Menguji…" }));
-    try {
-      if (version === "tb") {
-        const [v] = await fetchSabda("Yohanes", 43, 3, 16, 16);
-        setStatus((s) => ({ ...s, tb: `Berhasil · Yohanes 3:16: ${v.text}` }));
-      } else {
-        const checked: string[] = [];
-        for (const [name, chapter] of [
-          ["Kejadian", 1],
-          ["1 Raja-raja", 1],
-          ["Kisah Para Rasul", 1],
-          ["Wahyu", 22],
-        ] as const) {
-          await fetchLai(tb2, name, chapter, 1, 1);
-          checked.push(`${name} ${chapter}:1`);
-        }
-        setStatus((s) => ({ ...s, tb2: `Berhasil · ${checked.join(", ")}` }));
-      }
-    } catch (e) {
-      setStatus((s) => ({ ...s, [version]: (e as Error).message }));
-    }
-  }
-  return (
-    <details className="bible-online">
-      <summary>{t("Sumber online: TB (SABDA), TB2 (LAI)")}</summary>
-      <p className="field-help">
-        {t(
-          "Teks diambil per perikop dari sumber resmi. Pengaturan dan API key hanya disimpan di browser ini (tidak ikut backup). Hanya ayat yang dipilih yang diambil, maks. {n} ayat per versi, terhapus otomatis setelah 30 hari. Tanpa internet, ayat yang belum tersimpan memakai AYT.",
-          { n: ONLINE_LIMIT },
-        )}
-      </p>
-      <div className="bible-columns-choice">
-        <label>
-          {t("Versi Alkitab")}
-          <select
-            aria-label="Versi Alkitab"
-            value={settings.left}
-            onChange={(e) =>
-              save(
-                { ...settings, left: e.target.value as OnlineSettings["left"] },
-                "tb2",
-                "",
-              )
-            }
-          >
-            <option value="ayt">AYT · offline</option>
-            <option value="tb" disabled={!settings.tb?.agreed}>
-              TB · online (Alkitab SABDA)
-            </option>
-            <option value="tb2" disabled={!settings.tb2?.agreed}>
-              TB2 · online (Bible API LAI)
-            </option>
-          </select>
-        </label>
-      </div>
-      <fieldset className="bible-api">
-        <legend>TB · Alkitab SABDA (sabda.org)</legend>
-        <p className="field-help">
-          {t("Alkitab Terjemahan Baru 1974 © LAI, diambil per perikop dari")}{" "}
-          <a
-            href="https://sabda.org/alkitab/tb/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Alkitab SABDA
-          </a>
-          . {t("Tanpa API key. Sesuai")}{" "}
-          <a
-            href="https://www.alkitab.or.id/tentang-kami/penggunaan-teks"
-            target="_blank"
-            rel="noreferrer"
-          >
-            {t("kebijakan teks LAI")}
-          </a>
-          ,{" "}
-          {t(
-            "kutipan untuk ibadah non-komersial (bukan satu kitab utuh) boleh tanpa izin tertulis.",
-          )}
-        </p>
-        <label className="attestation">
-          <input
-            type="checkbox"
-            checked={tbAgreed}
-            onChange={(e) => setTbAgreed(e.target.checked)}
-          />
-          {t(
-            'TB dipakai untuk ibadah non-komersial, per perikop, dengan atribusi "TB © LAI 1974" di setiap slide.',
-          )}
-        </label>
-        <div className="bible-api-actions">
-          <button
-            className="button primary"
-            disabled={!tbAgreed}
-            onClick={() =>
-              save(
-                { ...settings, tb: { agreed: true }, left: "tb" },
-                "tb",
-                t("TB aktif."),
-              )
-            }
-          >
-            {t("Pakai TB")}
-          </button>
-          <button className="button secondary" onClick={() => void test("tb")}>
-            {t("Tes TB")}
-          </button>
-          <button
-            className="text-button"
-            disabled={!settings.tb}
-            onClick={() => {
-              cache.clear("tb");
-              refresh();
-              setTbAgreed(false);
-              save(
-                {
-                  ...settings,
-                  tb: null,
-                  left: settings.left === "tb" ? "ayt" : settings.left,
-                },
-                "tb",
-                t("TB dimatikan dan cache-nya dihapus."),
-              );
-            }}
-          >
-            {t("Matikan TB")}
-          </button>
-        </div>
-        {status.tb && (
-          <p className="field-help" role="status">
-            {t(status.tb)}
-          </p>
-        )}
-      </fieldset>
-      <fieldset className="bible-api">
-        <legend>TB2 · Bible API Lembaga Alkitab Indonesia</legend>
-        <p className="field-help">
-          {t(
-            "Minta akses ke LAI (info@alkitab.or.id, bible-api.alkitab.or.id). Isi alamat dan kode versi sesuai dokumentasi yang diberikan LAI.",
-          )}
-        </p>
-        <label>
-          {t("API key / token LAI")}
-          <input
-            aria-label="API key LAI"
-            type="password"
-            autoComplete="off"
-            spellCheck={false}
-            value={tb2Key}
-            onChange={(e) => setTb2Key(e.target.value)}
-          />
-        </label>
-        <label>
-          {t("Alamat API")}
-          <input
-            aria-label="Alamat API LAI"
-            spellCheck={false}
-            value={tb2Base}
-            onChange={(e) => setTb2Base(e.target.value)}
-          />
-        </label>
-        <label>
-          {t("Kode versi")}
-          <input
-            aria-label="Kode versi LAI"
-            spellCheck={false}
-            value={tb2Version}
-            onChange={(e) => setTb2Version(e.target.value)}
-          />
-        </label>
-        <label className="attestation">
-          <input
-            type="checkbox"
-            checked={tb2Agreed}
-            onChange={(e) => setTb2Agreed(e.target.checked)}
-          />
-          {t(
-            "Gereja kami punya akses resmi Bible API LAI dan mengikuti perjanjian lisensinya untuk TB2.",
-          )}
-        </label>
-        <div className="bible-api-actions">
-          <button
-            className="button primary"
-            disabled={!tb2.key || !tb2Agreed}
-            onClick={() =>
-              save(
-                { ...settings, tb2 },
-                "tb2",
-                t("Tersimpan di perangkat ini. Pilih TB2 di Versi Alkitab."),
-              )
-            }
-          >
-            {t("Simpan TB2")}
-          </button>
-          <button
-            className="button secondary"
-            disabled={!tb2.key}
-            onClick={() => void test("tb2")}
-          >
-            {t("Tes TB2")}
-          </button>
-          <button
-            className="text-button"
-            disabled={!settings.tb2}
-            onClick={() => {
-              cache.clear("tb2");
-              refresh();
-              setTb2Key("");
-              setTb2Agreed(false);
-              save(
-                { ...settings, tb2: null, left: "ayt" },
-                "tb2",
-                t("Key TB2 dan cache dihapus."),
-              );
-            }}
-          >
-            {t("Hapus key")}
-          </button>
-        </div>
-        {status.tb2 && (
-          <p className="field-help" role="status">
-            {t(status.tb2)}
-          </p>
-        )}
-      </fieldset>
-      <div className="bible-api-actions">
-        <span className="field-help">
-          {t("Tersimpan: TB {tb}/{n} · TB2 {tb2}/{n} ayat", {
-            tb: counts.tb,
-            tb2: counts.tb2,
-            n: ONLINE_LIMIT,
-          })}
-        </span>
-        <button
-          className="text-button"
-          onClick={() => {
-            cache.clear("tb");
-            cache.clear("tb2");
-            refresh();
-          }}
-        >
-          {t("Hapus cache online")}
-        </button>
-      </div>
-    </details>
   );
 }

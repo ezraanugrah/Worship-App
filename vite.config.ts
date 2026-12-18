@@ -2,23 +2,12 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
-// TB from Alkitab SABDA: same address as vercel.json uses in production.
-const sabda = {
-  "/api/sabda": {
-    target: "https://alkitab.sabda.org",
-    changeOrigin: true,
-    rewrite: (path: string) =>
-      path.replace(/^\/api\/sabda/, "/api/passage.php"),
-  },
-};
 // Differs for every build: the projector window compares it with the
 // operator's so both always run the same copy (see windowManager.ts), and
 // every laptop compares it with /version.json to find newer versions.
 const build = Date.now().toString(36);
 export default defineConfig({
   define: { __WORSHIP_BUILD__: JSON.stringify(build) },
-  server: { proxy: sabda },
-  preview: { proxy: sabda },
   plugins: [
     {
       // /version.json: the newest build id, never cached (see appUpdate.ts).

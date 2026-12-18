@@ -41,6 +41,15 @@ test("install the Indonesian Bible, pick Kejadian 1:3-10 and show it in one colu
   await expect(bible(page)).not.toContainText("King James");
   await expect(bible(page)).not.toContainText("English");
   await install(page);
+  // AYT only: its name and licence in the heading, no other source.
+  await expect(bible(page).locator(".bible-heading")).toContainText(
+    "Indonesia · Alkitab Yang Terbuka (AYT)",
+  );
+  await expect(bible(page).locator(".bible-heading")).toContainText(
+    "© 2011–2024 YLSA · Creative Commons BY-NC-SA (non-komersial, sebutkan sumber)",
+  );
+  await expect(bible(page)).not.toContainText("Sumber online");
+  await expect(bible(page).getByRole("link")).toHaveCount(0);
 
   await page.getByLabel("Kitab", { exact: true }).selectOption("Gen");
   await page.getByLabel("Pasal", { exact: true }).selectOption("1");
