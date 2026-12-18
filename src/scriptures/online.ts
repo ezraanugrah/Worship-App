@@ -1,16 +1,16 @@
 /**
- * Online Bible text through the publishers' official APIs, with the church's
- * own API key: Alkitab Terjemahan Baru Edisi Kedua (TB2) from LAI's Bible API
- * and the English Standard Version (ESV) from Crossway's ESV API.
+ * Online Indonesian Bible text through official sources: Alkitab Terjemahan
+ * Baru (TB 1974) from Alkitab SABDA, and Alkitab Terjemahan Baru Edisi Kedua
+ * (TB2) from LAI's Bible API with the church's own API key.
  *
  * Their terms do not allow bundling a whole Bible, so:
  * - API keys and choices are kept only in this browser (localStorage); they
  *   are never in the code, the public site or backups.
  * - Only verses the operator picks are fetched; at most ONLINE_LIMIT verses
  *   per version are kept, entries expire after CACHE_DAYS and can be cleared.
- * - AYT/KJV stay the backbone: selections are stored on AYT, and when slides
- *   are prepared the cached TB2/ESV text replaces a column (applyOnline).
- *   A verse that is not cached falls back to AYT/KJV and says so.
+ * - AYT stays the backbone: selections are stored on AYT, and when slides
+ *   are prepared the cached TB/TB2 text replaces it (applyOnline).
+ *   A verse that is not cached falls back to AYT and says so.
  * - Text is never reworded; only the API's verse markers and indentation are
  *   removed. A response that does not match the requested verses is refused.
  */
@@ -22,14 +22,13 @@ import {
   type Translation,
   type Verse,
 } from "./models";
-import { ENGLISH, INDONESIAN } from "./bilingual";
+import { INDONESIAN } from "./bundledBible";
 import type { Workspace } from "../domain/models";
 
-export type OnlineVersion = "tb" | "tb2" | "esv";
+export type OnlineVersion = "tb" | "tb2";
 export const ONLINE_LIMIT = 500,
   CACHE_DAYS = 30;
-export const LAI_BASE = "https://bible-api.alkitab.or.id/bible-api/api/v1",
-  ESV_URL = "https://api.esv.org/v3/passage/text/";
+export const LAI_BASE = "https://bible-api.alkitab.or.id/bible-api/api/v1";
 /**
  * TB 1974 from Alkitab SABDA's passage API. SABDA sends no CORS headers, so
  * the app calls it through its own address: vercel.json (production) and the
@@ -40,36 +39,17 @@ export const SABDA_PROXY = "/api/sabda";
 /** The chapter on sabda.org, e.g. https://sabda.org/alkitab/tb/?kitab=33&pasal=2 */
 export const sabdaChapterUrl = (bookOrder: number, chapter: number) =>
   `https://sabda.org/alkitab/tb/?kitab=${bookOrder}&pasal=${chapter}`;
-/** esv.org pages used by the operator: sign-up, API key and terms. */
-export const ESV_LINKS = {
-  register: "https://www.esv.org/account/register/",
-  signIn: "https://api.esv.org/account/",
-  createKey: "https://api.esv.org/account/create-application/",
-  terms: "https://api.esv.org/",
-};
-/** The passage on www.esv.org, e.g. https://www.esv.org/Genesis+1:3-10/ */
-export const esvPassageUrl = (
-  englishBook: string,
-  chapter: number,
-  from: number,
-  to: number,
-) =>
-  `https://www.esv.org/${encodeURIComponent(englishBook).replace(/%20/g, "+")}+${chapter}:${from}${to > from ? `-${to}` : ""}/`;
 export type OnlineSettings = {
   /** TB 1974 from Alkitab SABDA: no key, only the operator's consent. */
   tb: { agreed: boolean } | null;
   tb2: { key: string; base: string; version: string; agreed: boolean } | null;
-  esv: { key: string; agreed: boolean } | null;
-  /** Left (Indonesian) and right (English) column sources. */
+  /** Where the verse text comes from. */
   left: "ayt" | "tb" | "tb2";
-  right: "kjv" | "esv";
 };
 export const NO_SETTINGS: OnlineSettings = {
   tb: null,
   tb2: null,
-  esv: null,
   left: "ayt",
-  right: "kjv",
 };
 const SETTINGS_KEY = "worship-bible-online",
   CACHE_KEY = "worship-bible-online-cache";
@@ -99,22 +79,16 @@ export function loadSettings(store = storage()): OnlineSettings {
             agreed: value.tb2.agreed === true,
           }
         : null;
-    const esv =
-      value.esv && typeof value.esv.key === "string" && value.esv.key
-        ? { key: value.esv.key, agreed: value.esv.agreed === true }
-        : null;
     const tb = value.tb?.agreed === true ? { agreed: true } : null;
     return {
       tb,
       tb2,
-      esv,
       left:
         value.left === "tb2" && tb2?.agreed
           ? "tb2"
           : value.left === "tb" && tb
             ? "tb"
             : "ayt",
-      right: value.right === "esv" && esv?.agreed ? "esv" : "kjv",
     };
   } catch {
     return { ...NO_SETTINGS };
@@ -128,9 +102,7 @@ export function saveSettings(settings: OnlineSettings, store = storage()) {
   }
 }
 export const usesOnline = (s: OnlineSettings) =>
-  (s.left === "tb" && !!s.tb?.agreed) ||
-  (s.left === "tb2" && !!s.tb2?.agreed) ||
-  (s.right === "esv" && !!s.esv?.agreed);
+  (s.left === "tb" && !!s.tb?.agreed) || (s.left === "tb2" && !!s.tb2?.agreed);
 
 type Entry = { text: string; at: number };
 type CacheData = Record<OnlineVersion, Record<string, Entry>>;
@@ -143,12 +115,12 @@ export class OnlineCache {
     private now = () => Date.now(),
   ) {}
   private read(): CacheData {
-    const empty: CacheData = { tb: {}, tb2: {}, esv: {} };
+    const empty: CacheData = { tb: {}, tb2: {} };
     try {
       const value = JSON.parse(this.store?.getItem(CACHE_KEY) ?? "null");
       if (!value || typeof value !== "object") return empty;
       const oldest = this.now() - CACHE_DAYS * 86400000;
-      for (const version of ["tb", "tb2", "esv"] as const)
+      for (const version of ["tb", "tb2"] as const)
         for (const [key, entry] of Object.entries(value[version] ?? {}) as [
           string,
           Entry,
@@ -248,70 +220,6 @@ async function call(
   } catch {
     throw new Error(`${label}: jawaban bukan JSON.`);
   }
-}
-
-/** ESV API passage text, asked for by numeric verse IDs (BBCCCVVV). */
-export function esvUrl(
-  order: number,
-  chapter: number,
-  from: number,
-  to: number,
-) {
-  const id = (v: number) =>
-    `${String(order).padStart(2, "0")}${String(chapter).padStart(3, "0")}${String(v).padStart(3, "0")}`;
-  const params = new URLSearchParams({
-    q: `${id(from)}-${id(to)}`,
-    "include-passage-references": "false",
-    "include-verse-numbers": "true",
-    "include-first-verse-numbers": "true",
-    "include-footnotes": "false",
-    "include-footnote-body": "false",
-    "include-headings": "false",
-    "include-short-copyright": "false",
-    "include-copyright": "false",
-    "include-passage-horizontal-lines": "false",
-    "include-heading-horizontal-lines": "false",
-    "include-selahs": "true",
-    "indent-paragraphs": "0",
-    "indent-poetry": "false",
-    "indent-poetry-lines": "0",
-    "indent-declares": "0",
-    "indent-psalm-doxology": "0",
-    "line-length": "0",
-  });
-  return `${ESV_URL}?${params}`;
-}
-export async function fetchEsv(
-  key: string,
-  order: number,
-  chapter: number,
-  from: number,
-  to: number,
-  fetcher: typeof fetch = fetch,
-): Promise<Fetched> {
-  const json = await call(
-    esvUrl(order, chapter, from, to),
-    { Authorization: `Token ${key}` },
-    "ESV API",
-    fetcher,
-  );
-  if (
-    !json ||
-    !Array.isArray(json.passages) ||
-    json.passages.length !== 1 ||
-    typeof json.passages[0] !== "string"
-  )
-    throw new Error("ESV API: format jawaban tidak dikenali.");
-  const parts = (json.passages[0] as string)
-    .replace(/\s*\(ESV\)\s*$/, "")
-    .split(/\[(?:\d+:)?(\d+)\]/);
-  const found: Fetched = [];
-  for (let i = 1; i < parts.length; i += 2)
-    found.push({
-      verse: Number(parts[i]),
-      text: layoutOnly(parts[i + 1] ?? ""),
-    });
-  return expectRange(found, from, to, "ESV");
 }
 
 /** LAI's URL book name: "Kejadian" -> "kejadian", "1 Raja-raja" -> "1-raja-raja". */
@@ -461,7 +369,7 @@ export async function fetchSabda(
 }
 
 export type Passage = {
-  book: { id: string; order: number; idName: string; enName: string };
+  book: { id: string; order: number; idName: string };
   chapter: number;
   from: number;
   to: number;
@@ -490,13 +398,6 @@ export async function ensureOnline(
       "tb2",
       (
         await fetchLai(settings.tb2, book.idName, chapter, from, to, fetcher)
-      ).map((v) => ({ ...v, book: book.id, chapter })),
-    );
-  if (settings.right === "esv" && settings.esv?.agreed && missing("esv"))
-    cache.put(
-      "esv",
-      (
-        await fetchEsv(settings.esv.key, book.order, chapter, from, to, fetcher)
       ).map((v) => ({ ...v, book: book.id, chapter })),
     );
 }
@@ -547,34 +448,10 @@ const INFO = {
       },
     },
   },
-  esv: {
-    publisher: "Crossway",
-    code: "ESV",
-    name: "English Standard Version",
-    abbreviation: "ESV",
-    edition: "2016",
-    language: "en",
-    source: "ESV API (api.esv.org), API key gereja",
-    license: {
-      kind: "permission" as const,
-      notice:
-        "Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.",
-      reference: "www.esv.org",
-      displayAttribution: "ESV® © Crossway · esv.org",
-      permissions: {
-        offlineStorage: true as const,
-        projection: true as const,
-        localSnapshots: true as const,
-        export: false,
-      },
-    },
-  },
 };
 export const ONLINE_ATTRIBUTION = {
   tb: INFO.tb.license.displayAttribution,
   tb2: INFO.tb2.license.displayAttribution,
-  esv: INFO.esv.license.displayAttribution,
-  esvNotice: INFO.esv.license.notice,
 };
 /** Rebuilds a column from cached online text, or null if any verse is missing. */
 async function overlay(
@@ -638,9 +515,9 @@ async function overlay(
 const isBible = (t: Translation, identity: typeof INDONESIAN.identity) =>
   editionKey(t.info) === editionKey(identity);
 /**
- * Swaps the AYT (left) and KJV (right) columns of prepared Scripture for the
- * chosen online versions where their text is cached. Returns a note for
- * every passage that had to stay on the offline version.
+ * Swaps the AYT text of prepared Scripture for the chosen online version
+ * where its text is cached. Returns a note for every passage that had to
+ * stay on the offline version.
  */
 export async function applyOnline(
   data: Workspace,
@@ -673,21 +550,6 @@ export async function applyOnline(
         notes.push(
           `${label}: teks ${left.toUpperCase()} belum tersimpan, memakai AYT.`,
         );
-    }
-    if (
-      settings.right === "esv" &&
-      settings.esv?.agreed &&
-      next.parallel &&
-      isBible(next.parallel.translation, ENGLISH.identity)
-    ) {
-      const swapped = await overlay(
-        "esv",
-        next.parallel.translation,
-        next.parallel.verses,
-        cache,
-      );
-      if (swapped) next = { ...next, parallel: swapped };
-      else notes.push(`${label}: teks ESV belum tersimpan, memakai KJV.`);
     }
     snapshots[key] = next;
   }

@@ -1718,7 +1718,7 @@ footer > span:last-child {
   width: 100%;
   text-shadow: 0 2px 8px #0009;
 }
-/* Two-language Scripture: left Indonesian, right English. Each column is
+/* Two-column Scripture (older saved slides only). Each column is
    48% of the line width; slides are cut assuming a little less
    (PARALLEL_WIDTH in presentation/layout.ts), so the text always fits. */
 .slide-columns {
@@ -1930,7 +1930,7 @@ footer > span:last-child {
 .scriptures-content {
   padding: 20px;
 }
-/* Scriptures tab: two-language Bible (AYT left, KJV right). */
+/* Scriptures tab: the Indonesian Bible (AYT). */
 .bible-heading {
   display: flex;
   align-items: center;
@@ -2108,7 +2108,7 @@ footer > span:last-child {
 }
 .bible-row {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: 52px minmax(0, 1fr);
   gap: 14px;
   padding: 9px 12px;
   font-size: 12px;
@@ -2202,7 +2202,7 @@ footer > span:last-child {
   line-height: 1.6;
   color: #0d1e3d;
 }
-.bible-esv-link {
+.bible-ext-link {
   font-size: 11px;
   font-weight: 700;
   color: #0d1e3d;
@@ -2211,7 +2211,7 @@ footer > span:last-child {
   border-radius: 4px;
   padding: 4px 8px;
 }
-.bible-esv-link:hover {
+.bible-ext-link:hover {
   background: #f5f7fa;
 }
 @media (max-width: 700px) {

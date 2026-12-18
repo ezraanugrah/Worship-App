@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { deleteDB } from "idb";
 import { canonicalJSON, parseDataset, sha256, unsigned } from "./importFormat";
 import { fixtureDataset } from "./testFixtures";
-import { ENGLISH, INDONESIAN } from "./bilingual";
+import { INDONESIAN } from "./bundledBible";
 import {
   LAI_BASE,
   NO_SETTINGS,
@@ -11,9 +11,6 @@ import {
   OnlineCache,
   applyOnline,
   ensureOnline,
-  esvPassageUrl,
-  esvUrl,
-  fetchEsv,
   fetchLai,
   fetchSabda,
   sabdaChapterUrl,
@@ -52,9 +49,7 @@ const tb2 = { key: "lai-key", base: LAI_BASE, version: "tb2", agreed: true };
 const online: OnlineSettings = {
   tb: null,
   tb2,
-  esv: { key: "esv-key", agreed: true },
   left: "tb2",
-  right: "esv",
 };
 /** A fake fetch that records calls and answers with the given JSON. */
 function fake(answer: (url: string) => unknown, status = 200) {
@@ -68,15 +63,6 @@ function fake(answer: (url: string) => unknown, status = 200) {
   }) as typeof fetch;
   return { calls, fetcher };
 }
-const esvAnswer = (url: string) => {
-  const q = new URL(url).searchParams.get("q")!,
-    [a, b] = q.split("-").map((id) => Number(id.slice(-3)));
-  const text = Array.from(
-    { length: b - a + 1 },
-    (_, i) => `[${a + i}] ESV test ${a + i}.`,
-  ).join("\n\n");
-  return { passages: [`${text} (ESV)`], parsed: [] };
-};
 const laiAnswer = (url: string) => {
   const range = url.split("/").pop()!,
     [a, b = a] = range.split("-").map(Number);
@@ -105,7 +91,7 @@ describe("settings and cache stay on this device", () => {
     let now = 1_000_000;
     const cache = new OnlineCache(memory(), () => now);
     cache.put(
-      "esv",
+      "tb",
       Array.from({ length: ONLINE_LIMIT }, (_, i) => ({
         book: "Ps",
         chapter: 119,
@@ -114,70 +100,15 @@ describe("settings and cache stay on this device", () => {
       })),
     );
     now += 1000;
-    cache.put("esv", [{ book: "John", chapter: 3, verse: 16, text: "new" }]);
-    expect(cache.count("esv")).toBe(ONLINE_LIMIT);
-    expect(cache.get("esv", "John", 3, 16)).toBe("new");
+    cache.put("tb", [{ book: "John", chapter: 3, verse: 16, text: "new" }]);
+    expect(cache.count("tb")).toBe(ONLINE_LIMIT);
+    expect(cache.get("tb", "John", 3, 16)).toBe("new");
     expect(cache.count("tb2")).toBe(0);
     now += 31 * 86400000;
-    expect(cache.count("esv")).toBe(0);
+    expect(cache.count("tb")).toBe(0);
     cache.put("tb2", [{ book: "Gen", chapter: 1, verse: 1, text: "x" }]);
     cache.clear("tb2");
     expect(cache.get("tb2", "Gen", 1, 1)).toBeUndefined();
-  });
-});
-
-describe("ESV API", () => {
-  it("asks by numeric verse IDs with the church's key and splits verses without rewording", async () => {
-    expect(new URL(esvUrl(1, 1, 3, 10)).searchParams.get("q")).toBe(
-      "01001003-01001010",
-    );
-    expect(new URL(esvUrl(66, 22, 21, 21)).searchParams.get("q")).toBe(
-      "66022021-66022021",
-    );
-    const { calls, fetcher } = fake(() => ({
-      passages: [
-        "[3] First line.\n\n[4] Poetry line one\n    poetry line two.\n\n[5] Last. (ESV)",
-      ],
-    }));
-    expect(await fetchEsv("esv-key", 1, 1, 3, 5, fetcher)).toEqual([
-      { verse: 3, text: "First line." },
-      { verse: 4, text: "Poetry line one\npoetry line two." },
-      { verse: 5, text: "Last." },
-    ]);
-    expect(calls[0].headers.Authorization).toBe("Token esv-key");
-    expect(calls[0].url).toContain("include-footnotes=false");
-    expect(calls[0].url).toContain("include-headings=false");
-  });
-  it("links the picked passage on www.esv.org", () => {
-    expect(esvPassageUrl("Genesis", 1, 3, 10)).toBe(
-      "https://www.esv.org/Genesis+1:3-10/",
-    );
-    expect(esvPassageUrl("Song of Solomon", 2, 1, 1)).toBe(
-      "https://www.esv.org/Song+of+Solomon+2:1/",
-    );
-    expect(esvPassageUrl("1 John", 1, 9, 9)).toBe(
-      "https://www.esv.org/1+John+1:9/",
-    );
-  });
-  it("refuses missing verses, wrong keys and unknown answers", async () => {
-    await expect(
-      fetchEsv(
-        "k",
-        40,
-        17,
-        20,
-        22,
-        fake(() => ({
-          passages: ["[20] a. [22] c."],
-        })).fetcher,
-      ),
-    ).rejects.toThrow(/tidak memuat ayat 21/);
-    await expect(
-      fetchEsv("k", 1, 1, 1, 1, fake(() => ({}), 403).fetcher),
-    ).rejects.toThrow(/API key ditolak/);
-    await expect(
-      fetchEsv("k", 1, 1, 1, 1, fake(() => ({ text: "x" })).fetcher),
-    ).rejects.toThrow(/format/);
   });
 });
 
@@ -230,23 +161,17 @@ describe("Bible API LAI (TB2)", () => {
   });
   it("fetches only what is not cached yet", async () => {
     const cache = new OnlineCache(memory()),
-      lai = fake(laiAnswer),
-      esv = fake(esvAnswer);
-    const both: typeof fetch = (url, init) =>
-      String(url).startsWith(LAI_BASE)
-        ? lai.fetcher(url, init)
-        : esv.fetcher(url, init);
+      lai = fake(laiAnswer);
     const passage = {
-      book: { id: "Gen", order: 1, idName: "Kejadian", enName: "Genesis" },
+      book: { id: "Gen", order: 1, idName: "Kejadian" },
       chapter: 1,
       from: 3,
       to: 5,
     };
-    await ensureOnline(online, passage, cache, both);
-    await ensureOnline(online, passage, cache, both);
-    expect([lai.calls.length, esv.calls.length]).toEqual([1, 1]);
+    await ensureOnline(online, passage, cache, lai.fetcher);
+    await ensureOnline(online, passage, cache, lai.fetcher);
+    expect(lai.calls.length).toBe(1);
     expect(cache.get("tb2", "Gen", 1, 4)).toBe("TB2 uji 4.");
-    expect(cache.get("esv", "Gen", 1, 5)).toBe("ESV test 5.");
   });
 });
 
@@ -330,7 +255,7 @@ describe("TB from Alkitab SABDA", () => {
   });
 });
 
-describe("slides with TB2 / ESV columns", () => {
+describe("slides with TB / TB2 text", () => {
   let name: string,
     writer: ReturnType<typeof writerFixture>,
     repo: ScriptureRepository,
@@ -345,7 +270,7 @@ describe("slides with TB2 / ESV columns", () => {
     writer.stop();
     await deleteDB(name);
   });
-  /** Small datasets with the bundled AYT / KJV identities, so they pair. */
+  /** A small dataset with the bundled AYT identity. */
   async function bible(identity: typeof INDONESIAN.identity) {
     const value = fixtureDataset();
     value.translation = {
@@ -364,12 +289,11 @@ describe("slides with TB2 / ESV columns", () => {
       theme: "black",
     },
     measure: Measure = (text, s) => text.length * s.fontSize * 0.5;
-  it("swap in cached TB2 and ESV text, keep it out of backups and do not flag a source change", async () => {
+  it("swap in cached TB2 text, keep it out of backups and do not flag a source change", async () => {
     const ayt = await repo.importDataset(
       await bible(INDONESIAN.identity),
       true,
     );
-    await repo.importDataset(await bible(ENGLISH.identity), true);
     const selection = {
       datasetId: ayt.id,
       checksum: ayt.contentHash,
@@ -384,10 +308,6 @@ describe("slides with TB2 / ESV columns", () => {
     cache.put("tb2", [
       { book: "John", chapter: 3, verse: 16, text: "TB2 uji enam belas." },
       { book: "John", chapter: 3, verse: 17, text: "TB2 uji tujuh belas." },
-    ]);
-    cache.put("esv", [
-      { book: "John", chapter: 3, verse: 16, text: "ESV test sixteen." },
-      { book: "John", chapter: 3, verse: 17, text: "ESV test seventeen." },
     ]);
     const { data, notes } = await applyOnline(resolved, online, cache);
     expect(notes).toEqual([]);
@@ -405,16 +325,12 @@ describe("slides with TB2 / ESV columns", () => {
     expect(deck.frames).toHaveLength(1);
     expect(deck.pages[frame.page]).toMatchObject({
       text: "¹⁶\u2009TB2 uji enam belas. ¹⁷\u2009TB2 uji tujuh belas.",
-      parallel: "¹⁶\u2009ESV test sixteen. ¹⁷\u2009ESV test seventeen.",
     });
+    expect(deck.pages[frame.page].parallel).toBeUndefined();
     expect(frame.kind === "scripture" && frame.scripture).toMatchObject({
       reference: "John 3:16–17",
       translation: "TB2 · 2023",
       attribution: "TB2 © LAI 2023",
-      parallel: {
-        translation: "ESV · 2016",
-        attribution: "ESV® © Crossway · esv.org",
-      },
     });
     // Restricted: checkpoints holding this text are left out of backups.
     expect(
@@ -423,12 +339,11 @@ describe("slides with TB2 / ESV columns", () => {
     controller.observeSources(await songs.load());
     expect(controller.snapshot().sourceChanged).toBe(false);
   });
-  it("uses cached SABDA TB text in the left column", async () => {
+  it("uses cached SABDA TB text", async () => {
     const ayt = await repo.importDataset(
       await bible(INDONESIAN.identity),
       true,
     );
-    await repo.importDataset(await bible(ENGLISH.identity), true);
     const selection = {
       datasetId: ayt.id,
       checksum: ayt.contentHash,
@@ -464,12 +379,11 @@ describe("slides with TB2 / ESV columns", () => {
       attribution: "TB © LAI 1974",
     });
   });
-  it("fall back to AYT / KJV with a note when the online text is not cached", async () => {
+  it("fall back to AYT with a note when the online text is not cached", async () => {
     const ayt = await repo.importDataset(
       await bible(INDONESIAN.identity),
       true,
     );
-    await repo.importDataset(await bible(ENGLISH.identity), true);
     const resolved = await repo.resolveWorkspace(await songs.load(), {
       kind: "scripture",
       selection: {
@@ -486,7 +400,6 @@ describe("slides with TB2 / ESV columns", () => {
     );
     expect(notes).toEqual([
       "John 3:16: teks TB2 belum tersimpan, memakai AYT.",
-      "John 3:16: teks ESV belum tersimpan, memakai KJV.",
     ]);
     expect(data.scriptureSnapshots?.standalone.translation.id).toBe(ayt.id);
   });

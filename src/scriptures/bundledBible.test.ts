@@ -10,13 +10,7 @@ import {
   type Translation,
 } from "./models";
 import { resolveReference } from "./references";
-import {
-  ENGLISH,
-  INDONESIAN,
-  downloadBible,
-  partnerKey,
-  partnerOf,
-} from "./bilingual";
+import { INDONESIAN, downloadBible } from "./bundledBible";
 import { ScriptureRepository } from "../data/scriptureRepository";
 import { Repository } from "../data/repository";
 import { PresentationRepository } from "../data/presentationRepository";
@@ -35,17 +29,13 @@ const style: Style = {
   },
   measure: Measure = (text, s) => text.length * s.fontSize * 0.5;
 
-// The bundled files exactly as the app serves them (public/scriptures).
-const sets: Record<"ayt" | "kjv", Dataset> = {} as never;
+// The bundled file exactly as the app serves it (public/scriptures).
+const sets: Record<"ayt", Dataset> = {} as never;
 beforeAll(async () => {
-  const files = {
-    ayt: () => import("../../public/scriptures/ayt.json?raw"),
-    kjv: () => import("../../public/scriptures/kjv.json?raw"),
-  };
-  for (const key of ["ayt", "kjv"] as const)
-    sets[key] = (
-      await parseDataset(new TextEncoder().encode((await files[key]()).default))
-    ).dataset;
+  const file = await import("../../public/scriptures/ayt.json?raw");
+  sets.ayt = (
+    await parseDataset(new TextEncoder().encode(file.default))
+  ).dataset;
 }, 60000);
 const text = (d: Dataset, book: string, chapter: number, verse: number) =>
   d.verses.find(
@@ -65,62 +55,37 @@ const asTranslation = (d: Dataset, id: string): Translation => ({
   attestedAt: new Date(0).toISOString(),
 });
 
-describe("bundled two-language Bible (AYT + KJV)", () => {
-  it("both files pass the app's import validation and match their catalog identity", () => {
+describe("bundled Indonesian Bible (AYT)", () => {
+  it("passes the app's import validation and matches its catalog identity", () => {
     expect(editionKey(sets.ayt.translation)).toBe(
       editionKey(INDONESIAN.identity),
     );
-    expect(editionKey(sets.kjv.translation)).toBe(editionKey(ENGLISH.identity));
     expect(sets.ayt.translation.license.displayAttribution).toBe(
       "AYT © YLSA · CC BY-NC-SA",
     );
-    expect(sets.kjv.translation.license.displayAttribution).toBe(
-      "Public Domain",
-    );
   });
-  it("are complete and pair verse for verse from Genesis to Revelation", () => {
-    for (const d of [sets.ayt, sets.kjv]) {
-      expect(d.books).toHaveLength(66);
-      expect(d.verses).toHaveLength(31102);
-      expect(d.books.reduce((n, b) => n + b.chapters.length, 0)).toBe(1189);
-    }
-    sets.ayt.books.forEach((book, i) => {
-      const other = sets.kjv.books[i];
-      expect([book.id, book.order]).toEqual([other.id, other.order]);
-      expect(book.chapters).toEqual(other.chapters);
-    });
-    expect(sets.ayt.books[0].name).toBe("Kejadian");
-    expect(sets.ayt.books[65].name).toBe("Wahyu");
-    expect(text(sets.ayt, "Gen", 1, 3)).toBe(
+  it("is complete from Genesis to Revelation", () => {
+    const d = sets.ayt;
+    expect(d.books).toHaveLength(66);
+    expect(d.verses).toHaveLength(31102);
+    expect(d.books.reduce((n, b) => n + b.chapters.length, 0)).toBe(1189);
+    expect(d.books[0].name).toBe("Kejadian");
+    expect(d.books[65].name).toBe("Wahyu");
+    expect(text(d, "Gen", 1, 3)).toBe(
       "Kemudian, Allah berfirman, “Jadilah terang.” Lalu, terang itu jadi.",
     );
-    expect(text(sets.kjv, "Gen", 1, 3)).toBe(
-      "And God said, Let there be light: and there was light.",
-    );
-    expect(text(sets.ayt, "Rev", 22, 21)).toBe(
+    expect(text(d, "Rev", 22, 21)).toBe(
       "Anugerah Tuhan Yesus menyertai kamu semua. Amin.",
     );
   });
-  it("finds the same verses from Indonesian or English references", () => {
-    const ayt = asTranslation(sets.ayt, "scripture:ayt"),
-      kjv = asTranslation(sets.kjv, "scripture:kjv");
+  it("finds verses from Indonesian references", () => {
+    const ayt = asTranslation(sets.ayt, "scripture:ayt");
     const genesis = resolveReference(ayt, "Kej 1:3-10");
     expect(genesis).toHaveLength(8);
-    expect(resolveReference(ayt, "Genesis 1:3-10")).toEqual(genesis);
-    expect(
-      resolveReference(kjv, "Kejadian 1:3-10").map((k) =>
-        partnerKey(k, "scripture:ayt"),
-      ),
-    ).toEqual(genesis);
+    expect(resolveReference(ayt, "Kejadian 1:3-10")).toEqual(genesis);
     expect(resolveReference(ayt, "Yoh 3:16")).toEqual([
       verseKey(ayt.id, 43, 3, 16),
     ]);
-    expect(partnerKey(verseKey("scripture:a", 1, 1, 3), "scripture:b")).toBe(
-      verseKey("scripture:b", 1, 1, 3),
-    );
-    expect(partnerOf(ayt, [ayt, kjv])?.id).toBe(kjv.id);
-    expect(partnerOf(kjv, [ayt, kjv])).toBeUndefined();
-    expect(partnerOf(ayt, [ayt])).toBeUndefined();
   });
 });
 
@@ -166,7 +131,7 @@ function coverage(deck: Deck) {
   }
   return seen;
 }
-describe("two-language slides", () => {
+describe("Indonesian-only slides", () => {
   const keep: [string, number][] = [
     ["Gen", 1],
     ["Esth", 8],
@@ -205,52 +170,39 @@ describe("two-language slides", () => {
     verseIds: resolveReference(t, ref),
     label: ref,
   });
-  it("put Indonesian left and English right, with both references and attributions", async () => {
+  it("show one column with the AYT reference and attribution", async () => {
     const ayt = await repo.importDataset(await subset(sets.ayt, keep), true);
-    await repo.importDataset(await subset(sets.kjv, keep), true);
     const { data, deck } = await prepare(choose(ayt, "Kej 1:3-10"));
-    expect(data.scriptureSnapshots?.standalone.parallel?.verses).toHaveLength(
-      8,
-    );
+    expect(data.scriptureSnapshots?.standalone.parallel).toBeUndefined();
     expect(validDeck(deck)).toBe(true);
     // All 8 verses, in order, whether they share a slide or not.
     expect(coverage(deck)).toEqual([3, 4, 5, 6, 7, 8, 9, 10]);
-    // The whole pick on one slide, with a smaller font.
+    // The whole pick on one slide.
     expect(deck.frames).toHaveLength(1);
     const first = deck.frames[0],
       page = deck.pages[first.page];
     expect(
       page.text.startsWith(`³\u2009${text(sets.ayt, "Gen", 1, 3)} ⁴\u2009`),
     ).toBe(true);
-    expect(
-      page.parallel!.startsWith(
-        `³\u2009${text(sets.kjv, "Gen", 1, 3)} ⁴\u2009`,
-      ),
-    ).toBe(true);
-    expect(page.fontSize).toBeGreaterThanOrEqual(24);
-    expect(page.fontSize).toBeLessThan(64);
+    expect(page.parallel).toBeUndefined();
     expect(first.kind === "scripture" && first.scripture).toMatchObject({
       reference: "Kejadian 1:3–10",
       translation: "AYT · 2024",
       attribution: "AYT © YLSA · CC BY-NC-SA",
-      parallel: {
-        reference: "Genesis 1:3–10",
-        translation: "KJV · 1769",
-        attribution: "Public Domain",
-      },
     });
+    expect(first.kind === "scripture" && first.scripture.parallel).toBe(
+      undefined,
+    );
     expect(deck.scriptureLicenses?.map((l) => l.translation)).toEqual([
       "AYT · 2024",
-      "KJV · 1769",
     ]);
     expect(deck.frames.every((_, i) => fitsFrame(deck, i, measure))).toBe(true);
   });
-  it("puts several picked verses on one slide, both columns covering the same verses", async () => {
+  it("puts several picked verses on one slide", async () => {
     const ayt = await repo.importDataset(
       await subset(sets.ayt, [["Num", 4]]),
       true,
     );
-    await repo.importDataset(await subset(sets.kjv, [["Num", 4]]), true);
     // A smaller font so that several of these verses fit on one slide.
     const { deck } = await prepare(choose(ayt, "Bil 4:4-7"), {
       ...style,
@@ -263,69 +215,67 @@ describe("two-language slides", () => {
     let packedSlides = 0;
     for (const frame of deck.frames) {
       if (frame.kind !== "scripture") continue;
-      const page = deck.pages[frame.page],
-        left = numbersIn(page.text);
+      const left = numbersIn(deck.pages[frame.page].text);
       if (!left.length) continue;
       packedSlides++;
-      expect(numbersIn(page.parallel ?? "")).toEqual(left);
       expect(frame.scripture.reference).toBe(
         `Bilangan 4:${left[0]}–${left.at(-1)}`,
-      );
-      expect(frame.scripture.parallel?.reference).toBe(
-        `Numbers 4:${left[0]}–${left.at(-1)}`,
       );
     }
     expect(packedSlides).toBeGreaterThan(0);
     expect(deck.frames.every((_, i) => fitsFrame(deck, i, measure))).toBe(true);
   });
-  it("puts a picked range on one slide: Indonesian verses left, the same English verses right", async () => {
+  it("puts a picked range on one slide with its exact verses", async () => {
     const ayt = await repo.importDataset(
       await subset(sets.ayt, [["Prov", 3]]),
       true,
     );
-    await repo.importDataset(await subset(sets.kjv, [["Prov", 3]]), true);
     const { deck } = await prepare(choose(ayt, "Amsal 3:3-6"));
     expect(validDeck(deck)).toBe(true);
     expect(deck.frames).toHaveLength(1);
     const [frame] = deck.frames,
       page = deck.pages[frame.page];
     expect(numbersIn(page.text)).toEqual([3, 4, 5, 6]);
-    expect(numbersIn(page.parallel!)).toEqual([3, 4, 5, 6]);
-    for (const n of [3, 4, 5, 6]) {
+    for (const n of [3, 4, 5, 6])
       expect(page.text).toContain(text(sets.ayt, "Prov", 3, n)!.trim());
-      expect(page.parallel).toContain(text(sets.kjv, "Prov", 3, n)!.trim());
-    }
     expect(frame.kind === "scripture" && frame.scripture).toMatchObject({
       reference: "Amsal 3:3–6",
-      parallel: { reference: "Proverbs 3:3–6" },
     });
     expect(fitsFrame(deck, 0, measure)).toBe(true);
   });
-  it("shrinks a long verse onto one slide, each column keeping its exact text", async () => {
+  it("shrinks a long verse onto one slide, keeping its exact text", async () => {
     const ayt = await repo.importDataset(await subset(sets.ayt, keep), true);
-    await repo.importDataset(await subset(sets.kjv, keep), true);
     const { deck } = await prepare(choose(ayt, "Ester 8:9"));
     expect(deck.frames).toHaveLength(1);
     expect(deck.pages[deck.frames[0].page].fontSize).toBeLessThan(64);
     expect(deck.frames.map((f) => deck.pages[f.page].text).join("")).toBe(
       text(sets.ayt, "Esth", 8, 9),
     );
-    expect(deck.frames.map((f) => deck.pages[f.page].parallel).join("")).toBe(
-      text(sets.kjv, "Esth", 8, 9),
-    );
     expect(deck.frames.every((_, i) => fitsFrame(deck, i, measure))).toBe(true);
     const tampered = structuredClone(deck) as Deck;
-    tampered.pages[tampered.frames[0].page].parallel += " extra";
+    tampered.pages[tampered.frames[0].page].text += " extra";
     expect(validDeck(tampered)).toBe(false);
-    const unlicensed = structuredClone(deck) as Deck;
-    unlicensed.scriptureLicenses = unlicensed.scriptureLicenses!.slice(0, 1);
-    expect(validDeck(unlicensed)).toBe(false);
-    const dropped = structuredClone(deck) as Deck;
-    delete dropped.pages[dropped.frames[0].page].parallel;
-    expect(validDeck(dropped)).toBe(false);
   });
-  it("stays one-language until the English Bible is installed", async () => {
+  it("stays Indonesian even when an English Bible from an older version is still installed", async () => {
     const ayt = await repo.importDataset(await subset(sets.ayt, keep), true);
+    // The English KJV the app used to install next to AYT.
+    const english = structuredClone(sets.ayt);
+    english.translation = {
+      ...english.translation,
+      publisher: "Public Domain",
+      code: "KJV",
+      name: "King James Version",
+      abbreviation: "KJV",
+      edition: "1769",
+      language: "en",
+    };
+    english.integrity.contentHash = await sha256(
+      canonicalJSON(unsigned(english)),
+    );
+    const parsed = await parseDataset(
+      new TextEncoder().encode(JSON.stringify(english)),
+    );
+    await repo.importDataset(await subset(parsed.dataset, keep), true);
     const { data, deck } = await prepare(choose(ayt, "Kej 1:3"));
     expect(data.scriptureSnapshots?.standalone.parallel).toBeUndefined();
     expect(validDeck(deck)).toBe(true);
@@ -333,7 +283,7 @@ describe("two-language slides", () => {
   });
 });
 
-describe("downloading the bundled files", () => {
+describe("downloading the bundled file", () => {
   it("hands back a JSON File and explains offline and server errors", async () => {
     const file = await downloadBible(
       INDONESIAN,
@@ -341,13 +291,13 @@ describe("downloading the bundled files", () => {
     );
     expect([file.name, file.type]).toEqual(["ayt.json", "application/json"]);
     await expect(
-      downloadBible(ENGLISH, (async () => {
+      downloadBible(INDONESIAN, (async () => {
         throw new TypeError("Failed to fetch");
       }) as typeof fetch),
     ).rejects.toThrow(/koneksi internet/);
     await expect(
       downloadBible(
-        ENGLISH,
+        INDONESIAN,
         (async () => new Response("", { status: 503 })) as typeof fetch,
       ),
     ).rejects.toThrow(/HTTP 503/);

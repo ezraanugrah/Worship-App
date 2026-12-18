@@ -16,7 +16,7 @@ import { PresentationRepository } from "../data/presentationRepository";
 import { payload } from "../media/integrity";
 import { defaultType } from "../themes/models";
 import { fixtureDataset, preparedFixture } from "../scriptures/testFixtures";
-import { ENGLISH, INDONESIAN } from "../scriptures/bilingual";
+import { INDONESIAN } from "../scriptures/bundledBible";
 import {
   parseDataset,
   canonicalJSON,
@@ -178,8 +178,8 @@ it("round trips exportable Scripture, themes, signatures, frozen checkpoint and 
   expect(restored?.sessionId).not.toBe("old-session");
   expect(restored?.live?.alert).toEqual({ text: "Parkir penuh" });
 });
-it("backs up and restores a two-language LIVE checkpoint (left and right columns)", async () => {
-  // Two small datasets with the bundled AYT / KJV identities, so they pair.
+it("backs up and restores a Scripture LIVE checkpoint (text, font size and attribution)", async () => {
+  // A small dataset with the bundled AYT identity.
   async function bible(identity: typeof INDONESIAN.identity, suffix: string) {
     const value = fixtureDataset();
     value.translation = {
@@ -201,7 +201,6 @@ it("backs up and restores a two-language LIVE checkpoint (left and right columns
     await bible(INDONESIAN.identity, "(kiri)"),
     true,
   );
-  await scripture.importDataset(await bible(ENGLISH.identity, "(right)"), true);
   const selection = {
     datasetId: left.id,
     checksum: left.contentHash,
@@ -219,7 +218,8 @@ it("backs up and restores a two-language LIVE checkpoint (left and right columns
     { font: "Arial", fontSize: 64, safeMargin: 8, theme: "black", lines: 6 },
     (t) => t.length * 20,
   );
-  expect(deck.pages[0].parallel).toMatch(/\(right\)$/);
+  expect(deck.pages[0].text).toMatch(/\(kiri\)$/);
+  expect(deck.pages[0].parallel).toBeUndefined();
   expect(deck.pages[0].fontSize).toBeGreaterThan(0);
   await new PresentationRepository(w.gate, name).checkpoint(
     { deck, index: 0, mode: "normal" },
@@ -239,12 +239,12 @@ it("backs up and restores a two-language LIVE checkpoint (left and right columns
   ).loadCheckpoint();
   const frame = restored!.live!.deck.frames[0];
   expect(restored!.live!.deck.pages[frame.page]).toMatchObject({
-    parallel: deck.pages[0].parallel,
+    text: deck.pages[0].text,
     fontSize: deck.pages[0].fontSize,
   });
-  expect(
-    frame.kind === "scripture" && frame.scripture.parallel?.attribution,
-  ).toBe("KJV attribution");
+  expect(frame.kind === "scripture" && frame.scripture.attribution).toBe(
+    "AYT attribution",
+  );
 });
 it("excludes restricted dataset and whole affected schedule/checkpoint without leaking verse text", async () => {
   const p = await preparedFixture();

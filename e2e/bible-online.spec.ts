@@ -1,29 +1,12 @@
 import { test, expect, type Page, type Route } from "@playwright/test";
-// TB2 (LAI Bible API) and ESV (ESV API) columns, with both APIs mocked by
-// synthetic text so no real key or publisher text is involved.
-const bible = (page: Page) =>
-  page.getByRole("region", { name: "Alkitab / Bible" });
+// TB2 (LAI Bible API) and TB (Alkitab SABDA) text, with the sources mocked
+// by synthetic text so no real key or publisher text is involved.
+const bible = (page: Page) => page.getByRole("region", { name: "Alkitab" });
 const rows = (page: Page) =>
-  page.getByRole("table", { name: "Ayat dua bahasa" }).getByRole("row");
+  page.getByRole("table", { name: "Daftar ayat" }).getByRole("row");
 type Seen = { url: string; auth: string | undefined };
 async function mockApis(page: Page) {
-  const seen = { esv: [] as Seen[], lai: [] as Seen[] };
-  await page.route("https://api.esv.org/**", (route: Route) => {
-    const url = route.request().url();
-    seen.esv.push({ url, auth: route.request().headers().authorization });
-    const [a, b] = new URL(url).searchParams
-      .get("q")!
-      .split("-")
-      .map((id) => Number(id.slice(-3)));
-    const text = Array.from(
-      { length: b - a + 1 },
-      (_, i) => `[${a + i}] ESV test verse ${a + i}.`,
-    ).join("\n\n");
-    return route.fulfill({
-      json: { passages: [text] },
-      headers: { "access-control-allow-origin": "*" },
-    });
-  });
+  const seen = { lai: [] as Seen[] };
   await page.route("https://bible-api.alkitab.or.id/**", (route: Route) => {
     const url = route.request().url();
     seen.lai.push({ url, auth: route.request().headers().authorization });
@@ -63,15 +46,7 @@ async function configure(page: Page) {
   await expect(bible(page)).toContainText(
     "Berhasil · Kejadian 1:1, 1 Raja-raja 1:1, Kisah Para Rasul 1:1, Wahyu 22:1",
   );
-  await page.getByLabel("API key ESV", { exact: true }).fill("church-esv-key");
-  await page.getByLabel(/ketentuan ESV API/).check();
-  await page.getByRole("button", { name: "Simpan ESV", exact: true }).click();
-  await page.getByRole("button", { name: "Tes ESV", exact: true }).click();
-  await expect(bible(page)).toContainText(
-    "Berhasil · Genesis 1:1: ESV test verse 1.",
-  );
-  await page.getByLabel("Kolom kiri", { exact: true }).selectOption("tb2");
-  await page.getByLabel("Kolom kanan", { exact: true }).selectOption("esv");
+  await page.getByLabel("Versi Alkitab", { exact: true }).selectOption("tb2");
 }
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -80,46 +55,36 @@ test.beforeEach(async ({ page }) => {
   ).toBeEnabled();
 });
 
-test("TB2 left and ESV right from the official APIs, with the church's keys, through LIVE", async ({
+test("TB2 from LAI's official API, with the church's key, through LIVE", async ({
   page,
 }) => {
   test.setTimeout(180000);
   const seen = await mockApis(page);
   await install(page);
   await expect(
-    page.getByLabel("Kolom kiri", { exact: true }).locator("option[value=tb2]"),
+    page
+      .getByLabel("Versi Alkitab", { exact: true })
+      .locator("option[value=tb2]"),
   ).toHaveAttribute("disabled", "");
   await configure(page);
 
   await page.getByLabel("Cari ayat", { exact: true }).fill("Kej 1:3-5");
   await page.getByRole("button", { name: "Pilih", exact: true }).click();
   const header = rows(page).first();
-  await expect(header).toContainText("Indonesia · TB2 (online)");
-  await expect(header).toContainText("English · ESV (online)");
+  await expect(header).toContainText("TB2 (online)");
+  await expect(header).not.toContainText("English");
   await expect(rows(page).nth(1)).toContainText("TB2 uji ayat 3.");
-  await expect(rows(page).nth(1)).toContainText("ESV test verse 3.");
   await expect(rows(page).last()).toContainText("TB2 uji ayat 5.");
-  // The passage and the key steps point at esv.org.
-  await expect(
-    bible(page).getByRole("link", { name: "esv.org ↗" }),
-  ).toHaveAttribute("href", "https://www.esv.org/Genesis+1:3-5/");
-  await expect(
-    bible(page).getByRole("link", { name: "Buat aplikasi di api.esv.org" }),
-  ).toHaveAttribute("href", "https://api.esv.org/account/create-application/");
-  await expect(
-    bible(page).getByRole("link", { name: "www.esv.org", exact: true }).first(),
-  ).toHaveAttribute("href", "https://www.esv.org");
+  // No English source is offered anywhere.
+  await expect(bible(page)).not.toContainText("ESV");
+  await expect(page.getByLabel("Kolom kanan", { exact: true })).toHaveCount(0);
 
   const lai = seen.lai.find((r) => r.url.endsWith("/bible/tb2/kejadian/1/3-5"));
   expect(lai?.auth).toBe("Bearer church-lai-key");
-  const esv = seen.esv.find(
-    (r) => new URL(r.url).searchParams.get("q") === "01001003-01001005",
-  );
-  expect(esv?.auth).toBe("Token church-esv-key");
   // Keys stay in this browser's localStorage only.
   expect(
     await page.evaluate(() => localStorage.getItem("worship-bible-online")),
-  ).toContain("church-esv-key");
+  ).toContain("church-lai-key");
 
   await bible(page)
     .getByRole("button", { name: "Preview", exact: true })
@@ -129,21 +94,15 @@ test("TB2 left and ESV right from the official APIs, with the church's keys, thr
   const projector = await pending;
   await expect(page.getByTestId("connection-status")).toHaveText("Tersinkron");
   await page.getByRole("button", { name: "Go Live", exact: true }).click();
-  await expect(
-    projector.locator('.slide-column[data-column="left"]'),
-  ).toContainText(
+  await expect(projector.locator(".slide-lines")).toContainText(
     /³\s?TB2 uji ayat 3\. ⁴\s?TB2 uji ayat 4\. ⁵\s?TB2 uji ayat 5\./,
   );
-  await expect(
-    projector.locator('.slide-column[data-column="right"]'),
-  ).toContainText(/³\s?ESV test verse 3\..*⁵\s?ESV test verse 5\./);
+  await expect(projector.locator(".slide-column")).toHaveCount(0);
   const footer = projector.locator(".scripture-footer");
-  await expect(footer).toContainText("Kejadian 1:3–5 · TB2 · 2023");
-  await expect(footer).toContainText("Genesis 1:3–5 · ESV · 2016");
-  await expect(footer).not.toContainText("©");
+  await expect(footer).toHaveText("Kejadian 1:3–5 · TB2 · 2023");
 });
 
-test("without internet, verses not fetched yet fall back to AYT / KJV and say so", async ({
+test("without internet, verses not fetched yet fall back to AYT and say so", async ({
   page,
 }) => {
   test.setTimeout(180000);
@@ -151,7 +110,6 @@ test("without internet, verses not fetched yet fall back to AYT / KJV and say so
   await install(page);
   await configure(page);
   await page.unrouteAll({ behavior: "ignoreErrors" });
-  await page.route("https://api.esv.org/**", (route) => route.abort());
   await page.route("https://bible-api.alkitab.or.id/**", (route) =>
     route.abort(),
   );
@@ -169,28 +127,26 @@ test("without internet, verses not fetched yet fall back to AYT / KJV and say so
   // No Preview monitor: what Go Live shows is checked in Live Output.
   await page.getByRole("button", { name: "Go Live", exact: true }).click();
   const live = page.getByRole("region", { name: "LIVE projector control" });
-  await expect(live.locator('.slide-column[data-column="left"]')).toContainText(
+  await expect(live.locator(".slide-lines")).toContainText(
     "Karena Allah sangat mengasihi dunia ini",
   );
-  await expect(
-    live.locator('.slide-column[data-column="right"]'),
-  ).toContainText("For God so loved the world");
+  await expect(live.locator(".slide-lines")).not.toContainText(
+    "For God so loved the world",
+  );
 
   // The online sources panel is still open from configure().
   await expect(bible(page)).toContainText(
-    /Tersimpan: TB \d+\/500 · TB2 \d+\/500 · ESV \d+\/500 ayat/,
+    /Tersimpan: TB \d+\/500 · TB2 \d+\/500 ayat/,
   );
   await page
     .getByRole("button", { name: "Hapus cache online", exact: true })
     .click();
   await expect(bible(page)).toContainText(
-    "Tersimpan: TB 0/500 · TB2 0/500 · ESV 0/500 ayat",
+    "Tersimpan: TB 0/500 · TB2 0/500 ayat",
   );
 });
 
-test("TB from Alkitab SABDA in the left column, without an API key", async ({
-  page,
-}) => {
+test("TB from Alkitab SABDA, without an API key", async ({ page }) => {
   test.setTimeout(180000);
   const asked: string[] = [];
   await page.route("**/api/sabda?**", (route) => {
@@ -213,11 +169,13 @@ test("TB from Alkitab SABDA in the left column, without an API key", async ({
   await install(page);
   await page.getByText(/^Sumber online:/).click();
   await expect(
-    page.getByLabel("Kolom kiri", { exact: true }).locator("option[value=tb]"),
+    page
+      .getByLabel("Versi Alkitab", { exact: true })
+      .locator("option[value=tb]"),
   ).toHaveAttribute("disabled", "");
   await page.getByLabel(/TB dipakai untuk ibadah non-komersial/).check();
   await page.getByRole("button", { name: "Pakai TB", exact: true }).click();
-  await expect(page.getByLabel("Kolom kiri", { exact: true })).toHaveValue(
+  await expect(page.getByLabel("Versi Alkitab", { exact: true })).toHaveValue(
     "tb",
   );
   await page.getByRole("button", { name: "Tes TB", exact: true }).click();
@@ -227,11 +185,9 @@ test("TB from Alkitab SABDA in the left column, without an API key", async ({
 
   await page.getByLabel("Cari ayat", { exact: true }).fill("Kej 1:3-5");
   await page.getByRole("button", { name: "Pilih", exact: true }).click();
-  await expect(rows(page).first()).toContainText("Indonesia · TB (SABDA)");
+  await expect(rows(page).first()).toContainText("TB (SABDA)");
   await expect(rows(page).nth(1)).toContainText("TB uji ayat 3.");
-  await expect(rows(page).nth(1)).toContainText(
-    "And God said, Let there be light: and there was light.",
-  );
+  await expect(rows(page).nth(1)).not.toContainText("Let there be light");
   expect(asked).toContain("Kejadian 1:3-5");
   await expect(
     bible(page).getByRole("link", { name: "sabda.org ↗" }),
@@ -243,9 +199,9 @@ test("TB from Alkitab SABDA in the left column, without an API key", async ({
   // No Preview monitor: what Go Live shows is checked in Live Output.
   await page.getByRole("button", { name: "Go Live", exact: true }).click();
   const live = page.getByRole("region", { name: "LIVE projector control" });
-  await expect(
-    live.locator('.slide-column[data-column="left"]').first(),
-  ).toContainText(/³\s?TB uji ayat 3\..*⁵\s?TB uji ayat 5\./);
+  await expect(live.locator(".slide-lines").first()).toContainText(
+    /³\s?TB uji ayat 3\..*⁵\s?TB uji ayat 5\./,
+  );
   await expect(live.locator(".scripture-footer").first()).toContainText(
     "Kejadian 1:3–5 · TB · 1974",
   );

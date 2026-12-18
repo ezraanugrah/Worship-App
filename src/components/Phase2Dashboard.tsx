@@ -176,7 +176,7 @@ export function Phase2Dashboard({
           typeof scriptureServices.scriptureRepo.resolveWorkspace
         >[1],
       );
-      // TB2 / ESV columns from the official APIs, when chosen and cached.
+      // TB / TB2 text from the official sources, when chosen and cached.
       const online = await applyOnline(resolved, loadSettings());
       resolved = online.data;
       if (online.notes.length) setMessage(online.notes.join(" "));

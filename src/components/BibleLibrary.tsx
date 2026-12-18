@@ -16,20 +16,16 @@ import {
 import { resolveReference } from "../scriptures/references";
 import {
   BUNDLED_BIBLES,
-  ENGLISH,
   INDONESIAN,
   downloadBible,
   findBible,
-} from "../scriptures/bilingual";
+} from "../scriptures/bundledBible";
 import {
-  ESV_LINKS,
   LAI_BASE,
   ONLINE_ATTRIBUTION,
   ONLINE_LIMIT,
   OnlineCache,
   ensureOnline,
-  esvPassageUrl,
-  fetchEsv,
   fetchLai,
   fetchSabda,
   sabdaChapterUrl,
@@ -55,10 +51,9 @@ function settle(importer: ImportCoordinator, phases: ImportState["phase"][]) {
   });
 }
 /**
- * Scriptures tab: the two-language Bible. Pick a book, chapter and verse
- * range (or type "Kej 1:3-10"); the verses show side by side, Indonesian
- * (AYT) on the left and English (KJV) on the right, and Preview / LIVE use
- * the same two columns.
+ * Scriptures tab: the Indonesian Bible (AYT). Pick a book, chapter and verse
+ * range (or type "Kej 1:3-10"); the verses show in one column, and Preview /
+ * LIVE use the same text.
  */
 export function BibleLibrary({
   repo,
@@ -86,30 +81,24 @@ export function BibleLibrary({
   onTarget: () => Promise<Target>;
 }) {
   const translations = data.translations ?? [],
-    id = findBible(INDONESIAN, translations),
-    en = findBible(ENGLISH, translations);
+    id = findBible(INDONESIAN, translations);
   return (
     <div className="scriptures-content">
-      <section className="bible-section" aria-label="Alkitab / Bible">
+      <section className="bible-section" aria-label="Alkitab">
         <div className="bible-heading">
           <span className="library-art" aria-hidden="true">
             <BookOpen size={22} />
           </span>
           <div>
-            <h3>Alkitab / Bible</h3>
-            <p>
-              {t(
-                "Indonesia (AYT) di kiri · English (KJV) di kanan · tersimpan offline",
-              )}
-            </p>
+            <h3>Alkitab</h3>
+            <p>{t("Alkitab Yang Terbuka (AYT) · tersimpan offline")}</p>
           </div>
         </div>
         {background}
-        {id && en ? (
+        {id ? (
           <Picker
             repo={repo}
             id={id}
-            en={en}
             editable={editable}
             busy={busy}
             onPreview={onPreview}
@@ -180,14 +169,10 @@ function Install({
             )}
           </span>
         </li>
-        <li>
-          <strong>English · King James Version (KJV, 1769)</strong>
-          <span>Public Domain</span>
-        </li>
       </ul>
       <p className="field-help">
         {t(
-          "Kejadian sampai Wahyu, 66 kitab, 31.102 ayat per bahasa. Diunduh sekali (sekitar 3 MB), lalu tersimpan offline di perangkat ini.",
+          "Kejadian sampai Wahyu, 66 kitab, 31.102 ayat. Diunduh sekali (sekitar 1,5 MB), lalu tersimpan offline di perangkat ini.",
         )}
       </p>
       <label className="attestation">
@@ -198,7 +183,7 @@ function Install({
           onChange={(e) => setAgreed(e.target.checked)}
         />
         {t(
-          "Alkitab ini dipakai untuk ibadah non-komersial, dengan atribusi di setiap slide, sesuai lisensi AYT dan KJV.",
+          "Alkitab ini dipakai untuk ibadah non-komersial, dengan atribusi di setiap slide, sesuai lisensi AYT.",
         )}
       </label>
       <button
@@ -228,7 +213,6 @@ const range = (from: number, to: number) =>
 function Picker({
   repo,
   id,
-  en,
   editable,
   busy,
   onPreview,
@@ -237,7 +221,6 @@ function Picker({
 }: {
   repo: ScriptureRepository;
   id: Translation;
-  en: Translation;
   editable: boolean;
   busy: boolean;
   onPreview: (selection: ScriptureSelection) => void;
@@ -249,10 +232,7 @@ function Picker({
     [from, setFrom] = useState(1),
     [to, setTo] = useState(1),
     [query, setQuery] = useState(""),
-    [rows, setRows] = useState<{ left: Verse[]; right: Verse[] }>({
-      left: [],
-      right: [],
-    }),
+    [rows, setRows] = useState<Verse[]>([]),
     [message, setMessage] = useState(""),
     [error, setError] = useState(""),
     [settings, setSettings] = useState(() => loadSettings()),
@@ -261,38 +241,30 @@ function Picker({
     [cached, setCached] = useState(0),
     [fetching, setFetching] = useState(false);
   const book = id.books.find((b) => b.id === bookId) ?? id.books[0],
-    english = en.books.find((b) => b.id === book.id),
     verses =
       book.chapters.find((c) => c.number === chapter)?.verses ??
       book.chapters[0].verses;
   useEffect(() => {
     let current = true;
-    setRows({ left: [], right: [] });
-    void Promise.all([
-      repo.chapter(id.id, book.id, chapter),
-      repo.chapter(en.id, book.id, chapter),
-    ])
-      .then(([left, right]) => {
-        if (current) setRows({ left, right });
+    setRows([]);
+    void repo
+      .chapter(id.id, book.id, chapter)
+      .then((verses) => {
+        if (current) setRows(verses);
       })
       .catch((e) => current && setError((e as Error).message));
     return () => {
       current = false;
     };
-  }, [repo, id.id, en.id, book.id, chapter]);
+  }, [repo, id.id, book.id, chapter]);
   const online = usesOnline(settings),
     passage = {
-      book: {
-        id: book.id,
-        order: book.order,
-        idName: book.name,
-        enName: english?.name ?? book.id,
-      },
+      book: { id: book.id, order: book.order, idName: book.name },
       chapter,
       from,
       to,
     };
-  /** Fetches TB2/ESV for the picked verses; errors are shown, never thrown. */
+  /** Fetches TB/TB2 for the picked verses; errors are shown, never thrown. */
   async function fetchOnline() {
     if (!online) return;
     setFetching(true);
@@ -315,24 +287,19 @@ function Picker({
     () =>
       range(from, to).map((n) => ({
         n,
-        left:
+        text:
           settings.left === "ayt"
-            ? rows.left.find((v) => v.verse === n)?.text
+            ? rows.find((v) => v.verse === n)?.text
             : cache.get(settings.left, book.id, chapter, n),
-        right:
-          settings.right === "esv"
-            ? cache.get("esv", book.id, chapter, n)
-            : rows.right.find((v) => v.verse === n)?.text,
       })),
     [rows, from, to, settings, cached, book.id, chapter],
   );
   const leftName =
-      settings.left === "tb"
-        ? "TB (SABDA)"
-        : settings.left === "tb2"
-          ? "TB2 (online)"
-          : "AYT",
-    rightName = settings.right === "esv" ? "ESV (online)" : "KJV";
+    settings.left === "tb"
+      ? "TB (SABDA)"
+      : settings.left === "tb2"
+        ? "TB2 (online)"
+        : "AYT";
   const label = `${book.name} ${chapter}:${from}${to > from ? `–${to}` : ""}`;
   function selection(): ScriptureSelection {
     return {
@@ -398,7 +365,7 @@ function Picker({
           {t("Cari cepat")}
           <input
             aria-label="Cari ayat"
-            placeholder={t("Kej 1:3-10 atau John 3:16")}
+            placeholder={t("Kej 1:3-10 atau Yoh 3:16")}
             maxLength={60}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -418,7 +385,7 @@ function Picker({
           >
             {id.books.map((b) => (
               <option key={b.id} value={b.id}>
-                {b.name} · {en.books.find((x) => x.id === b.id)?.name ?? b.id}
+                {b.name}
               </option>
             ))}
           </select>
@@ -473,14 +440,9 @@ function Picker({
         </label>
       </div>
       <div className="bible-actions">
-        <strong>
-          {label}
-          {english
-            ? ` · ${english.name} ${chapter}:${from}${to > from ? `–${to}` : ""}`
-            : ""}
-        </strong>
+        <strong>{label}</strong>
         <a
-          className="bible-esv-link"
+          className="bible-ext-link"
           href={sabdaChapterUrl(book.order, chapter)}
           target="_blank"
           rel="noreferrer"
@@ -488,17 +450,6 @@ function Picker({
         >
           sabda.org ↗
         </a>
-        {english && (
-          <a
-            className="bible-esv-link"
-            href={esvPassageUrl(english.name, chapter, from, to)}
-            target="_blank"
-            rel="noreferrer"
-            title={t("Buka perikop ini di www.esv.org")}
-          >
-            esv.org ↗
-          </a>
-        )}
         <button
           className="button secondary"
           disabled={busy}
@@ -525,7 +476,6 @@ function Picker({
             what: [
               settings.left === "tb" && t("TB dari Alkitab SABDA"),
               settings.left === "tb2" && "TB2",
-              settings.right === "esv" && "ESV",
             ]
               .filter(Boolean)
               .join(` ${t("dan")} `),
@@ -538,47 +488,30 @@ function Picker({
           <button onClick={() => setError("")}>{t("Tutup")}</button>
         </div>
       )}
-      <div className="bible-columns" role="table" aria-label="Ayat dua bahasa">
+      <div className="bible-columns" role="table" aria-label="Daftar ayat">
         <div className="bible-row bible-head" role="row">
           <span role="columnheader">{t("Ayat")}</span>
-          <span role="columnheader">Indonesia · {leftName}</span>
-          <span role="columnheader">English · {rightName}</span>
+          <span role="columnheader">{leftName}</span>
         </div>
-        {shown.map(({ n, left, right }) => (
+        {shown.map(({ n, text }) => (
           <div className="bible-row" role="row" key={n}>
             <span role="cell" className="bible-number">
               {chapter}:{n}
             </span>
             <span role="cell" className="exact-text">
-              {left ?? "…"}
-            </span>
-            <span role="cell" className="exact-text">
-              {right ?? "…"}
+              {text ?? "…"}
             </span>
           </div>
         ))}
       </div>
-      {/* The bundled AYT/KJV need no licence line here; TB, TB2 and ESV
-          from the APIs keep their notice in this tab. Slides show only the
-          reference line (edition named, e.g. "· ESV · 2016"). */}
-      {(settings.left !== "ayt" || settings.right === "esv") && (
+      {/* The bundled AYT needs no licence line here; TB and TB2 from the
+          online sources keep their notice in this tab. Slides show only the
+          reference line (edition named, e.g. "· TB · 1974"). */}
+      {settings.left !== "ayt" && (
         <p className="field-help">
           {settings.left === "tb"
             ? `${ONLINE_ATTRIBUTION.tb} (Alkitab SABDA)`
-            : settings.left === "tb2"
-              ? ONLINE_ATTRIBUTION.tb2
-              : "AYT © YLSA · CC BY-NC-SA"}{" "}
-          ·{" "}
-          {settings.right === "esv" ? (
-            <>
-              ESV® © Crossway ·{" "}
-              <a href="https://www.esv.org" target="_blank" rel="noreferrer">
-                www.esv.org
-              </a>
-            </>
-          ) : (
-            "KJV Public Domain"
-          )}
+            : ONLINE_ATTRIBUTION.tb2}
           .
         </p>
       )}
@@ -595,8 +528,7 @@ function Picker({
 }
 
 /**
- * ESV (esv.org's official ESV API) and TB2 (LAI Bible API) with the
- * church's own API keys,
+ * TB (Alkitab SABDA, no key) and TB2 (LAI Bible API, the church's own key),
  * kept only in this browser. See src/scriptures/online.ts for the rules.
  */
 function OnlineSources({
@@ -612,23 +544,16 @@ function OnlineSources({
     [tb2Base, setTb2Base] = useState(settings.tb2?.base ?? LAI_BASE),
     [tb2Version, setTb2Version] = useState(settings.tb2?.version ?? "tb2"),
     [tb2Agreed, setTb2Agreed] = useState(settings.tb2?.agreed ?? false),
-    [esvKey, setEsvKey] = useState(settings.esv?.key ?? ""),
-    [esvAgreed, setEsvAgreed] = useState(settings.esv?.agreed ?? false),
     [tbAgreed, setTbAgreed] = useState(settings.tb?.agreed ?? false),
-    [status, setStatus] = useState({ tb: "", tb2: "", esv: "" }),
+    [status, setStatus] = useState({ tb: "", tb2: "" }),
     [, setTick] = useState(0);
   const tb2 = {
-      key: tb2Key.trim(),
-      base: tb2Base.trim() || LAI_BASE,
-      version: tb2Version.trim() || "tb2",
-      agreed: tb2Agreed,
-    },
-    esv = { key: esvKey.trim(), agreed: esvAgreed };
-  function save(
-    next: OnlineSettings,
-    version: "tb" | "tb2" | "esv",
-    note: string,
-  ) {
+    key: tb2Key.trim(),
+    base: tb2Base.trim() || LAI_BASE,
+    version: tb2Version.trim() || "tb2",
+    agreed: tb2Agreed,
+  };
+  function save(next: OnlineSettings, version: "tb" | "tb2", note: string) {
     try {
       saveSettings(next);
       onChange(next);
@@ -641,17 +566,13 @@ function OnlineSources({
     counts = {
       tb: cache.count("tb"),
       tb2: cache.count("tb2"),
-      esv: cache.count("esv"),
     };
-  async function test(version: "tb" | "tb2" | "esv") {
+  async function test(version: "tb" | "tb2") {
     setStatus((s) => ({ ...s, [version]: "Menguji…" }));
     try {
       if (version === "tb") {
         const [v] = await fetchSabda("Yohanes", 43, 3, 16, 16);
         setStatus((s) => ({ ...s, tb: `Berhasil · Yohanes 3:16: ${v.text}` }));
-      } else if (version === "esv") {
-        const [v] = await fetchEsv(esv.key, 1, 1, 1, 1);
-        setStatus((s) => ({ ...s, esv: `Berhasil · Genesis 1:1: ${v.text}` }));
       } else {
         const checked: string[] = [];
         for (const [name, chapter] of [
@@ -671,20 +592,18 @@ function OnlineSources({
   }
   return (
     <details className="bible-online">
-      <summary>
-        {t("Sumber online: TB (SABDA), ESV (esv.org), TB2 (LAI)")}
-      </summary>
+      <summary>{t("Sumber online: TB (SABDA), TB2 (LAI)")}</summary>
       <p className="field-help">
         {t(
-          "Teks diambil per perikop dari sumber resmi. Pengaturan dan API key hanya disimpan di browser ini (tidak ikut backup). Hanya ayat yang dipilih yang diambil, maks. {n} ayat per versi, terhapus otomatis setelah 30 hari. Tanpa internet, ayat yang belum tersimpan memakai AYT/KJV.",
+          "Teks diambil per perikop dari sumber resmi. Pengaturan dan API key hanya disimpan di browser ini (tidak ikut backup). Hanya ayat yang dipilih yang diambil, maks. {n} ayat per versi, terhapus otomatis setelah 30 hari. Tanpa internet, ayat yang belum tersimpan memakai AYT.",
           { n: ONLINE_LIMIT },
         )}
       </p>
       <div className="bible-columns-choice">
         <label>
-          {t("Kolom kiri (Indonesia)")}
+          {t("Versi Alkitab")}
           <select
-            aria-label="Kolom kiri"
+            aria-label="Versi Alkitab"
             value={settings.left}
             onChange={(e) =>
               save(
@@ -700,28 +619,6 @@ function OnlineSources({
             </option>
             <option value="tb2" disabled={!settings.tb2?.agreed}>
               TB2 · online (Bible API LAI)
-            </option>
-          </select>
-        </label>
-        <label>
-          {t("Kolom kanan (English)")}
-          <select
-            aria-label="Kolom kanan"
-            value={settings.right}
-            onChange={(e) =>
-              save(
-                {
-                  ...settings,
-                  right: e.target.value as OnlineSettings["right"],
-                },
-                "esv",
-                "",
-              )
-            }
-          >
-            <option value="kjv">KJV · offline</option>
-            <option value="esv" disabled={!settings.esv?.agreed}>
-              ESV · online (ESV API)
             </option>
           </select>
         </label>
@@ -768,7 +665,7 @@ function OnlineSources({
               save(
                 { ...settings, tb: { agreed: true }, left: "tb" },
                 "tb",
-                t("TB aktif di Kolom kiri."),
+                t("TB aktif."),
               )
             }
           >
@@ -803,111 +700,6 @@ function OnlineSources({
             {t(status.tb)}
           </p>
         )}
-      </fieldset>
-      <fieldset className="bible-api">
-        <legend>ESV · esv.org (Crossway)</legend>
-        <ol className="bible-steps">
-          <li>
-            <a href={ESV_LINKS.register} target="_blank" rel="noreferrer">
-              {t("Buat akun gratis di esv.org")}
-            </a>{" "}
-            {t("atas nama gereja, atau")}{" "}
-            <a href={ESV_LINKS.signIn} target="_blank" rel="noreferrer">
-              {t("masuk")}
-            </a>
-            .
-          </li>
-          <li>
-            <a href={ESV_LINKS.createKey} target="_blank" rel="noreferrer">
-              {t("Buat aplikasi di api.esv.org")}
-            </a>
-            :{" "}
-            {t(
-              'beri nama (mis. WorshipApp) dan keterangan "proyeksi ayat untuk ibadah gereja, non-komersial".',
-            )}
-          </li>
-          <li>
-            {t(
-              "Salin API key aplikasi itu ke kolom di bawah, centang ketentuan, klik Simpan ESV lalu Tes ESV.",
-            )}
-          </li>
-        </ol>
-        <label>
-          {t("API key ESV")}
-          <input
-            aria-label="API key ESV"
-            type="password"
-            autoComplete="off"
-            spellCheck={false}
-            value={esvKey}
-            onChange={(e) => setEsvKey(e.target.value)}
-          />
-        </label>
-        <label className="attestation">
-          <input
-            type="checkbox"
-            checked={esvAgreed}
-            onChange={(e) => setEsvAgreed(e.target.checked)}
-          />
-          {t("Dipakai untuk ibadah non-komersial sesuai")}{" "}
-          <a href={ESV_LINKS.terms} target="_blank" rel="noreferrer">
-            {t("ketentuan ESV API")}
-          </a>
-          :{" "}
-          {t(
-            "paling banyak 500 ayat tersimpan, teks tidak diubah, atribusi ESV dan www.esv.org.",
-          )}
-        </label>
-        <div className="bible-api-actions">
-          <button
-            className="button primary"
-            disabled={!esv.key || !esvAgreed}
-            onClick={() =>
-              save(
-                { ...settings, esv },
-                "esv",
-                t("Tersimpan di perangkat ini. Pilih ESV di Kolom kanan."),
-              )
-            }
-          >
-            {t("Simpan ESV")}
-          </button>
-          <button
-            className="button secondary"
-            disabled={!esv.key}
-            onClick={() => void test("esv")}
-          >
-            {t("Tes ESV")}
-          </button>
-          <button
-            className="text-button"
-            disabled={!settings.esv}
-            onClick={() => {
-              cache.clear("esv");
-              refresh();
-              setEsvKey("");
-              setEsvAgreed(false);
-              save(
-                { ...settings, esv: null, right: "kjv" },
-                "esv",
-                t("Key ESV dan cache dihapus."),
-              );
-            }}
-          >
-            {t("Hapus key")}
-          </button>
-        </div>
-        {status.esv && (
-          <p className="field-help" role="status">
-            {t(status.esv)}
-          </p>
-        )}
-        <p className="field-help">
-          {ONLINE_ATTRIBUTION.esvNotice}{" "}
-          <a href="https://www.esv.org" target="_blank" rel="noreferrer">
-            www.esv.org
-          </a>
-        </p>
       </fieldset>
       <fieldset className="bible-api">
         <legend>TB2 · Bible API Lembaga Alkitab Indonesia</legend>
@@ -963,7 +755,7 @@ function OnlineSources({
               save(
                 { ...settings, tb2 },
                 "tb2",
-                t("Tersimpan di perangkat ini. Pilih TB2 di Kolom kiri."),
+                t("Tersimpan di perangkat ini. Pilih TB2 di Versi Alkitab."),
               )
             }
           >
@@ -1002,10 +794,9 @@ function OnlineSources({
       </fieldset>
       <div className="bible-api-actions">
         <span className="field-help">
-          {t("Tersimpan: TB {tb}/{n} · TB2 {tb2}/{n} · ESV {esv}/{n} ayat", {
+          {t("Tersimpan: TB {tb}/{n} · TB2 {tb2}/{n} ayat", {
             tb: counts.tb,
             tb2: counts.tb2,
-            esv: counts.esv,
             n: ONLINE_LIMIT,
           })}
         </span>
@@ -1014,7 +805,6 @@ function OnlineSources({
           onClick={() => {
             cache.clear("tb");
             cache.clear("tb2");
-            cache.clear("esv");
             refresh();
           }}
         >

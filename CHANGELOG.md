@@ -2,6 +2,13 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Alkitab bahasa Indonesia saja
+
+- Tab Scriptures kini hanya bahasa Indonesia: Alkitab Yang Terbuka (AYT). Kolom English (KJV), nama kitab bahasa Inggris, tautan esv.org, dan sumber online ESV dihapus.
+- Slide ayat di Preview, LIVE, dan proyektor tampil satu kolom berbahasa Indonesia dengan referensi "Kitab pasal:ayat · AYT · 2024".
+- Pasang Alkitab kini hanya mengunduh AYT (sekitar 1,5 MB). File `kjv.json` dan skrip pembuatnya dihapus. KJV yang sudah terpasang dari versi lama diabaikan dan tidak pernah muncul di slide.
+- Sumber online tetap ada untuk versi Indonesia: TB (Alkitab SABDA, tanpa key) dan TB2 (Bible API LAI, dengan key gereja), dipilih di **Versi Alkitab**.
+
 ## [Belum dirilis] — Tema putih + navy
 
 - Layar operator kini terang: panel putih, latar abu-biru sangat muda, teks navy/hitam, dan bar atas navy dengan teks putih, mengikuti warna logo. Aksen oranye diganti navy; tombol utama navy dengan teks putih.
