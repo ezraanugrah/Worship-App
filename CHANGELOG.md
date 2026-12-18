@@ -2,6 +2,12 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Tema putih + navy
+
+- Layar operator kini terang: panel putih, latar abu-biru sangat muda, teks navy/hitam, dan bar atas navy dengan teks putih, mengikuti warna logo. Aksen oranye diganti navy; tombol utama navy dengan teks putih.
+- Merah tetap untuk LIVE dan peringatan; status BLACK tetap hitam. Pratinjau Live Output tetap berlatar hitam.
+- Tampilan di jendela proyektor (slide, lirik, ayat dan keterangannya, tema slide) tidak berubah sama sekali.
+
 ## [Belum dirilis] — Logo Worship-App
 
 - Logo baru (huruf W dengan tombol putar) di kiri atas, di samping nama Worship-App.
