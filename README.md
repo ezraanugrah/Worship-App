@@ -1,6 +1,6 @@
 # Worship-App
 
-Aplikasi presentasi ibadah untuk gereja mana pun: lagu, jadwal ibadah, Alkitab dua bahasa, media, tema, dan jendela proyektor, tetap jalan tanpa internet. Layar operator berbahasa Indonesia. Cara memasangnya online: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Aplikasi presentasi ibadah untuk gereja mana pun: lagu, jadwal ibadah, Alkitab dua bahasa, media, tema, dan jendela proyektor, tetap jalan tanpa internet. Layar operator berbahasa Indonesia. Cara memasangnya online: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Logo lengkap: [docs/brand/logo.png](docs/brand/logo.png).
 
 Phase 7 Backup, Restore, Recovery & Security untuk aplikasi presentasi ibadah offline. Implementasi lokal sesuai [PRD](docs/PRD.md), tanpa analitik. Data tetap tersimpan offline di tiap perangkat; satu-satunya layanan online opsional adalah sinkron lagu Musik antar laptop lewat Supabase milik gereja ([docs/SYNC.md](docs/SYNC.md)). Alkitab bawaan: AYT (Indonesia, CC BY-NC-SA) dan KJV (English, domain publik).
 

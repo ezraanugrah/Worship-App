@@ -2781,12 +2781,21 @@ footer > span:last-child {
   background: linear-gradient(#2a2d31, #1f2124);
 }
 .worship-ui .brand {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  /* Logo on the left, name and version stacked beside it. */
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 8px;
   padding: 0 12px 0 4px;
   border-right: 1px solid var(--sg-edge);
   line-height: 1;
+}
+.worship-ui .brand-logo {
+  grid-row: 1 / span 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
 }
 .worship-ui .brand-word {
   color: #fff;

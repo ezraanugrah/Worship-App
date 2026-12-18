@@ -36,7 +36,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "prompt",
-      includeAssets: ["icon.svg"],
+      includeAssets: ["logo-mark.png"],
       manifest: {
         name: "Worship-App",
         short_name: "Worship-App",

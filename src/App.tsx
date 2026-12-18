@@ -318,6 +318,14 @@ export default function App() {
     <div className="app-shell worship-ui" data-page={page}>
       <header className="topbar">
         <a href="#/" className="brand" aria-label="Worship-App Dashboard">
+          <img
+            className="brand-logo"
+            src="/logo-mark.png"
+            alt=""
+            aria-hidden="true"
+            width={30}
+            height={30}
+          />
           <span className="brand-word">
             Worship-<b>App</b>
           </span>

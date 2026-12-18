@@ -2,6 +2,11 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Logo Worship-App
+
+- Logo baru (huruf W dengan tombol putar) di kiri atas, di samping nama Worship-App.
+- Ikon tab browser dan ikon saat dipasang di laptop/HP memakai logo yang sama; ikon salib lama dihapus. Logo lengkap dengan tulisan: `docs/brand/logo.png`.
+
 ## [Belum dirilis] — Bahasa Indonesia saja, tanpa Susun Otomatis
 
 - Layar operator dan jendela proyektor hanya berbahasa Indonesia. Tombol bahasa ID/EN di kanan atas dan kamus bahasa Inggris dihapus; pilihan English yang tersimpan dari versi sebelumnya diabaikan. Alkitab tetap dua kolom (AYT dan KJV) dan lirik tetap seperti diketik.
