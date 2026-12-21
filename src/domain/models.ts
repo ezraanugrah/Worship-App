@@ -1,4 +1,4 @@
-import { themeId as validThemeId } from "../themes/models";
+import { SCRIPTURE_THEME_ID, themeId as validThemeId } from "../themes/models";
 import {
   validSelection as validMediaSelection,
   type MediaSelection,
@@ -107,6 +107,12 @@ export type SongInput = {
   language: string;
   sections: SongSection[];
   order: string[];
+  /**
+   * The song's own background (Latar lagu, chosen in the song editor). A
+   * background chosen on a Jadwal Ibadah item comes first; without either
+   * the song uses the main background (tab Latar › Terapkan).
+   */
+  themeId?: string | null;
 };
 export type Song = SongInput & {
   id: string;
@@ -262,6 +268,9 @@ export function validSongInput(
     text(s.author, 200) &&
     text(s.category, 100) &&
     text(s.language, 100) &&
+    (s.themeId === undefined ||
+      s.themeId === null ||
+      (validThemeId(s.themeId) && s.themeId !== SCRIPTURE_THEME_ID)) &&
     Array.isArray(s.sections) &&
     s.sections.length > 0 &&
     s.sections.length <= 200 &&

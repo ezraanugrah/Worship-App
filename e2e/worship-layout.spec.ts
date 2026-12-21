@@ -585,13 +585,15 @@ test("a newly added song is highlighted in Musik and dragged into Jadwal Ibadah 
   await page.mouse.move(zone!.x + zone!.width / 2, zone!.y + zone!.height / 2, {
     steps: 12,
   });
-  await expect(page.locator(".drop-hint")).toHaveText(
+  await expect(page.locator(".drop-hint:not([data-for])")).toHaveText(
     "Lepas di sini → Minggu 1",
   );
+  // The hint for backgrounds stays hidden while a song is dragged.
+  await expect(page.locator('.drop-hint[data-for="theme"]')).toBeHidden();
   await page.mouse.up();
   await expect(page.getByTestId("schedule-item")).toHaveCount(1);
   await expect(page.getByTestId("schedule-item")).toContainText("Zaman Baru");
-  await expect(page.locator(".drop-hint")).toBeHidden();
+  await expect(page.locator(".drop-hint:not([data-for])")).toBeHidden();
   // A search that hides the next new song is cleared so it can be dragged.
   await page.getByLabel("Cari musik", { exact: true }).fill("Agung");
   await song(page, "Yesus Baik", ["Yesus Baik synthetic line."]);

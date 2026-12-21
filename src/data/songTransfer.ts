@@ -25,6 +25,11 @@ export type SongFileSong = {
   language: string;
   sections: { id: string; type: SectionType; label: string; text: string }[];
   order: string[];
+  /**
+   * Latar lagu. Kept on import only when this laptop has that background
+   * (Hitam always; a picture background after Cadangan & Pemulihan).
+   */
+  themeId?: string;
 };
 export type SongFile = {
   format: typeof SONG_FILE_FORMAT;
@@ -58,6 +63,7 @@ export function songFile(songs: Song[], date = new Date()): SongFile {
         text: x.text,
       })),
       order: [...s.order],
+      ...(s.themeId ? { themeId: s.themeId } : {}),
     })),
   };
 }
@@ -109,7 +115,7 @@ function songOf(raw: unknown): (SongInput & { id: string }) | null {
   )
     return null;
   const id = raw.id;
-  const input = {
+  const plain: SongInput = {
     title: typeof raw.title === "string" ? raw.title.trim() : "",
     author: typeof raw.author === "string" ? raw.author : "",
     category: typeof raw.category === "string" ? raw.category : "",
@@ -119,7 +125,13 @@ function songOf(raw: unknown): (SongInput & { id: string }) | null {
     ) as SongInput["sections"],
     order: raw.order as string[],
   };
-  return validSongInput(input, id) ? { ...input, id } : null;
+  const themed: SongInput =
+    typeof raw.themeId === "string"
+      ? { ...plain, themeId: raw.themeId }
+      : plain;
+  if (validSongInput(themed, id)) return { ...themed, id };
+  // A background this version does not know is dropped, not the song.
+  return validSongInput(plain, id) ? { ...plain, id } : null;
 }
 
 /**

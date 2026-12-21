@@ -5287,3 +5287,190 @@ body:has(.worship-ui) {
     overflow: visible;
   }
 }
+
+/* Latar per lagu ------------------------------------------------------
+   Jadwal Ibadah: the thumbnail left of each row is outside the open
+   button; for songs it is a button with the song's background that opens
+   the latar menu. Backgrounds dragged from the Latar tab drop on songs. */
+.worship-ui .schedule-item-top > .sched-thumb {
+  margin: 4px 0 4px 8px;
+}
+.worship-ui .schedule-item-top > span.sched-thumb {
+  cursor: pointer;
+}
+.worship-ui .latar-pick {
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+}
+.worship-ui .latar-pick:disabled {
+  cursor: default;
+}
+.worship-ui .latar-pick:hover:enabled,
+.worship-ui .latar-pick:focus-visible,
+.worship-ui .latar-pick[aria-expanded="true"] {
+  outline: 2px solid var(--sg-accent);
+  outline-offset: 1px;
+}
+.worship-ui .latar-pick .theme-swatch.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* The note stays visible on a background: small, in the corner. */
+.worship-ui .latar-pick .theme-swatch.fill ~ svg {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  color: #fff;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+}
+.worship-ui
+  .schedule-items
+  > li[data-open]
+  .latar-pick
+  .theme-swatch.fill
+  ~ svg {
+  color: #fff;
+}
+.worship-ui .theme-swatch {
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  width: 44px;
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  background: #08090b;
+  flex: 0 0 auto;
+}
+.worship-ui .theme-swatch .media-thumbnail {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  font-size: 0;
+}
+.worship-ui .latar-menu {
+  position: fixed;
+  z-index: 60;
+  display: grid;
+  gap: 2px;
+  width: 260px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid #c9d2e0;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(13, 20, 33, 0.22);
+}
+.worship-ui .latar-menu-head {
+  padding: 2px 6px 6px;
+  color: var(--sg-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.worship-ui .latar-menu [role="menuitemradio"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--sg-text);
+  text-align: left;
+  cursor: pointer;
+}
+.worship-ui .latar-menu [role="menuitemradio"]:hover,
+.worship-ui .latar-menu [role="menuitemradio"]:focus-visible {
+  background: #eef2f8;
+  outline: none;
+}
+.worship-ui .latar-menu [role="menuitemradio"][aria-checked="true"] {
+  background: var(--sg-accent);
+  color: #fff;
+}
+.worship-ui .latar-menu [aria-checked="true"] small {
+  color: #d5def0;
+}
+.worship-ui .latar-name {
+  display: grid;
+  min-width: 0;
+}
+.worship-ui .latar-name strong,
+.worship-ui .latar-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.worship-ui .latar-name strong {
+  font-size: 12px;
+}
+.worship-ui .latar-name small {
+  color: var(--sg-muted);
+  font-size: 10px;
+}
+.worship-ui .latar-menu-tip {
+  margin: 4px 6px 2px;
+  color: var(--sg-muted);
+  font-size: 10px;
+}
+/* Dragging a background: the hint says to drop it on a song, and songs are
+   marked as targets. */
+:root .worship-ui .drop-hint[data-for="theme"],
+:root[data-worship-drag="theme"] .worship-ui .drop-hint:not([data-for]) {
+  display: none;
+}
+:root[data-worship-drag="theme"] .worship-ui .drop-hint[data-for="theme"] {
+  display: block;
+}
+:root[data-worship-drag="theme"]
+  .worship-ui
+  .schedule-items
+  > li[data-kind="song"]
+  .latar-pick {
+  outline: 2px dashed var(--sg-accent);
+  outline-offset: 1px;
+}
+.worship-ui .schedule-items > li[data-theme-drop] > .schedule-item-top {
+  background: #cfdcf3;
+}
+.worship-ui .schedule-items > li[data-theme-drop] .latar-pick {
+  outline: 3px solid var(--sg-accent);
+}
+/* Editor lagu: Latar lagu, on the same row as the title and author so the
+   editor is not taller. */
+.worship-ui .song-fields:has(.song-latar) {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+.worship-ui .song-latar {
+  display: grid;
+  align-content: start;
+  font-size: 11px;
+  color: #2e3440;
+}
+.worship-ui .song-latar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.worship-ui .song-latar-row {
+  margin-top: 7px;
+}
+.worship-ui .song-latar-row select {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0;
+}
+.worship-ui .song-latar-row .theme-swatch {
+  width: 48px;
+}
+@media (max-width: 760px) {
+  .worship-ui .song-fields:has(.song-latar) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

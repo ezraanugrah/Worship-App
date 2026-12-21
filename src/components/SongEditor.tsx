@@ -2,6 +2,9 @@ import { t } from "../i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Plus, X, GripVertical } from "lucide-react";
 import { SongAutosave, type SaveState } from "../data/autosave";
+import type { ThemeSnapshot } from "../themes/models";
+import { currentThemeId } from "../themes/builtins";
+import { ThemeSwatch } from "./ThemeSwatch";
 import { Repository } from "../data/repository";
 import {
   id,
@@ -28,7 +31,13 @@ export function SongEditor({
   editable,
   onClose,
   onSaved,
+  themes = [],
+  defaultThemeId,
 }: {
+  /** Backgrounds for Latar lagu (tab Latar, without Latar ayat). */
+  themes?: ThemeSnapshot[];
+  /** The main background, used when the song has none of its own. */
+  defaultThemeId?: string | null;
   songId: string;
   song?: Song;
   draft?: SongDraft;
@@ -92,6 +101,13 @@ export function SongEditor({
       window.removeEventListener("beforeunload", unload);
     };
   }, [saver]);
+  // Latar lagu: the song's own background, else the main one.
+  const latar = value.themeId ? currentThemeId(value.themeId) : "",
+    ownTheme = themes.find((th) => th.id === latar),
+    mainTheme = defaultThemeId
+      ? themes.find((th) => th.id === currentThemeId(defaultThemeId))
+      : undefined,
+    latarShown = latar ? ownTheme : mainTheme;
   function update(next: SongInput) {
     setValue(next);
     saver.edit(next);
@@ -161,7 +177,41 @@ export function SongEditor({
               />
             </label>
             {/* Only title and author are edited here. Category and language
-                stay in the data (backups, sync) unchanged. */}
+                stay in the data (backups) unchanged. */}
+            <div className="song-latar">
+              <span id={`song-latar-${songId}`}>{t("Latar lagu")}</span>
+              <span className="song-latar-row">
+                {latarShown ? (
+                  <ThemeSwatch theme={latarShown} />
+                ) : (
+                  <span className="theme-swatch" aria-hidden="true" />
+                )}
+                <select
+                  aria-labelledby={`song-latar-${songId}`}
+                  title={t(
+                    "Dipakai setiap kali lagu ini tampil. Di Jadwal Ibadah, kotak latar tiap lagu bisa mengganti latar untuk Minggu itu saja.",
+                  )}
+                  value={latar}
+                  onChange={(e) =>
+                    update({ ...value, themeId: e.target.value || null })
+                  }
+                >
+                  <option value="">
+                    {mainTheme
+                      ? t("Latar utama ({name})", { name: mainTheme.name })
+                      : t("Latar utama")}
+                  </option>
+                  {themes.map((th) => (
+                    <option key={th.id} value={th.id}>
+                      {th.name}
+                    </option>
+                  ))}
+                  {latar && !ownTheme && (
+                    <option value={latar}>{t("Latar tidak tersedia")}</option>
+                  )}
+                </select>
+              </span>
+            </div>
           </div>
           <div className="section-heading">
             <h3>{t("Bagian lagu")}</h3>

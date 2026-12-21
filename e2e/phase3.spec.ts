@@ -211,8 +211,7 @@ test("scheduled navigation crosses repeated sections and schedule items using fr
   await page
     .getByTestId("schedule-item")
     .first()
-    .getByRole("button")
-    .first()
+    .locator(".item-inspect")
     .click();
   await expect(previewPosition(page)).toHaveText(/ dari 4$/);
   const output = await openOutput(page);

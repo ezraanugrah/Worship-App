@@ -13,6 +13,8 @@ import { cssBackground } from "../themes/builtins";
 import { ThemeEditor, mediaBackground } from "./ThemeEditor";
 import { setLocalBrightness } from "../themes/localBrightness";
 import { AssetThumbnail } from "./MediaLibrary";
+import { THEME_DRAG_TYPE } from "./ThemeSwatch";
+import { endDrag, startDrag } from "./dragState";
 export function ThemesLibrary({
   services,
   data,
@@ -123,7 +125,11 @@ export function ThemesLibrary({
       <div className="section-heading lib-bar">
         <div>
           <h3>Pustaka Latar</h3>
-          <p>{t("Pilih latar, lalu Terapkan ke item Layar Tayang")}</p>
+          <p>
+            {t(
+              "Seret latar ke lagu di Jadwal Ibadah, atau pilih lalu Terapkan sebagai latar utama",
+            )}
+          </p>
         </div>
         <div className="section-actions">
           {onImportMedia && (
@@ -203,7 +209,19 @@ export function ThemesLibrary({
             {services.themes
               .filter((th) => th.id !== SCRIPTURE_THEME_ID)
               .map((th) => (
-                <li key={th.id}>
+                <li
+                  key={th.id}
+                  // Dropped on a song in Jadwal Ibadah: that song's latar.
+                  draggable={editable}
+                  title={t("Seret ke lagu di Jadwal Ibadah")}
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData(THEME_DRAG_TYPE, th.id);
+                    e.dataTransfer.setData("text/plain", th.name);
+                    e.dataTransfer.effectAllowed = "copy";
+                    startDrag("theme");
+                  }}
+                  onDragEnd={endDrag}
+                >
                   <button
                     className="theme-card"
                     aria-label={`Pilih tema ${th.name}`}
@@ -259,7 +277,7 @@ export function ThemesLibrary({
               </div>
               <p className="field-help">
                 {t(
-                  "Tema langsung tampil di Layar Tayang dan tetap dipakai untuk lagu, ayat, atau item jadwal apa pun yang ditampilkan berikutnya, sampai tema lain dipilih. Hitam / Teks kosong tetap seperti semula.",
+                  "Terapkan menjadikan latar ini latar utama: langsung tampil di Layar Tayang dan dipakai lagu berikutnya. Lagu yang punya latar sendiri (dari kotak latar di Jadwal Ibadah atau Latar lagu di editor lagu) tetap memakai latarnya. Hitam / Teks kosong tetap seperti semula.",
                 )}
               </p>
             </section>

@@ -379,6 +379,21 @@ export class Repository {
    * get new ids.
    */
   async importSongs(songs: (SongInput & { id: string })[]) {
+    // Backgrounds on this laptop: a song keeps its Latar lagu only if it is
+    // here, else it uses the main background.
+    const db = await openDatabase(this.name);
+    let themes: Set<string>;
+    try {
+      themes = new Set(
+        (await db.getAll("themes"))
+          .map((row) => row?.id)
+          .filter((key): key is string => typeof key === "string"),
+      );
+    } finally {
+      db.close();
+    }
+    const hasTheme = (key: string | null | undefined) =>
+      !!key && (key.startsWith("builtin:") || themes.has(key));
     return this.write(async (tx) => {
       const rows = await tx.objectStore("songs").getAll(),
         parts = await tx.objectStore("song_sections").getAll(),
@@ -411,6 +426,7 @@ export class Repository {
           author: input.author,
           category: input.category,
           language: input.language,
+          ...(hasTheme(input.themeId) ? { themeId: input.themeId } : {}),
           id: songId,
           sections: input.sections.map((s) => ({
             id: map.get(s.id)!,

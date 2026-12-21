@@ -834,3 +834,106 @@ it("a theme's video background plays by itself (silent), pauses in Black and res
   expect(bg().paused).toBe(true);
   await controller.settled();
 });
+it("each song can have its own background: the Jadwal item's first, then the song's, then the main one", async () => {
+  await songs.savePreferences(defaults);
+  const solid = (color: string): ThemeSpec => ({
+    background: { kind: "solid", color },
+    type: structuredClone(defaultType),
+  });
+  const main = await create("Merah", solid("#aa2200")),
+    item = await create("Hijau", solid("#118833")),
+    own = await create("Biru", solid("#2244aa"));
+  const settings = await repo.settings();
+  await repo.saveSettings(
+    { ...settings, defaultThemeId: main.id },
+    settings.revision,
+  );
+  // Song "one" has its own background (editor lagu); "two" has none.
+  const one = songFixture("one", "Lagu Satu");
+  one.themeId = own.id;
+  await songs.createSong("one", one);
+  await songs.createSong("two", songFixture("two", "Lagu Dua"));
+  let week = await songs.createSchedule("Minggu 1");
+  for (const songId of ["one", "two", "one"]) {
+    await songs.addSong(week.id, songId, week.revision);
+    week = (await songs.load()).schedules.find((s) => s.id === week.id)!;
+  }
+  const [first, second, third] = week.itemIds;
+  // The third item (song "one" again) gets a background of its own here.
+  await repo.assign(third, item.id, week.revision);
+  const data = await songs.load();
+  const ctx = await resolveAppearance(repo, data, {
+    kind: "schedule",
+    scheduleId: week.id,
+  });
+  expect(ctx.defaultTheme?.id).toBe(main.id);
+  expect(ctx.byItem[first]?.id).toBe(own.id);
+  expect(ctx.byItem[second]).toBeUndefined();
+  expect(ctx.byItem[third]?.id).toBe(item.id);
+  const { deck } = await generateSlides(
+    data,
+    { kind: "schedule", scheduleId: week.id },
+    style,
+    measure,
+    undefined,
+    ctx,
+  );
+  const shown = (itemId: string) =>
+    deck.frames
+      .filter((f) => f.itemId === itemId)
+      .map((f) => deck.render!.themes[deck.render!.frames[f.id]].id);
+  expect(new Set(shown(first))).toEqual(new Set([own.id]));
+  expect(new Set(shown(second))).toEqual(new Set([main.id]));
+  expect(new Set(shown(third))).toEqual(new Set([item.id]));
+  // Terapkan on one item still wins for that item only.
+  const applied = await resolveAppearance(
+    repo,
+    data,
+    { kind: "schedule", scheduleId: week.id, itemId: first },
+    { id: item.id, scope: "item" },
+  );
+  expect(applied.byItem[first]?.id).toBe(item.id);
+  expect(applied.byItem[third]?.id).toBe(item.id);
+  // A song shown on its own (from Musik) uses its background too.
+  const alone = await resolveAppearance(repo, data, {
+    kind: "song",
+    songId: "one",
+  });
+  expect(alone.bySong?.one.id).toBe(own.id);
+  const single = await generateSlides(
+    data,
+    { kind: "song", songId: "one" },
+    style,
+    measure,
+    undefined,
+    alone,
+  );
+  expect(
+    new Set(
+      single.deck.frames.map(
+        (f) => single.deck.render!.themes[single.deck.render!.frames[f.id]].id,
+      ),
+    ),
+  ).toEqual(new Set([own.id]));
+  // A song background that is gone falls back to the main one.
+  const saved = (await songs.load()).songs.find((s) => s.id === "one")!;
+  await songs.updateSong(
+    "one",
+    { ...saved, themeId: "theme:missing" },
+    saved.revision,
+  );
+  const fallback = await resolveAppearance(repo, await songs.load(), {
+    kind: "schedule",
+    scheduleId: week.id,
+  });
+  expect(fallback.byItem[first]).toBeUndefined();
+  // Deleting a background counts and replaces it on songs as well.
+  const again = (await songs.load()).songs.find((s) => s.id === "one")!;
+  await songs.updateSong("one", { ...again, themeId: own.id }, again.revision);
+  const usage = await repo.usage(own.id);
+  expect(usage).toEqual({ assignments: 1, isDefault: false });
+  await repo.delete(own.id, 1, "builtin:black", usage);
+  expect((await songs.load()).songs.find((s) => s.id === "one")?.themeId).toBe(
+    "builtin:black",
+  );
+});

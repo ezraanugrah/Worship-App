@@ -2,6 +2,15 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Latar berbeda untuk setiap lagu
+
+- **Kotak latar di Jadwal Ibadah:** kotak bergambar not di kiri tiap lagu kini menampilkan latar lagu itu. Klik untuk memilih latar lain (Otomatis, Hitam, atau latar buatan sendiri). Nama latar sendiri tertulis di baris lagu.
+- **Seret dari tab Latar:** kartu latar bisa diseret lalu dilepas di atas lagu di Jadwal Ibadah.
+- **Latar lagu di editor lagu:** latar yang selalu dipakai lagu itu di Minggu mana pun.
+- Urutan pemakaian: pilihan di Jadwal Ibadah, lalu Latar lagu, lalu latar utama. Saat slide pindah ke lagu berikutnya, latarnya ikut berganti. Mengganti latar lagu yang sedang tampil langsung terlihat di slide yang sama.
+- **Terapkan** di tab Latar kini menjadi latar utama; lagu yang punya latar sendiri tetap memakai latarnya.
+- Latar lagu ikut tersimpan di cadangan `.worshipbak` dan di Ekspor lagu. Bila latarnya tidak ada di laptop tujuan, lagu tetap masuk dan memakai latar utama.
+
 ## [Belum dirilis] — Ekspor dan impor lagu
 
 - **Pengaturan › Cadangan & data** punya kartu baru **Cadangan lagu**: jumlah lagu di Musik, tombol **Ekspor semua lagu** (satu berkas `lagu-worship-app-TANGGAL.json` berisi semua lagu Musik), dan **Impor lagu** untuk memasukkannya di laptop lain.

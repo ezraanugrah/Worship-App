@@ -105,6 +105,14 @@ PPTX baru dievaluasi terpisah, belum didukung langsung oleh aplikasi. Gunakan ek
 
 Tab **Tema** menyediakan preset built-in dan tema custom: buat, edit/rename, duplikasi, cari/filter, hapus dengan konfirmasi, aplikasikan ke Preview, jadikan default, atau simpan assignment pada item jadwal lagu/Scripture. Preset built-in tidak diedit langsung; duplikasi untuk membuat versi pribadi. Perubahan editor hanya mengubah preview lokal sampai disimpan/diterapkan; audience tetap memerlukan **Go Live**.
 
+**Latar per lagu.** Setiap lagu bisa punya latar sendiri, diatur sebelum ibadah:
+
+- **Kotak latar di Jadwal Ibadah:** kotak kecil di kiri tiap lagu menampilkan latar lagu itu. Klik untuk memilih latar lain, atau **Otomatis**.
+- **Seret dari tab Latar:** seret kartu latar lalu lepas di atas lagu di Jadwal Ibadah.
+- **Latar lagu di editor lagu:** latar yang selalu dipakai lagu itu, di Minggu mana pun.
+
+Urutan pemakaian: latar yang dipilih di Jadwal Ibadah, lalu Latar lagu, lalu latar utama (tab Latar › Terapkan). Saat slide pindah ke lagu berikutnya, latarnya ikut berganti otomatis. Latar lagu ikut tersimpan di Cadangan & Pemulihan dan di Ekspor lagu (di laptop baru dipakai bila latar itu ada di sana; bila tidak, lagu memakai latar utama).
+
 Background: solid, gradient, gambar dan video lokal yang telah diimpor. Video background selalu silent, dengan kontrol Preview/LIVE terpisah. Black mem-pause; Restore/refresh/recovery tidak otomatis memulai motion. Tipografi mendukung font sistem, size/weight/color/alignment/spacing, outline/shadow, margin dan fitting terbatas. Footer Scripture tetap terlindungi dan tidak dapat diedit/disembunyikan oleh tema.
 
 Pengaturan lanjutan menyimpan default tema, reference canvas 720p/1080p, Fit/no-upscale, aksesibilitas dan kontrol layar. Default hanya berlaku saat persiapan baru. Tema yang memiliki assignment/default membutuhkan pengganti eksplisit saat dihapus. Pin tema/Preview/LIVE/checkpoint mempertahankan background meskipun sumber library dihapus.

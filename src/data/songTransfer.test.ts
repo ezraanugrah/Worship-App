@@ -82,6 +82,44 @@ describe("song export and import (Pengaturan › Cadangan lagu)", () => {
     expect(new Set(both.map((s) => s.id)).size).toBe(2);
   });
 
+  it("keeps a song's own background when the new laptop has it", async () => {
+    const old = laptop();
+    const black = songFixture("song-black");
+    black.title = "Latar Hitam";
+    black.themeId = "builtin:black";
+    await old.createSong("song-black", black);
+    const picture = songFixture("song-picture");
+    picture.title = "Latar Gambar";
+    picture.themeId = "theme:only-on-the-old-laptop";
+    await old.createSong("song-picture", picture);
+    const file = songFile((await old.load()).songs);
+    expect(file.songs.map((s) => s.themeId).sort()).toEqual([
+      "builtin:black",
+      "theme:only-on-the-old-laptop",
+    ]);
+    // An unknown background name is dropped, not the song.
+    const odd = { ...file.songs[0], id: "odd", title: "Aneh", themeId: "x" };
+    const read = readSongFile(
+      JSON.stringify({ ...file, songs: [...file.songs, odd] }),
+    );
+    expect(read.invalid).toBe(0);
+    const next = laptop();
+    expect(await next.importSongs(read.songs)).toEqual({
+      added: 3,
+      skipped: 0,
+    });
+    const byTitle = Object.fromEntries(
+      (await next.load()).songs.map((s) => [s.title, s.themeId ?? null]),
+    );
+    // Hitam is on every laptop; the picture background is not here, so
+    // that song uses the main background.
+    expect(byTitle).toEqual({
+      "Latar Hitam": "builtin:black",
+      "Latar Gambar": null,
+      Aneh: null,
+    });
+  });
+
   it("refuses files that are not a song export and counts broken songs", () => {
     expect(() => readSongFile("not json")).toThrow(
       "Berkas ini bukan ekspor lagu Worship-App.",

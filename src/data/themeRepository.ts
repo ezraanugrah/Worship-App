@@ -33,7 +33,14 @@ export class ThemeRepository {
     try {
       this.gate.assert(ticket);
       tx = db.transaction(
-        ["themes", "media_assets", "settings", "schedules", "schedule_items"],
+        [
+          "themes",
+          "media_assets",
+          "settings",
+          "schedules",
+          "schedule_items",
+          "songs",
+        ],
         "readwrite",
       );
       this.gate.track(tx, ticket);
@@ -223,9 +230,13 @@ export class ThemeRepository {
     const db = await openDatabase(this.name);
     try {
       const items = await db.getAll("schedule_items"),
+        songs = await db.getAll("songs"),
         settings = await this.settings();
       return {
-        assignments: items.filter((i) => i.themeId === id).length,
+        // Jadwal Ibadah items and songs (Latar lagu) using this theme.
+        assignments:
+          items.filter((i) => i.themeId === id).length +
+          songs.filter((s) => s.themeId === id).length,
         isDefault: settings.defaultThemeId === id,
       };
     } finally {
@@ -258,13 +269,18 @@ export class ThemeRepository {
       if (!validAdvanced(a)) throw new Error("Pengaturan rusak");
       const items = tx.objectStore("schedule_items"),
         all = await items.getAll(),
-        affected = all.filter((i) => i.themeId === id);
+        affected = all.filter((i) => i.themeId === id),
+        songStore = tx.objectStore("songs"),
+        songs = (await songStore.getAll()).filter((s) => s.themeId === id);
       if (
-        affected.length !== expected.assignments ||
+        affected.length + songs.length !== expected.assignments ||
         (a.defaultThemeId === id) !== expected.isDefault
       )
         throw new Error("Pemakaian tema berubah; periksa ulang");
-      if ((affected.length || a.defaultThemeId === id) && !replacement)
+      if (
+        (affected.length || songs.length || a.defaultThemeId === id) &&
+        !replacement
+      )
         throw new Error("Pilih pengganti secara eksplisit atau batalkan");
       for (const scheduleId of new Set(affected.map((i) => i.scheduleId))) {
         const s = await tx.objectStore("schedules").get(scheduleId);
@@ -293,6 +309,13 @@ export class ThemeRepository {
           updatedAt: new Date().toISOString(),
         });
       }
+      for (const song of songs)
+        await songStore.put({
+          ...song,
+          themeId: replacement,
+          revision: song.revision + 1,
+          updatedAt: new Date().toISOString(),
+        });
       if (a.defaultThemeId === id)
         await settings.put({
           ...a,

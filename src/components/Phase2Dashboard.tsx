@@ -523,6 +523,57 @@ export function Phase2Dashboard({
       setBusy(false);
     }
   }
+  /**
+   * Latar of one song in the Week (kotak latar in Jadwal Ibadah, or a
+   * background dropped from the Latar tab). Saved at once; if that item is
+   * in the deck on the panel, it is shown again on the same slide (and on
+   * the projector when the panel is there).
+   */
+  async function setItemTheme(
+    s: Schedule,
+    itemId: string,
+    themeId: string | null,
+  ) {
+    const name = themeId
+      ? themeServices.themes.find((th) => th.id === themeId)?.name
+      : null;
+    try {
+      await run(
+        () => themeServices.repo.assign(itemId, themeId, s.revision),
+        name
+          ? t("Latar {name} dipakai untuk lagu ini.", { name })
+          : t("Lagu ini memakai latar otomatis."),
+      );
+    } catch {
+      return;
+    }
+    const shown = presentation.snapshot().preview;
+    if (
+      !shown ||
+      previewDirty ||
+      shown.deck.overrides.length ||
+      !shown.deck.frames.some((f) => f.itemId === itemId)
+    )
+      return;
+    const source = requests.current.get(shown.deck.id);
+    if (!source) return;
+    const now = presentation.snapshot(),
+      onProjector = !now.staged && now.live?.deck.id === shown.deck.id,
+      // A background just applied to this item (Terapkan) gives way.
+      override =
+        source.override?.scope === "item" &&
+        source.selection.kind === "schedule" &&
+        source.selection.itemId === itemId
+          ? undefined
+          : source.override;
+    if (!(await prepare(source.selection, override, { confirmed: true })))
+      return;
+    const next = presentation.snapshot().preview;
+    if (!next) return;
+    const index = matchingFrame(shown, next.deck);
+    if (index >= 0) presentation.select(index);
+    if (onProjector) await followLive();
+  }
   const songInput = (song: Song): SongInput => ({
     title: song.title,
     author: song.author,
@@ -769,6 +820,13 @@ export function Phase2Dashboard({
                 "Urutan jadwal disimpan.",
               )
             }
+            themes={themeServices.themes.filter(
+              (th) => th.id !== SCRIPTURE_THEME_ID,
+            )}
+            defaultThemeId={themeServices.settings.defaultThemeId}
+            onSetTheme={(s, itemId, themeId) =>
+              void setItemTheme(s, itemId, themeId)
+            }
             onInspect={async (itemId) => {
               if (!data.activeId) return;
               const ready = await prepare({
@@ -965,10 +1023,38 @@ export function Phase2Dashboard({
                     );
                     return;
                   }
+                  // A song with a background of its own (kotak latar in
+                  // Jadwal Ibadah, or Latar lagu in the editor) keeps it; the
+                  // others take the new main background.
+                  const item =
+                      selection.kind === "schedule"
+                        ? data.items.find((i) => i.id === selection.itemId)
+                        : undefined,
+                    songId =
+                      selection.kind === "song"
+                        ? selection.songId
+                        : item?.type === "song"
+                          ? item.songId
+                          : undefined,
+                    own =
+                      (item?.type === "song" && !!item.themeId) ||
+                      !!data.songs.find((s) => s.id === songId)?.themeId;
                   // The item gets the theme on the Live Output panel; once
                   // LIVE, on the projector too.
-                  if (await prepare(selection, { id, scope: "item" }))
+                  if (
+                    await prepare(
+                      selection,
+                      own ? undefined : { id, scope: "item" },
+                    )
+                  ) {
+                    if (own)
+                      setMessage(
+                        t(
+                          "Latar utama diganti. Lagu ini tetap memakai latarnya sendiri; ganti lewat kotak latar di Jadwal Ibadah.",
+                        ),
+                      );
                     await followLive();
+                  }
                 }}
               />
             ) : null}
@@ -983,6 +1069,10 @@ export function Phase2Dashboard({
           draft={data.drafts.find((d) => d.songId === editor)}
           repo={repo}
           editable={editable}
+          themes={themeServices.themes.filter(
+            (th) => th.id !== SCRIPTURE_THEME_ID,
+          )}
+          defaultThemeId={themeServices.settings.defaultThemeId}
           onSaved={() => void reload()}
           onClose={() => {
             const created = creating.current ? editor : null;
