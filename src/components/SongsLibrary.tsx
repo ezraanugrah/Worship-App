@@ -1,6 +1,4 @@
 import { t } from "../i18n";
-import { SyncPanel } from "./SyncPanel";
-import type { useSongSync } from "../hooks/useSongSync";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { endDrag, startDrag } from "./dragState";
 import { revealInPane } from "./revealInPane";
@@ -39,7 +37,6 @@ export function SongsLibrary({
   onWeek,
   freshId,
   freshQuery,
-  sync,
 }: {
   data: Workspace;
   query: string;
@@ -59,8 +56,6 @@ export function SongsLibrary({
   freshId?: string | null;
   /** The music search as it was when that song's editor closed. */
   freshQuery?: string;
-  /** Sync of the Musik library between laptops (Supabase). */
-  sync?: ReturnType<typeof useSongSync>;
 }) {
   const songs = searchSongs(data.songs, query);
   const weeks = weekSchedules(data.schedules);
@@ -126,7 +121,6 @@ export function SongsLibrary({
             </li>
           </ul>
         </section>
-        {sync && <SyncPanel sync={sync} editable={editable} />}
       </aside>
       <div className="songs-main">
         <div className="songs-toolbar lib-bar">

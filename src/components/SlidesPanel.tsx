@@ -217,17 +217,17 @@ export function SlidesPanel({
           </ol>
         )}
       </div>
-      <div className="pane-foot">
-        {empty
-          ? t("Belum ada slide")
-          : reorderable
+      {!empty && (
+        <div className="pane-foot">
+          {reorderable
             ? t("{n} slide · klik untuk tampil · seret untuk ubah urutan", {
                 n: slides.length,
               })
             : t("{n} slide · klik untuk tampil di Layar Tayang", {
                 n: slides.length,
               })}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

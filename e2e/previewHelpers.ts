@@ -32,12 +32,13 @@ export async function closeTextEditor(page: Page) {
   ).toHaveCount(0);
 }
 
-/** Replace the text of the LIVE slide through "Edit teks". */
+/**
+ * Replace the text of the slide on Layar Tayang through "Edit teks". A song
+ * slide's text is saved in the song (Simpan).
+ */
 export async function editLiveText(page: Page, text: string) {
   const dialog = await openTextEditor(page);
   await dialog.getByLabel("Teks slide tayangan", { exact: true }).fill(text);
-  await dialog
-    .getByRole("button", { name: "Terapkan ke tayangan", exact: true })
-    .click();
+  await dialog.getByRole("button", { name: "Simpan", exact: true }).click();
   await expect(dialog).toHaveCount(0);
 }

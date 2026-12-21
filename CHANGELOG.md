@@ -2,6 +2,20 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Edit teks tersimpan; satu laptop tanpa akun
+
+- **Edit teks** (di bawah Layar Tayang) kini menyimpan teks ke lagunya sendiri: perbaikan typo, baris baru (Enter), dan spasi tetap ada saat lagu dibuka lagi, juga setelah aplikasi dimuat ulang. Tombolnya **Simpan**; menutup jendela juga menyimpan yang sudah diketik, dan **Atur ulang** mengembalikan teks seperti saat jendela dibuka. Bila satu bagian mengisi beberapa slide, yang diedit seluruh teks bagian itu. Bagian **Kosong** di awal lagu baru tidak bisa diisi lewat Edit teks.
+- **Sinkron antar laptop** dihapus beserta login akunnya: Worship-App dipakai di satu laptop dan semua lagu, media, tema, serta jadwal langsung tersimpan di laptop itu. Panduan server (`docs/SYNC.md`) dan skrip `supabase/` ikut dihapus. Untuk memindahkan data, pakai **Pengaturan › Cadangan & Pemulihan**.
+- Di bawah Jadwal Ibadah tidak ada lagi bilah **Siap tayang · judul · Slide x dari y** dan pesan **Sumber berubah/dihapus…**. Di bawah kolom Lirik tulisan **Belum ada slide** dihapus.
+
+## [Belum dirilis] — Tata letak rapi; urutan diseret
+
+- Jadwal Ibadah, Lirik, dan Layar Tayang punya tinggi judul dan bilah bawah yang sama; tab Lagu/Alkitab/Media/Latar dan Pengaturan memakai satu gaya kepala dan jarak.
+- Tema bawaan tinggal **Hitam**; label versi pindah ke Pengaturan.
+- Urutan diubah dengan **menyeret** (garis menandai tempat jatuhnya, Alt+↑/↓ dari keyboard): item di Jadwal Ibadah, slide lagu di kolom Lirik (urutan tersimpan di lagu, slide yang tayang tetap tayang), dan Urutan presentasi di editor lagu, yang kini tampil seperti kolom Lirik. Tombol panah atas/bawah dihapus.
+- Lagu baru mulai dengan bagian 1 **Kosong** yang terkunci (slide kosong di awal); lirik diisi mulai bagian 2.
+- Item Jadwal yang dipilih tetap navy dengan tulisan putih saat disorot mouse.
+
 ## [Belum dirilis] — Slide ayat tanpa "AYT · 2024"
 
 - Baris referensi di slide ayat (Layar Tayang dan proyektor) kini hanya "Kitab pasal:ayat", misalnya "Amsal 3:3–6", tanpa "AYT · 2024".

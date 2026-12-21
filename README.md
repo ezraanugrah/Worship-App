@@ -59,9 +59,9 @@ Playwright menjalankan preview **production build** pada `127.0.0.1:4174` dan me
 
 Suite mencakup CRUD, urutan lagu/jadwal, reload, draft/retry, transaksi gagal, data rusak, tab hanya baca, kehilangan lock, kompatibilitas Phase 1, dan offline. Screenshot responsif serta jejak kegagalan berada di `test-results/`; laporan HTML di `playwright-report/` (`npm run test:e2e:report`).
 
-## Sinkron lagu antar laptop
+## Satu laptop, tanpa akun
 
-Lagu di **Musik**, media, tema, dan **Jadwal Ibadah Minggu 1–4** bisa sama di semua laptop gereja (jalankan `supabase/songs-sync.sql`, `supabase/library-sync.sql`, dan `supabase/schedule-sync.sql` sekali). Admin menyiapkan project Supabase sekali (tabel dari `supabase/songs-sync.sql`, akun gereja, lalu `VITE_SYNC_URL` dan `VITE_SYNC_KEY` di Vercel). Di tiap laptop, tab **Songs › Sinkron antar laptop**, masuk dengan akun gereja. Tambah/ubah/hapus lagu ikut ke laptop lain dalam beberapa detik; tanpa internet tetap jalan. Bentrok tidak menimpa: versi laptop ini disimpan sebagai salinan. Langkah lengkap: [docs/SYNC.md](docs/SYNC.md).
+Worship-App dipakai di satu laptop. Lagu, media, tema, dan Jadwal Ibadah tersimpan langsung di laptop ini (penyimpanan browser), tanpa akun atau login. Untuk memindahkan atau mengamankan data, pakai **Pengaturan › Cadangan & Pemulihan** (berkas `.worshipbak`).
 
 ## Phase 3 — Preview & Projector
 
