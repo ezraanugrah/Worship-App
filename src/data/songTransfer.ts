@@ -5,6 +5,10 @@ import {
   type Song,
   type SongInput,
 } from "../domain/models";
+import {
+  validTransition,
+  type SlideTransition,
+} from "../presentation/transitions";
 
 /**
  * Pengaturan › Cadangan & data › "Cadangan lagu": every song in Musik in one
@@ -30,6 +34,8 @@ export type SongFileSong = {
    * (Hitam always; a picture background after Cadangan & Pemulihan).
    */
   themeId?: string;
+  /** Transisi lagu; a transition this version does not know is dropped. */
+  transition?: SlideTransition;
 };
 export type SongFile = {
   format: typeof SONG_FILE_FORMAT;
@@ -64,6 +70,7 @@ export function songFile(songs: Song[], date = new Date()): SongFile {
       })),
       order: [...s.order],
       ...(s.themeId ? { themeId: s.themeId } : {}),
+      ...(s.transition ? { transition: { ...s.transition } } : {}),
     })),
   };
 }
@@ -125,13 +132,17 @@ function songOf(raw: unknown): (SongInput & { id: string }) | null {
     ) as SongInput["sections"],
     order: raw.order as string[],
   };
+  // A transition this version does not know is dropped, not the song.
+  const moving: SongInput = validTransition(raw.transition)
+    ? { ...plain, transition: { ...raw.transition } }
+    : plain;
   const themed: SongInput =
     typeof raw.themeId === "string"
-      ? { ...plain, themeId: raw.themeId }
-      : plain;
+      ? { ...moving, themeId: raw.themeId }
+      : moving;
   if (validSongInput(themed, id)) return { ...themed, id };
   // A background this version does not know is dropped, not the song.
-  return validSongInput(plain, id) ? { ...plain, id } : null;
+  return validSongInput(moving, id) ? { ...moving, id } : null;
 }
 
 /**

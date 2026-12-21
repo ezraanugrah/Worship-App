@@ -48,7 +48,11 @@ afterEach(async () => {
 });
 async function seed() {
   const id = crypto.randomUUID();
-  const song = await repo.createSong(id, songFixture(id));
+  const song = await repo.createSong(id, {
+    ...songFixture(id),
+    // Transisi lagu: kept in backups with the song.
+    transition: { ...defaults.transition!, kind: "push", direction: "up" },
+  });
   const schedule = await repo.createSchedule("Synthetic service");
   await repo.addSong(schedule.id, id, schedule.revision);
   await repo.savePreferences({
@@ -110,6 +114,11 @@ it("round trips songs, repeated sections, schedules, settings and binary media i
   await restore.publish(plan.id, true);
   const result = await new Repository(w.gate, dest).load();
   expect(result.songs).toHaveLength(1);
+  expect(result.songs[0].transition).toEqual({
+    ...defaults.transition,
+    kind: "push",
+    direction: "up",
+  });
   expect(result.schedules).toHaveLength(1);
   expect(result.issues).toEqual([]);
   const db = await openDatabase(dest);
@@ -741,7 +750,12 @@ it("legacy checkpoint formats 1–3 and drafts/tombstones survive portable valid
   await repo.createSong(deletedId, songFixture(deletedId));
   await repo.deleteSong(deletedId, 1);
   const draftId = crypto.randomUUID();
-  const value = songFixture(draftId);
+  // A draft (no title yet) with its own Latar lagu and Transisi lagu.
+  const value = {
+    ...songFixture(draftId),
+    themeId: "builtin:black",
+    transition: { ...defaults.transition!, kind: "wipe" as const },
+  };
   value.title = "";
   await repo.saveDraft({
     id: `phase2:draft:song:${draftId}`,

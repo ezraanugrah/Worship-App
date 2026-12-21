@@ -94,12 +94,6 @@ export function SlidesPanel({
             <span className="empty-icon">
               <FileText size={22} />
             </span>
-            <h3>{t("Belum ada yang dibuka")}</h3>
-            <p>
-              {t(
-                "Klik lagu di Jadwal Ibadah atau judul lagu di Musik; liriknya tampil di sini.",
-              )}
-            </p>
           </div>
         ) : (
           <ol

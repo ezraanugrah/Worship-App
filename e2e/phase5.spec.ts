@@ -65,10 +65,43 @@ test("image import/search/filter, immutable two-window output, source deletion, 
       exact: true,
     }),
   ).toHaveCount(0);
-  // Deleting frees the file's space at once, except what LIVE still uses.
-  await expect(page.getByTestId("media-usage")).toContainText(
-    /Media di laptop ini: [\d.]+ MB · [\d.]+ MB lagi masih dipakai tema\/tayangan/,
-  );
+  // Deleting frees the file's space at once, except what LIVE still uses
+  // (read from the database: the Media tab no longer shows the usage line).
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const db = await new Promise<IDBDatabase>((ok, no) => {
+          const q = indexedDB.open("worship-app");
+          q.onsuccess = () => ok(q.result);
+          q.onerror = () => no(q.error);
+        });
+        const all = (await new Promise<unknown[]>((ok, no) => {
+          const q = db
+            .transaction("media_assets")
+            .objectStore("media_assets")
+            .getAll(IDBKeyRange.bound("meta:", "pin:\uffff"));
+          q.onsuccess = () => ok(q.result);
+          q.onerror = () => no(q.error);
+        })) as {
+          kind?: string;
+          original?: { id: string };
+          thumbnail?: { id: string };
+          refs?: { id: string; size: number }[];
+        }[];
+        db.close();
+        const library = new Set(
+          all.flatMap((a) =>
+            a.original ? [a.original.id, a.thumbnail?.id ?? ""] : [],
+          ),
+        );
+        return all
+          .flatMap((a) => (a.kind === "pin" ? (a.refs ?? []) : []))
+          .filter((r) => !library.has(r.id))
+          .reduce((n, r) => n + r.size, 0);
+      }),
+    )
+    .toBeGreaterThan(0);
+  await expect(page.getByTestId("media-usage")).toHaveCount(0);
   await p.reload();
   await expect(p.locator(".media-canvas img")).toBeVisible();
   await expect(

@@ -11,7 +11,10 @@ async function settings(page: Page) {
   await page.getByRole("tab", { name: "Transisi slide", exact: true }).click();
   return page.getByRole("tabpanel", { name: "Transisi slide" });
 }
-async function song(page: Page) {
+async function song(
+  page: Page,
+  more?: (editor: ReturnType<Page["getByRole"]>) => Promise<void>,
+) {
   await page.getByRole("button", { name: "Tambah lagu", exact: true }).click();
   const editor = page.getByRole("region", { name: "Editor lagu" });
   await dropBlankSlide(editor);
@@ -21,6 +24,7 @@ async function song(page: Page) {
     .getByRole("button", { name: "Tambah bagian", exact: true })
     .click();
   await editor.getByLabel("Lirik bagian 3", { exact: true }).fill(chorus);
+  await more?.(editor);
   await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
@@ -152,6 +156,132 @@ test.describe("with motion", () => {
       .click();
     await expect(live(output)).toHaveText(chorus);
     await expect(output.locator(".slide-old[data-active]")).toHaveCount(0);
+  });
+});
+
+test.describe("Transisi lagu, with motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  /** Keyframe values the screen is animating now (transform / opacity). */
+  const playing = (p: Page) =>
+    p.evaluate(() =>
+      document.getAnimations().flatMap((a) =>
+        (a.effect as KeyframeEffect).getKeyframes().map((k) => ({
+          transform: k.transform as string | undefined,
+          opacity: k.opacity as string | undefined,
+        })),
+      ),
+    );
+
+  test("a song's own transition is used for its slides instead of the main one", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await song(page, async (editor) => {
+      const own = editor.getByRole("combobox", {
+        name: "Transisi lagu",
+        exact: true,
+      });
+      // Nothing of its own yet: the main one (Pengaturan) is named.
+      await expect(own).toHaveValue("");
+      await expect(own.locator("option:checked")).toHaveText(
+        "Transisi utama (Blend · 0,5 detik)",
+      );
+      await expect(
+        editor.getByRole("combobox", { name: "Arah gerak" }),
+      ).toHaveCount(0);
+      // Each effect shows only its own choices.
+      await own.selectOption("wipe");
+      await expect(
+        editor.getByRole("button", { name: "Tepi lembut", exact: true }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await own.selectOption("iris");
+      await expect(
+        editor.getByRole("combobox", { name: "Arah Iris", exact: true }),
+      ).toHaveValue("out");
+      await expect(
+        editor.getByRole("button", { name: "Tepi lembut", exact: true }),
+      ).toHaveCount(0);
+      // Push upwards, 2 seconds.
+      await own.selectOption("push");
+      await editor
+        .getByRole("combobox", { name: "Arah gerak", exact: true })
+        .selectOption("up");
+      await editor
+        .getByRole("combobox", { name: "Lama transisi", exact: true })
+        .selectOption("2000");
+      // The small sample plays it.
+      await editor.getByTestId("song-transition-sample").click();
+      await expect(
+        editor.locator(".transition-swatch .slide-old[data-active]"),
+      ).toHaveCount(1);
+    });
+    // Kept with the song.
+    await page.reload();
+    await page
+      .getByRole("button", { name: "Edit Lagu Transisi", exact: true })
+      .click();
+    let editor = page.getByRole("region", { name: "Editor lagu" });
+    await expect(
+      editor.getByRole("combobox", { name: "Transisi lagu", exact: true }),
+    ).toHaveValue("push");
+    await expect(
+      editor.getByRole("combobox", { name: "Arah gerak", exact: true }),
+    ).toHaveValue("up");
+    await expect(
+      editor.getByRole("combobox", { name: "Lama transisi", exact: true }),
+    ).toHaveValue("2000");
+    await editor.getByRole("button", { name: "Tutup editor" }).click();
+    await page
+      .getByTestId("song-row")
+      .getByRole("button", { name: /^Lagu Transisi/ })
+      .click();
+    await previewReady(page);
+
+    const output = await projectorWindow(page);
+    await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
+    await expect(live(output)).toHaveText(verse);
+    await page
+      .getByRole("button", { name: "Slide tayang berikutnya", exact: true })
+      .click();
+    // The song's Push upwards, not the main Blend, on both screens.
+    for (const screen of [output, page]) {
+      await expect(live(screen)).toHaveText(chorus);
+      await expect(screen.locator(".slide-old[data-active]")).toHaveCount(1);
+      const frames = await playing(screen);
+      expect(frames.map((f) => f.transform)).toEqual(
+        expect.arrayContaining(["translateY(100%)", "translateY(-100%)"]),
+      );
+    }
+    await expect(output.locator(".slide-old > *")).toHaveCount(0, {
+      timeout: 8000,
+    });
+
+    // Back to the main transition while LIVE: the next slide blends.
+    await page
+      .getByRole("button", { name: "Edit Lagu Transisi", exact: true })
+      .click();
+    editor = page.getByRole("region", { name: "Editor lagu" });
+    await editor
+      .getByRole("combobox", { name: "Transisi lagu", exact: true })
+      .selectOption("");
+    await expect(editor.getByRole("status")).toHaveText(
+      "Tersimpan di perangkat",
+    );
+    await editor.getByRole("button", { name: "Tutup editor" }).click();
+    await expect(editor).toHaveCount(0);
+    await page
+      .getByRole("button", { name: "Slide tayang sebelumnya", exact: true })
+      .click();
+    await expect(live(output)).toHaveText(verse);
+    await expect(output.locator(".slide-old[data-active]")).toHaveCount(1);
+    const frames = await playing(output);
+    expect(frames.map((f) => f.opacity)).toEqual(
+      expect.arrayContaining(["1", "0"]),
+    );
+    expect(frames.some((f) => f.transform && f.transform !== "none")).toBe(
+      false,
+    );
   });
 });
 

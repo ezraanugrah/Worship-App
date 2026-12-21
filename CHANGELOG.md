@@ -2,6 +2,13 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Transisi khusus per lagu; teks petunjuk dihapus
+
+- **Transisi lagu di editor lagu:** tiap lagu bisa punya transisi sendiri (None, Blend, Wipe, Push, Cover, Reveal, Iris) dengan arah, Tepi lembut, arah Iris dan lama transisinya. Kotak kecil di sebelahnya memutar contoh. Tanpa pilihan, lagu memakai **Transisi utama** dari Pengaturan › Transisi slide.
+- Slide yang masuk menentukan efeknya: semua slide lagu itu memakai transisinya, pindah ke lagu lain memakai transisi lagu tujuan, ayat dan media memakai transisi utama. Mengubahnya saat tayang langsung berlaku di slide berikutnya.
+- Transisi lagu ikut tersimpan di cadangan `.worshipbak` dan di Ekspor/Impor lagu. Draf lagu yang punya Latar lagu atau Transisi lagu kini juga lolos pemeriksaan cadangan.
+- Teks petunjuk dihapus sesuai permintaan: judul "Pustaka Latar" dan kalimat di tab Latar, kalimat di bawah judul Musik, petunjuk format dan baris "Media di laptop ini" di tab Media, serta kalimat di kolom Lirik yang kosong.
+
 ## [Belum dirilis] — Efek transisi saat pindah slide
 
 - **Pengaturan › Transisi slide:** pilih None, Blend, Wipe, Push, Cover, Reveal, atau Iris. Wipe/Push/Cover/Reveal punya arah gerak (kiri, kanan, atas, bawah), Wipe punya Tepi lembut, Iris bisa dari tengah ke luar atau sebaliknya. Lama transisi 0,1–3 detik. Bawaan: Blend 0,5 detik.

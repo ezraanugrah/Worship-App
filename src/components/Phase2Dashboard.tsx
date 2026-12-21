@@ -42,6 +42,7 @@ import {
 import type { Preferences } from "../db";
 import { SongsLibrary } from "./SongsLibrary";
 import { SongEditor } from "./SongEditor";
+import { transitionOf } from "../presentation/transitions";
 import { SchedulePanel, type ScheduleSlide } from "./SchedulePanel";
 import { SlidesPanel } from "./SlidesPanel";
 import { weekLabel, weekName, weekSchedules } from "../domain/weeks";
@@ -94,6 +95,12 @@ export function Phase2Dashboard({
   useEffect(() => {
     if (!loading && !busy) presentation.observeSources(data);
   }, [data, loading, busy, presentation, presentationState.preview?.deck.id]);
+  // Transisi lagu: the next slide of a song uses its own transition, also
+  // right after it is changed in the song editor.
+  useEffect(
+    () => presentation.setSongTransitions(data.songs),
+    [data.songs, presentation],
+  );
   useEffect(
     () => presentation.observeThemes(themeServices.themes),
     [themeServices.themes, presentation, presentationState.preview?.deck.id],
@@ -1073,6 +1080,7 @@ export function Phase2Dashboard({
             (th) => th.id !== SCRIPTURE_THEME_ID,
           )}
           defaultThemeId={themeServices.settings.defaultThemeId}
+          mainTransition={transitionOf(prefs.transition)}
           onSaved={() => void reload()}
           onClose={() => {
             const created = creating.current ? editor : null;

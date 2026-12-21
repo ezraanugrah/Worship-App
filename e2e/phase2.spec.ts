@@ -134,6 +134,12 @@ test("all section types, keyboard and drag ordering survive reload", async ({
     "Verse 2",
   );
   await expect(editor.getByTestId("section-order-item").nth(1)).toBeFocused();
+  // The whole order list in view first: a mouse drag whose target is cut off
+  // at the editor's edge scrolls mid-drag and drops in the wrong place.
+  await editor
+    .getByTestId("section-order-item")
+    .last()
+    .scrollIntoViewIfNeeded();
   await editor
     .getByTestId("section-order-item")
     .first()

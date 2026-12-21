@@ -90,6 +90,22 @@ export class PresentationController {
   setSlideTransition(value: SlideTransition) {
     this.slideTransition = validTransition(value) ? clone(value) : undefined;
   }
+  /**
+   * Transisi lagu: songs with their own transition. A slide of such a song
+   * comes on screen with it; every other slide uses the one above.
+   */
+  private songTransitions = new Map<string, SlideTransition>();
+  setSongTransitions(
+    songs: readonly { id: string; transition?: SlideTransition | null }[],
+  ) {
+    this.songTransitions = new Map(
+      songs.flatMap((song) =>
+        validTransition(song.transition)
+          ? [[song.id, clone(song.transition)] as const]
+          : [],
+      ),
+    );
+  }
   assertMaintenanceReady() {
     if (
       !this.sessionEnded ||
@@ -866,8 +882,14 @@ export class PresentationController {
   private transition(live: Live) {
     this.sessionEnded = false;
     this.authorize();
-    if (this.slideTransition)
-      live = { ...live, transition: clone(this.slideTransition) };
+    // The incoming slide decides: its song's own transition, else the one
+    // in Pengaturan (verses and media always use that one).
+    const songId = live.deck.frames[live.index]?.songId,
+      effect =
+        (songId ? this.songTransitions.get(songId) : undefined) ??
+        this.slideTransition;
+    const { transition: _previous, ...plain } = live;
+    live = effect ? { ...plain, transition: clone(effect) } : plain;
     if (!validLive(live)) throw new Error("Tayangan tersimpan tidak valid.");
     const sequence = this.state.sequence + 1;
     this.update({ live: clone(live), sequence });

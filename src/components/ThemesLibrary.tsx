@@ -122,15 +122,9 @@ export function ThemesLibrary({
   }
   return (
     <div className="themes-library">
-      <div className="section-heading lib-bar">
-        <div>
-          <h3>Pustaka Latar</h3>
-          <p>
-            {t(
-              "Seret latar ke lagu di Jadwal Ibadah, atau pilih lalu Terapkan sebagai latar utama",
-            )}
-          </p>
-        </div>
+      {/* No title or hint here: the user asked for the bar with the
+          buttons only. */}
+      <div className="section-heading lib-bar themes-bar">
         <div className="section-actions">
           {onImportMedia && (
             <>

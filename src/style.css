@@ -5474,6 +5474,62 @@ body:has(.worship-ui) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Editor lagu: Transisi lagu, one row under title, author and Latar lagu.
+   The small sample plays the chosen effect. */
+.worship-ui .song-transition {
+  grid-column: 1 / -1;
+  display: grid;
+  align-content: start;
+  font-size: 11px;
+  color: #2e3440;
+}
+.worship-ui .song-transition-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+}
+.worship-ui .song-transition-row select {
+  width: auto;
+  flex: 0 1 auto;
+  margin-top: 0;
+}
+.worship-ui .song-transition-row select:first-of-type {
+  flex: 0 1 260px;
+}
+.worship-ui .transition-swatch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 48px;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: 0;
+  background: #08090b;
+}
+.worship-ui .transition-swatch-slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #1f3b73, #0d1e3d);
+}
+.worship-ui .transition-swatch-slide[data-sample="1"] {
+  background: linear-gradient(135deg, #6d84b4, #263553);
+}
+.worship-ui .song-transition-row .transition-toggle {
+  padding: 8px 12px;
+}
+.worship-ui .song-transition-row .transition-toggle[aria-pressed="true"] {
+  border-color: var(--sg-accent, #1f3b73);
+  background: var(--sg-accent, #1f3b73);
+  color: #fff;
+}
 
 /* Slide transitions (reference 1920×1080 space; shared by the projector and
    the monitor, so not .worship-ui scoped). The slide on screen sits in

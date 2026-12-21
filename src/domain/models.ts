@@ -1,5 +1,9 @@
 import { SCRIPTURE_THEME_ID, themeId as validThemeId } from "../themes/models";
 import {
+  validTransition,
+  type SlideTransition,
+} from "../presentation/transitions";
+import {
   validSelection as validMediaSelection,
   type MediaSelection,
   type MediaAsset,
@@ -113,6 +117,12 @@ export type SongInput = {
    * the song uses the main background (tab Latar › Terapkan).
    */
   themeId?: string | null;
+  /**
+   * The song's own slide transition (Transisi lagu, chosen in the song
+   * editor), used whenever a slide of this song comes on screen. Without it
+   * the song uses the transition in Pengaturan › Transisi slide.
+   */
+  transition?: SlideTransition | null;
 };
 export type Song = SongInput & {
   id: string;
@@ -271,6 +281,9 @@ export function validSongInput(
     (s.themeId === undefined ||
       s.themeId === null ||
       (validThemeId(s.themeId) && s.themeId !== SCRIPTURE_THEME_ID)) &&
+    (s.transition === undefined ||
+      s.transition === null ||
+      validTransition(s.transition)) &&
     Array.isArray(s.sections) &&
     s.sections.length > 0 &&
     s.sections.length <= 200 &&

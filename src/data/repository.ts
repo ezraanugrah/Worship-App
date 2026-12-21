@@ -427,6 +427,7 @@ export class Repository {
           category: input.category,
           language: input.language,
           ...(hasTheme(input.themeId) ? { themeId: input.themeId } : {}),
+          ...(input.transition ? { transition: { ...input.transition } } : {}),
           id: songId,
           sections: input.sections.map((s) => ({
             id: map.get(s.id)!,

@@ -81,36 +81,6 @@ export function MediaLibrary({
     [pages, setPages] = useState("1"),
     [error, setError] = useState(""),
     [offset, setOffset] = useState(0);
-  const [usage, setUsage] = useState("");
-  useEffect(() => {
-    let active = true;
-    void services.repo
-      .usage()
-      .then((value) => {
-        const mb = (bytes: number) => (bytes / 1048576).toFixed(1);
-        if (active)
-          setUsage(
-            [
-              t("Media di laptop ini: {lib} MB", {
-                lib: mb(value.libraryBytes),
-              }),
-              value.retainedBytes > 0
-                ? t("{kept} MB lagi masih dipakai tema/tayangan", {
-                    kept: mb(value.retainedBytes),
-                  })
-                : "",
-            ]
-              .filter(Boolean)
-              .join(" · "),
-          );
-      })
-      .catch(() => {
-        if (active) setUsage("");
-      });
-    return () => {
-      active = false;
-    };
-  }, [data, services.repo]);
   // Leftover file data of media deleted earlier is freed by itself (never
   // library media, nor what LIVE, a checkpoint or a theme still uses).
   useEffect(() => {
@@ -242,11 +212,6 @@ export function MediaLibrary({
             {t("Batalkan impor media")}
           </button>
         )}
-        <p className="field-help">
-          {t(
-            "Gambar: JPG · PNG · WebP. Video: MP4 · WebM (paling lancar: MP4 H.264 1080p).",
-          )}
-        </p>
       </aside>
       <div className="lib-main">
         <div className="lib-head lib-bar">
@@ -261,13 +226,6 @@ export function MediaLibrary({
         {error && (
           <p role="alert" className="error-text">
             {t(error)}
-          </p>
-        )}
-        {!assets.length && (
-          <p className="lib-empty">
-            {t(
-              "Belum ada gambar atau video. Klik Impor media (JPG, PNG, WebP, MP4, WebM).",
-            )}
           </p>
         )}
         <ul className="media-grid" aria-label="Daftar media">
@@ -420,11 +378,6 @@ export function MediaLibrary({
         {selected?.kind === "pdf" && (
           <p className="field-help">
             {t("Halaman yang dipilih ikut saat kartu ini ditarik ke Jadwal.")}
-          </p>
-        )}
-        {usage && (
-          <p className="field-help" data-testid="media-usage">
-            {usage}
           </p>
         )}
       </div>

@@ -32,7 +32,8 @@ const SAMPLES = [
   { part: "Verse 1", text: "Kau Raja di atas segala raja" },
   { part: "Chorus", text: "Kudus, kudus, kudus\nTuhan Allah Mahakuasa" },
 ];
-const seconds = (ms: number) =>
+/** "0,5 detik": a transition length as shown to the operator. */
+export const seconds = (ms: number) =>
   `${(ms / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} ${t("detik")}`;
 
 /** Pengaturan › Transisi slide: the effect used when the slide changes. */

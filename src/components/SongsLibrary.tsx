@@ -126,7 +126,6 @@ export function SongsLibrary({
         <div className="songs-toolbar lib-bar">
           <div>
             <h3>{t("Musik")}</h3>
-            <p>{t("Klik judul = Pratinjau · Tarik lagu ke Jadwal Ibadah")}</p>
           </div>
           <div className="songs-toolbar-actions">
             <span className="songs-count">

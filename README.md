@@ -121,6 +121,8 @@ Urutan pemakaian: latar yang dipilih di Jadwal Ibadah, lalu Latar lagu, lalu lat
 - Slide lama dipotret tepat sebelum berganti (video dibekukan sesaat), jadi transisi tidak menunda slide baru. Pilihan ikut terkirim bersama setiap slide dan tersimpan di cadangan.
 - Laptop dengan setelan “Kurangi gerakan” (Reduce motion) berganti langsung; Pengaturan memberi tahu hal itu.
 
+**Transisi lagu.** Di editor lagu, **Transisi lagu** memberi lagu itu efeknya sendiri (misalnya lagu A Blend, lagu B Push), dengan arah, Tepi lembut, arah Iris dan lama transisi yang sama seperti di Pengaturan. Kotak kecil di sebelahnya memutar contohnya. Pilihan **Transisi utama** berarti lagu memakai Pengaturan › Transisi slide. Slide yang masuk menentukan efeknya: pindah ke lagu lain memakai transisi lagu tujuan; ayat dan media selalu memakai transisi utama. Perubahan saat tayang langsung dipakai di slide berikutnya. Transisi lagu ikut di cadangan `.worshipbak` dan di Ekspor lagu.
+
 Background: solid, gradient, gambar dan video lokal yang telah diimpor. Video background selalu silent, dengan kontrol Preview/LIVE terpisah. Black mem-pause; Restore/refresh/recovery tidak otomatis memulai motion. Tipografi mendukung font sistem, size/weight/color/alignment/spacing, outline/shadow, margin dan fitting terbatas. Footer Scripture tetap terlindungi dan tidak dapat diedit/disembunyikan oleh tema.
 
 Pengaturan lanjutan menyimpan default tema, reference canvas 720p/1080p, Fit/no-upscale, aksesibilitas dan kontrol layar. Default hanya berlaku saat persiapan baru. Tema yang memiliki assignment/default membutuhkan pengganti eksplisit saat dihapus. Pin tema/Preview/LIVE/checkpoint mempertahankan background meskipun sumber library dihapus.

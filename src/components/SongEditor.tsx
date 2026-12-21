@@ -5,6 +5,11 @@ import { SongAutosave, type SaveState } from "../data/autosave";
 import type { ThemeSnapshot } from "../themes/models";
 import { currentThemeId } from "../themes/builtins";
 import { ThemeSwatch } from "./ThemeSwatch";
+import { SongTransitionField } from "./SongTransitionField";
+import {
+  DEFAULT_TRANSITION,
+  type SlideTransition,
+} from "../presentation/transitions";
 import { Repository } from "../data/repository";
 import {
   id,
@@ -33,7 +38,10 @@ export function SongEditor({
   onSaved,
   themes = [],
   defaultThemeId,
+  mainTransition = DEFAULT_TRANSITION,
 }: {
+  /** Pengaturan › Transisi slide, used when the song has none of its own. */
+  mainTransition?: SlideTransition;
   /** Backgrounds for Latar lagu (tab Latar, without Latar ayat). */
   themes?: ThemeSnapshot[];
   /** The main background, used when the song has none of its own. */
@@ -212,6 +220,12 @@ export function SongEditor({
                 </select>
               </span>
             </div>
+            <SongTransitionField
+              songId={songId}
+              value={value.transition}
+              main={mainTransition}
+              onChange={(transition) => update({ ...value, transition })}
+            />
           </div>
           <div className="section-heading">
             <h3>{t("Bagian lagu")}</h3>

@@ -9,6 +9,8 @@ import { PresentationController } from "./controller";
 import { validLive, type Style } from "./models";
 import type { Measure } from "./layout";
 import { defaults, validatePreferences } from "../db";
+import { validSongInput } from "../domain/models";
+import { readSongFile, songFile } from "../data/songTransfer";
 import {
   DEFAULT_TRANSITION,
   TRANSITION_DIRECTIONS,
@@ -154,6 +156,127 @@ describe("the controller sends the transition with every slide", () => {
       expect(controller.snapshot().live?.transition?.kind).toBe("none");
       await controller.settled();
       // A backup made during LIVE keeps the recovery point with its transition.
+      const archive = await new BackupRepository(writer.gate, name).create();
+      expect(archive.manifest.complete).toBe(true);
+    } finally {
+      writer.stop();
+      await deleteDB(name);
+    }
+  });
+});
+
+describe("Transisi lagu: a song's own transition", () => {
+  const style: Style = {
+    font: "Arial",
+    fontSize: 64,
+    safeMargin: 8,
+    theme: "black",
+    lines: 6,
+  };
+  const measure: Measure = (text, s) =>
+    Array.from(text).length * s.fontSize * 0.6;
+  const twoParts = (songId: string, title: string) => {
+    const input = songFixture(songId, title);
+    input.sections.push({
+      ...input.sections[0],
+      id: `${songId}-chorus`,
+      type: "Chorus",
+      label: "Chorus",
+      text: `Chorus of ${title}.`,
+    });
+    input.order = [input.sections[0].id, `${songId}-chorus`];
+    return input;
+  };
+  it("is checked with the song and kept in song files", () => {
+    const input = twoParts("song", "Lagu A");
+    expect(validSongInput({ ...input, transition: null }, "song")).toBe(true);
+    expect(
+      validSongInput({ ...input, transition: t({ kind: "push" }) }, "song"),
+    ).toBe(true);
+    expect(
+      validSongInput(
+        { ...input, transition: t({ kind: "zoom" as never }) },
+        "song",
+      ),
+    ).toBe(false);
+    const now = new Date().toISOString(),
+      song = {
+        ...input,
+        id: "song",
+        revision: 1,
+        createdAt: now,
+        updatedAt: now,
+        transition: t({ kind: "iris", iris: "in", ms: 1200 }),
+      };
+    const file = songFile([song]);
+    expect(file.songs[0].transition).toEqual(song.transition);
+    const back = readSongFile(JSON.stringify(file));
+    expect(back.songs[0].transition).toEqual(song.transition);
+    // A transition this version does not know is dropped, not the song.
+    const odd = JSON.parse(JSON.stringify(file));
+    odd.songs[0].transition = { kind: "zoom" };
+    const kept = readSongFile(JSON.stringify(odd));
+    expect(kept.songs).toHaveLength(1);
+    expect(kept.songs[0].transition).toBeUndefined();
+  });
+  it("is used for that song's slides; other songs use the main one", async () => {
+    const name = crypto.randomUUID(),
+      writer = writerFixture(),
+      repo = new Repository(writer.gate, name),
+      controller = new PresentationController(
+        writer.gate,
+        new PresentationRepository(writer.gate, name),
+        measure,
+      );
+    try {
+      await controller.loadRecovery();
+      const own = t({ kind: "push", direction: "right", ms: 800 }),
+        main = t({ kind: "blend" });
+      await repo.createSong("a", {
+        ...twoParts("a", "Lagu A"),
+        transition: own,
+      });
+      await repo.createSong("b", twoParts("b", "Lagu B"));
+      const week = await repo.createSchedule("Minggu 1");
+      await repo.addSong(week.id, "a", week.revision);
+      await repo.addSong(week.id, "b", week.revision + 1);
+      const data = await repo.load();
+      expect(data.songs.find((x) => x.id === "a")?.transition).toEqual(own);
+      controller.setSlideTransition(main);
+      controller.setSongTransitions(data.songs);
+      await controller.prepare(
+        data,
+        { kind: "schedule", scheduleId: week.id },
+        style,
+      );
+      controller.goLive();
+      const seen = () => {
+        const live = controller.snapshot().live!;
+        expect(validLive(live)).toBe(true);
+        return [live.deck.frames[live.index].songId, live.transition];
+      };
+      // Lagu A: its own Push, on every slide.
+      expect(seen()).toEqual(["a", own]);
+      controller.command("next");
+      expect(seen()).toEqual(["a", own]);
+      // Into Lagu B: the incoming slide decides, so the main Blend.
+      controller.command("next");
+      expect(seen()).toEqual(["b", main]);
+      // Back into Lagu A: Push again.
+      controller.command("previous");
+      expect(seen()).toEqual(["a", own]);
+      // Changed in the editor: the next slide already uses it.
+      controller.setSongTransitions([
+        { id: "a", transition: t({ kind: "none" }) },
+      ]);
+      controller.command("previous");
+      expect(seen()).toEqual(["a", t({ kind: "none" })]);
+      // Cleared: the main one again.
+      controller.setSongTransitions([{ id: "a", transition: null }]);
+      controller.command("next");
+      expect(seen()).toEqual(["a", main]);
+      await controller.settled();
+      // Backups keep it (song rows and the recovery point).
       const archive = await new BackupRepository(writer.gate, name).create();
       expect(archive.manifest.complete).toBe(true);
     } finally {

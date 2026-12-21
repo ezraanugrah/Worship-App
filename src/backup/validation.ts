@@ -205,6 +205,7 @@ export async function validateRows(
           "order",
           "sectionIds",
           "themeId",
+          "transition",
           "revision",
           "createdAt",
           "updatedAt",
@@ -459,6 +460,8 @@ export async function validateRows(
             "language",
             "sections",
             "order",
+            "themeId",
+            "transition",
           ]);
           for (const section of v.value.sections ?? [])
             fields(section, ["id", "songId", "type", "label", "text"]);
