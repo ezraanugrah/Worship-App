@@ -35,8 +35,10 @@ import { LiveToolbar } from "./components/LiveToolbar";
 import { Phase2Dashboard } from "./components/Phase2Dashboard";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  ArchiveRestore,
   Palette,
   Monitor,
+  SlidersHorizontal,
   Keyboard,
   HardDrive,
   Volume2,
@@ -49,6 +51,34 @@ import {
 import { defaults, loadPreferences, type Preferences } from "./db";
 function route() {
   return location.hash === "#/settings" ? "settings" : "dashboard";
+}
+/** Pengaturan menu: each entry shows its cards side by side on the right. */
+const SETTINGS_TABS = [
+  { id: "lirik", label: "Tampilan lirik", icon: <Type size={16} /> },
+  { id: "video", label: "Video & suara", icon: <Volume2 size={16} /> },
+  {
+    id: "layar",
+    label: "Layar & latar",
+    icon: <SlidersHorizontal size={16} />,
+  },
+  {
+    id: "cadangan",
+    label: "Cadangan & data",
+    icon: <ArchiveRestore size={16} />,
+  },
+  { id: "pintasan", label: "Pintasan keyboard", icon: <Keyboard size={16} /> },
+] as const;
+type SettingsTab = (typeof SETTINGS_TABS)[number]["id"];
+const SETTINGS_TAB_KEY = "worship-settings-tab";
+/** The Pengaturan part chosen last in this window, kept across reloads. */
+function savedSettingsTab(): SettingsTab {
+  try {
+    const value = sessionStorage.getItem(SETTINGS_TAB_KEY);
+    const found = SETTINGS_TABS.find((x) => x.id === value);
+    return found ? found.id : "lirik";
+  } catch {
+    return "lirik";
+  }
 }
 function PanelTitle({
   icon,
@@ -78,7 +108,16 @@ export default function App() {
     [notice, setNotice] = useState(""),
     [online, setOnline] = useState(navigator.onLine),
     [offline, setOffline] = useState(false),
-    [usage, setUsage] = useState("Memeriksa…");
+    [usage, setUsage] = useState("Memeriksa…"),
+    [settingsTab, chooseSettingsTab] = useState<SettingsTab>(savedSettingsTab);
+  const setSettingsTab = (tab: SettingsTab) => {
+    chooseSettingsTab(tab);
+    try {
+      sessionStorage.setItem(SETTINGS_TAB_KEY, tab);
+    } catch {
+      // Private mode: the choice simply is not remembered.
+    }
+  };
   const { gate, repo, editable, writerMessage, takeOver } = useWriter();
   // Read-only after the lock check (another Worship-App tab is editing, or lost).
   const readOnly = !editable && !writerMessage.startsWith("Memeriksa");
@@ -366,11 +405,6 @@ export default function App() {
       </header>
       <div className="main-shell">
         <main>
-          {page === "settings" && (
-            <div className="heading">
-              <h1>{t("Pengaturan")}</h1>
-            </div>
-          )}
           {readOnly && writerMessage && (
             <div
               className="notice readonly-banner"
@@ -537,298 +571,405 @@ export default function App() {
               onPreviewDirty={setPreviewDirty}
             />
           ) : (
-            <div className="settings-grid">
-              <section
-                className="panel settings-panel"
-                aria-label={t("Versi Worship-App")}
-              >
-                <PanelTitle icon={<RotateCcw size={18} />}>
-                  {t("Versi Worship-App")}
-                </PanelTitle>
-                <p>
-                  {t("Versi di laptop ini")}:{" "}
+            <div className="settings-layout">
+              <nav className="settings-nav" aria-label={t("Menu pengaturan")}>
+                <div className="heading">
+                  <h1>{t("Pengaturan")}</h1>
+                </div>
+                <div
+                  className="settings-tabs"
+                  role="tablist"
+                  aria-orientation="vertical"
+                  aria-label={t("Bagian pengaturan")}
+                  onKeyDown={(e) => {
+                    // Arrow keys move through the menu, like the library tabs.
+                    const step =
+                      e.key === "ArrowDown" || e.key === "ArrowRight"
+                        ? 1
+                        : e.key === "ArrowUp" || e.key === "ArrowLeft"
+                          ? -1
+                          : 0;
+                    if (!step) return;
+                    e.preventDefault();
+                    const focused = SETTINGS_TABS.findIndex(
+                        (x) =>
+                          `settings-tab-${x.id}` ===
+                          (e.target as HTMLElement).id,
+                      ),
+                      at =
+                        focused >= 0
+                          ? focused
+                          : SETTINGS_TABS.findIndex(
+                              (x) => x.id === settingsTab,
+                            ),
+                      next =
+                        SETTINGS_TABS[
+                          (at + step + SETTINGS_TABS.length) %
+                            SETTINGS_TABS.length
+                        ];
+                    setSettingsTab(next.id);
+                    document.getElementById(`settings-tab-${next.id}`)?.focus();
+                  }}
+                >
+                  {SETTINGS_TABS.map((x) => (
+                    <button
+                      key={x.id}
+                      id={`settings-tab-${x.id}`}
+                      role="tab"
+                      aria-selected={settingsTab === x.id}
+                      aria-controls={`settings-pane-${x.id}`}
+                      tabIndex={settingsTab === x.id ? 0 : -1}
+                      className={settingsTab === x.id ? "selected" : undefined}
+                      onClick={() => setSettingsTab(x.id)}
+                    >
+                      {x.icon}
+                      {t(x.label)}
+                    </button>
+                  ))}
+                </div>
+                <section
+                  className="settings-version"
+                  aria-label={t("Versi Worship-App")}
+                >
+                  <span className="settings-version-title">
+                    <RotateCcw size={14} aria-hidden="true" />
+                    {t("Versi Worship-App")}
+                  </span>
                   <strong data-testid="build-label">
                     v0.7.1 · {buildLabel()}
-                  </strong>{" "}
-                  <small>({WORSHIP_BUILD})</small>
-                </p>
-                <p className="field-help">
-                  {t(
-                    "Bandingkan dengan laptop lain: bila berbeda, klik Periksa pembaruan di laptop yang lebih lama.",
-                  )}
-                </p>
-                <button
-                  className="button secondary"
-                  disabled={versionCheck.busy}
-                  onClick={() => void checkVersion()}
-                >
-                  {versionCheck.busy ? t("Memeriksa…") : t("Periksa pembaruan")}
-                </button>
-                {versionCheck.message && (
-                  <p role="status" data-testid="version-status">
-                    {versionCheck.message}
-                  </p>
-                )}
-              </section>
-              <AdvancedSettings
-                services={themeServices}
-                controller={presentation}
-                editable={editable && loaded}
-                onCalibration={() => {
-                  presentation.calibration(themeServices.settings);
-                  setPage("dashboard");
-                  location.hash = "#/";
-                }}
-              />
-              <section className="panel settings-panel">
-                <PanelTitle icon={<Type size={18} />}>
-                  {t("Tipografi lirik")}
-                </PanelTitle>
-                <fieldset disabled={!loaded || !editable}>
-                  <label>
-                    Huruf
-                    <select
-                      aria-label="Huruf"
-                      value={lyricFont(prefs.font)}
-                      onChange={(e) => change("font", e.target.value)}
-                    >
-                      {LYRIC_FONTS.map((f) => (
-                        <option key={f} style={{ fontFamily: fontStack(f) }}>
-                          {f}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    {t("Ukuran teks")}{" "}
-                    <output>{percentOf(prefs.fontSize, LYRIC_MAX_PX)}%</output>
-                    <input
-                      type="range"
-                      aria-label="Ukuran teks"
-                      min="1"
-                      max="100"
-                      value={percentOf(prefs.fontSize, LYRIC_MAX_PX)}
-                      onChange={(e) =>
-                        change("fontSize", fontPx(Number(e.target.value)))
-                      }
-                    />
-                  </label>
-                  <label>
-                    {t("Garis tepi")}{" "}
-                    <output>
-                      {percentOf(
-                        prefs.outline ?? DEFAULT_OUTLINE_PX,
-                        OUTLINE_MAX_PX,
-                      )}
-                      %
-                    </output>
-                    <input
-                      type="range"
-                      aria-label="Garis tepi"
-                      min="1"
-                      max="100"
-                      value={percentOf(
-                        prefs.outline ?? DEFAULT_OUTLINE_PX,
-                        OUTLINE_MAX_PX,
-                      )}
-                      onChange={(e) =>
-                        change("outline", outlinePx(Number(e.target.value)))
-                      }
-                    />
-                  </label>
-                  <label>
-                    {t("Batas aman")} <output>{prefs.safeMargin}%</output>
-                    <input
-                      type="range"
-                      aria-label="Batas aman"
-                      min="0"
-                      max="20"
-                      value={prefs.safeMargin}
-                      onChange={(e) =>
-                        change("safeMargin", Number(e.target.value))
-                      }
-                    />
-                  </label>
-                  <p className="field-help">
-                    {t(
-                      "Lirik selalu sangat tebal, putih, dengan garis tepi hitam. Huruf, ukuran, dan garis tepi berlaku untuk semua slide, dengan atau tanpa tema; tema hanya mengatur latar. Ukuran dan garis tepi juga bisa diubah langsung di bawah Layar Tayang.",
-                    )}
-                  </p>
-                </fieldset>
-              </section>
-              <section className="panel settings-panel">
-                <PanelTitle icon={<Palette size={18} />}>
-                  {t("Contoh tampilan lirik")}
-                </PanelTitle>
-                <fieldset disabled={!loaded || !editable}>
-                  <div
-                    className="type-sample theme-black"
-                    style={{
-                      fontFamily: fontStack(prefs.font),
-                      padding: `${prefs.safeMargin}%`,
-                      fontSize: `${prefs.fontSize / 3}px`,
-                      fontWeight: LYRIC_WEIGHT,
-                      color: LYRIC_COLOR,
-                      WebkitTextStroke: `${(prefs.outline ?? DEFAULT_OUTLINE_PX) / 3}px ${OUTLINE_COLOR}`,
-                      paintOrder: "stroke fill",
-                    }}
-                  >
-                    {t("Persiapkan hati untuk menyembah.")}
-                  </div>
-                </fieldset>
-              </section>
-              <section className="panel settings-panel">
-                <PanelTitle icon={<Volume2 size={18} />}>
-                  {t("Preferensi video & audio")}
-                </PanelTitle>
-                <fieldset disabled={!loaded || !editable}>
-                  {(
-                    [
-                      { key: "loopLive", title: "Ulangi video tayangan" },
-                      { key: "loopPreview", title: "Ulangi video Pratinjau" },
-                    ] as const
-                  ).map((x) => (
-                    <label className="toggle-row" key={x.key}>
-                      {t(x.title)}
-                      <input
-                        type="checkbox"
-                        checked={prefs[x.key]}
-                        onChange={(e) => change(x.key, e.target.checked)}
-                      />
-                    </label>
-                  ))}
-                  <label>
-                    Volume bawaan <output>{prefs.volume}%</output>
-                    <input
-                      type="range"
-                      aria-label="Volume bawaan"
-                      min="0"
-                      max="200"
-                      step="5"
-                      value={prefs.volume}
-                      onChange={(e) => change("volume", Number(e.target.value))}
-                    />
-                  </label>
-                  <p className="field-help">
-                    {t(
-                      "Video dari tab Media selalu mulai bersuara (Bisukan video bisa mematikannya); latar video tema selalu tanpa suara. Bawaan untuk persiapan video berikutnya. Tayangan yang sedang berjalan tetap menggunakan salinan. Di atas 100% = penguat volume di proyektor (maks. 200%); suara bisa pecah jika video sudah keras.",
-                    )}
-                  </p>
-                </fieldset>
-              </section>
-              <BackupRecovery
-                gate={gate}
-                presentation={presentation}
-                editable={editable}
-              />
-              <section className="panel settings-panel">
-                <PanelTitle icon={<HardDrive size={18} />}>
-                  {t("Data & penyimpanan")}
-                </PanelTitle>
-                <div className="settings-content">
-                  <div className="storage-meter">
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                  </div>
-                  <p>{t(usage)}</p>
-                  <p className="field-help">
-                    {t(
-                      "IndexedDB · Skema v1 · Data disimpan pada peramban dan origin ini.",
-                    )}
-                  </p>
-                  <button className="button secondary" onClick={persistent}>
-                    <ShieldCheck size={16} />
-                    {t("Minta penyimpanan persisten")}
-                  </button>
-                  <div className="settings-rule" />
-                  <p className="field-help">
-                    {t(
-                      "Gunakan panel Cadangan & Pemulihan untuk salinan eksternal dan pemulihan.",
-                    )}
-                  </p>
+                  </strong>
+                  <small>{WORSHIP_BUILD}</small>
                   <button
-                    className="text-button reset"
-                    disabled={!loaded || !editable}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          t(
-                            "Kembalikan semua preferensi ke nilai bawaan? Materi tidak dihapus.",
-                          ),
-                        )
-                      ) {
-                        setPrefs({ ...defaults });
-                        pending.current = pending.current
-                          .then(() => repo.savePreferences({ ...defaults }))
-                          .then(() => setSaved("Tersimpan di perangkat"))
-                          .catch((e) => setError(e.message));
-                      }
-                    }}
+                    className="button secondary"
+                    disabled={versionCheck.busy}
+                    onClick={() => void checkVersion()}
                   >
-                    <RotateCcw size={14} />
-                    {t("Atur ulang preferensi")}
+                    {versionCheck.busy
+                      ? t("Memeriksa…")
+                      : t("Periksa pembaruan")}
                   </button>
-                </div>
-              </section>
-              <section className="panel settings-panel">
-                <PanelTitle icon={<Monitor size={18} />}>
-                  Keluaran layar
-                </PanelTitle>
-                <div className="settings-content">
-                  <div className="spec-row">
-                    <span>Ukuran tayangan aktif</span>
-                    <strong>
-                      {presentationState.live?.deck.render
-                        ? `${presentationState.live.deck.render.canvas.width} × ${presentationState.live.deck.render.canvas.height} · 16:9`
-                        : "1920 × 1080 · lama"}
-                    </strong>
-                  </div>
-                  <div className="spec-row">
-                    <span>Jendela proyektor</span>
-                    <strong>{t(presentationState.connection.status)}</strong>
-                  </div>
-                  <p className="field-help">
-                    {t(
-                      "Pemilihan monitor dan layar penuh akan mengikuti dukungan serta izin peramban.",
-                    )}
-                  </p>
-                </div>
-              </section>
-              <section className="panel settings-panel">
-                <PanelTitle icon={<Keyboard size={18} />}>
-                  {t("Pintasan presentasi")}
-                </PanelTitle>
-                <div className="settings-content shortcuts">
-                  {[
-                    ["← / →", "Slide sebelumnya / berikutnya"],
-                    [
-                      "PageUp / PageDown",
-                      "Slide sebelumnya / berikutnya (remote presentasi)",
-                    ],
-                    ["Space", "Slide berikutnya"],
-                    ["B atau .", "Hitam / kembali"],
-                    ["C", "Teks kosong / kembali"],
-                  ].map(([key, label]) => (
-                    <div key={key}>
-                      <kbd>{t(key)}</kbd>
-                      <span>{t(label)}</span>
+                  {versionCheck.message && (
+                    <p role="status" data-testid="version-status">
+                      {versionCheck.message}
+                    </p>
+                  )}
+                </section>
+              </nav>
+              <div className="settings-body">
+                {/* Every pane stays mounted (hidden when not chosen), so a
+                  backup or restore in progress keeps its state. */}
+                <div
+                  className="settings-pane layar-pane"
+                  role="tabpanel"
+                  id="settings-pane-layar"
+                  aria-labelledby="settings-tab-layar"
+                  hidden={settingsTab !== "layar"}
+                >
+                  <AdvancedSettings
+                    services={themeServices}
+                    controller={presentation}
+                    editable={editable && loaded}
+                    onCalibration={() => {
+                      presentation.calibration(themeServices.settings);
+                      setPage("dashboard");
+                      location.hash = "#/";
+                    }}
+                  />
+                  <section className="panel settings-panel">
+                    <PanelTitle icon={<Monitor size={18} />}>
+                      Keluaran layar
+                    </PanelTitle>
+                    <div className="settings-content">
+                      <div className="spec-row">
+                        <span>Ukuran tayangan aktif</span>
+                        <strong>
+                          {presentationState.live?.deck.render
+                            ? `${presentationState.live.deck.render.canvas.width} × ${presentationState.live.deck.render.canvas.height} · 16:9`
+                            : "1920 × 1080 · lama"}
+                        </strong>
+                      </div>
+                      <div className="spec-row">
+                        <span>Jendela proyektor</span>
+                        <strong>
+                          {t(presentationState.connection.status)}
+                        </strong>
+                      </div>
+                      <p className="field-help">
+                        {t(
+                          "Pemilihan monitor dan layar penuh akan mengikuti dukungan serta izin peramban.",
+                        )}
+                      </p>
                     </div>
-                  ))}
-                  <p className="field-help">
-                    {t(
-                      "Aktif selama tayang di seluruh jendela operator dan jendela proyektor, kecuali saat mengetik atau di dalam editor. Escape mengikuti perilaku layar penuh peramban.",
-                    )}
-                  </p>
+                  </section>
                 </div>
-              </section>
+                <div
+                  className="settings-pane"
+                  role="tabpanel"
+                  id="settings-pane-lirik"
+                  aria-labelledby="settings-tab-lirik"
+                  hidden={settingsTab !== "lirik"}
+                >
+                  <section className="panel settings-panel">
+                    <PanelTitle icon={<Type size={18} />}>
+                      {t("Tipografi lirik")}
+                    </PanelTitle>
+                    <fieldset disabled={!loaded || !editable}>
+                      <label>
+                        Huruf
+                        <select
+                          aria-label="Huruf"
+                          value={lyricFont(prefs.font)}
+                          onChange={(e) => change("font", e.target.value)}
+                        >
+                          {LYRIC_FONTS.map((f) => (
+                            <option
+                              key={f}
+                              style={{ fontFamily: fontStack(f) }}
+                            >
+                              {f}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        {t("Ukuran teks")}{" "}
+                        <output>
+                          {percentOf(prefs.fontSize, LYRIC_MAX_PX)}%
+                        </output>
+                        <input
+                          type="range"
+                          aria-label="Ukuran teks"
+                          min="1"
+                          max="100"
+                          value={percentOf(prefs.fontSize, LYRIC_MAX_PX)}
+                          onChange={(e) =>
+                            change("fontSize", fontPx(Number(e.target.value)))
+                          }
+                        />
+                      </label>
+                      <label>
+                        {t("Garis tepi")}{" "}
+                        <output>
+                          {percentOf(
+                            prefs.outline ?? DEFAULT_OUTLINE_PX,
+                            OUTLINE_MAX_PX,
+                          )}
+                          %
+                        </output>
+                        <input
+                          type="range"
+                          aria-label="Garis tepi"
+                          min="1"
+                          max="100"
+                          value={percentOf(
+                            prefs.outline ?? DEFAULT_OUTLINE_PX,
+                            OUTLINE_MAX_PX,
+                          )}
+                          onChange={(e) =>
+                            change("outline", outlinePx(Number(e.target.value)))
+                          }
+                        />
+                      </label>
+                      <label>
+                        {t("Batas aman")} <output>{prefs.safeMargin}%</output>
+                        <input
+                          type="range"
+                          aria-label="Batas aman"
+                          min="0"
+                          max="20"
+                          value={prefs.safeMargin}
+                          onChange={(e) =>
+                            change("safeMargin", Number(e.target.value))
+                          }
+                        />
+                      </label>
+                      <p className="field-help">
+                        {t(
+                          "Lirik selalu sangat tebal, putih, dengan garis tepi hitam. Huruf, ukuran, dan garis tepi berlaku untuk semua slide, dengan atau tanpa tema; tema hanya mengatur latar. Ukuran dan garis tepi juga bisa diubah langsung di bawah Layar Tayang.",
+                        )}
+                      </p>
+                    </fieldset>
+                  </section>
+                  <section className="panel settings-panel">
+                    <PanelTitle icon={<Palette size={18} />}>
+                      {t("Contoh tampilan lirik")}
+                    </PanelTitle>
+                    <fieldset disabled={!loaded || !editable}>
+                      <div
+                        className="type-sample theme-black"
+                        style={{
+                          fontFamily: fontStack(prefs.font),
+                          padding: `${prefs.safeMargin}%`,
+                          fontSize: `${prefs.fontSize / 3}px`,
+                          fontWeight: LYRIC_WEIGHT,
+                          color: LYRIC_COLOR,
+                          WebkitTextStroke: `${(prefs.outline ?? DEFAULT_OUTLINE_PX) / 3}px ${OUTLINE_COLOR}`,
+                          paintOrder: "stroke fill",
+                        }}
+                      >
+                        {t("Persiapkan hati untuk menyembah.")}
+                      </div>
+                    </fieldset>
+                  </section>
+                </div>
+                <div
+                  className="settings-pane single"
+                  role="tabpanel"
+                  id="settings-pane-video"
+                  aria-labelledby="settings-tab-video"
+                  hidden={settingsTab !== "video"}
+                >
+                  <section className="panel settings-panel">
+                    <PanelTitle icon={<Volume2 size={18} />}>
+                      {t("Preferensi video & audio")}
+                    </PanelTitle>
+                    <fieldset disabled={!loaded || !editable}>
+                      {(
+                        [
+                          { key: "loopLive", title: "Ulangi video tayangan" },
+                          {
+                            key: "loopPreview",
+                            title: "Ulangi video Pratinjau",
+                          },
+                        ] as const
+                      ).map((x) => (
+                        <label className="toggle-row" key={x.key}>
+                          {t(x.title)}
+                          <input
+                            type="checkbox"
+                            checked={prefs[x.key]}
+                            onChange={(e) => change(x.key, e.target.checked)}
+                          />
+                        </label>
+                      ))}
+                      <label>
+                        Volume bawaan <output>{prefs.volume}%</output>
+                        <input
+                          type="range"
+                          aria-label="Volume bawaan"
+                          min="0"
+                          max="200"
+                          step="5"
+                          value={prefs.volume}
+                          onChange={(e) =>
+                            change("volume", Number(e.target.value))
+                          }
+                        />
+                      </label>
+                      <p className="field-help">
+                        {t(
+                          "Video dari tab Media selalu mulai bersuara (Bisukan video bisa mematikannya); latar video tema selalu tanpa suara. Bawaan untuk persiapan video berikutnya. Tayangan yang sedang berjalan tetap menggunakan salinan. Di atas 100% = penguat volume di proyektor (maks. 200%); suara bisa pecah jika video sudah keras.",
+                        )}
+                      </p>
+                    </fieldset>
+                  </section>
+                </div>
+                <div
+                  className="settings-pane"
+                  role="tabpanel"
+                  id="settings-pane-cadangan"
+                  aria-labelledby="settings-tab-cadangan"
+                  hidden={settingsTab !== "cadangan"}
+                >
+                  <BackupRecovery
+                    gate={gate}
+                    presentation={presentation}
+                    editable={editable}
+                  />
+                  <section className="panel settings-panel">
+                    <PanelTitle icon={<HardDrive size={18} />}>
+                      {t("Data & penyimpanan")}
+                    </PanelTitle>
+                    <div className="settings-content">
+                      <div className="storage-meter">
+                        <span />
+                        <span />
+                        <span />
+                        <span />
+                        <span />
+                        <span />
+                        <span />
+                        <span />
+                        <span />
+                        <span />
+                      </div>
+                      <p>{t(usage)}</p>
+                      <p className="field-help">
+                        {t(
+                          "IndexedDB · Skema v1 · Data disimpan pada peramban dan origin ini.",
+                        )}
+                      </p>
+                      <button className="button secondary" onClick={persistent}>
+                        <ShieldCheck size={16} />
+                        {t("Minta penyimpanan persisten")}
+                      </button>
+                      <div className="settings-rule" />
+                      <p className="field-help">
+                        {t(
+                          "Gunakan panel Cadangan & Pemulihan untuk salinan eksternal dan pemulihan.",
+                        )}
+                      </p>
+                      <button
+                        className="text-button reset"
+                        disabled={!loaded || !editable}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              t(
+                                "Kembalikan semua preferensi ke nilai bawaan? Materi tidak dihapus.",
+                              ),
+                            )
+                          ) {
+                            setPrefs({ ...defaults });
+                            pending.current = pending.current
+                              .then(() => repo.savePreferences({ ...defaults }))
+                              .then(() => setSaved("Tersimpan di perangkat"))
+                              .catch((e) => setError(e.message));
+                          }
+                        }}
+                      >
+                        <RotateCcw size={14} />
+                        {t("Atur ulang preferensi")}
+                      </button>
+                    </div>
+                  </section>
+                </div>
+                <div
+                  className="settings-pane single"
+                  role="tabpanel"
+                  id="settings-pane-pintasan"
+                  aria-labelledby="settings-tab-pintasan"
+                  hidden={settingsTab !== "pintasan"}
+                >
+                  <section className="panel settings-panel">
+                    <PanelTitle icon={<Keyboard size={18} />}>
+                      {t("Pintasan presentasi")}
+                    </PanelTitle>
+                    <div className="settings-content shortcuts">
+                      {[
+                        ["← / →", "Slide sebelumnya / berikutnya"],
+                        [
+                          "PageUp / PageDown",
+                          "Slide sebelumnya / berikutnya (remote presentasi)",
+                        ],
+                        ["Space", "Slide berikutnya"],
+                        ["B atau .", "Hitam / kembali"],
+                        ["C", "Teks kosong / kembali"],
+                      ].map(([key, label]) => (
+                        <div key={key}>
+                          <kbd>{t(key)}</kbd>
+                          <span>{t(label)}</span>
+                        </div>
+                      ))}
+                      <p className="field-help">
+                        {t(
+                          "Aktif selama tayang di seluruh jendela operator dan jendela proyektor, kecuali saat mengetik atau di dalam editor. Escape mengikuti perilaku layar penuh peramban.",
+                        )}
+                      </p>
+                    </div>
+                  </section>
+                </div>
+              </div>
             </div>
           )}
         </main>

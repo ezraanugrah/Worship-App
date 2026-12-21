@@ -254,6 +254,7 @@ test("advanced resolution/scaling affects preparation only and the theme editor 
   const p = await output(page);
   await live(page, p);
   await page.getByRole("link", { name: "Pengaturan", exact: true }).click();
+  await page.getByRole("tab", { name: "Layar & latar", exact: true }).click();
   await page
     .getByLabel("Ukuran acuan layar", { exact: true })
     .selectOption("720");

@@ -17,6 +17,7 @@ async function song(page: Page, text = "Synthetic phase eight lyrics") {
 }
 async function settings(page: Page) {
   await page.getByRole("link", { name: "Pengaturan", exact: true }).click();
+  await page.getByRole("tab", { name: "Cadangan & data", exact: true }).click();
 }
 async function exported(page: Page) {
   const pending = page.waitForEvent("download");

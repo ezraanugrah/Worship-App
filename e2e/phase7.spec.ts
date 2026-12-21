@@ -7,6 +7,7 @@ import { createTheme } from "./themeHelpers";
 const BufferNode = (globalThis as any).Buffer;
 async function settings(page: Page) {
   await page.getByRole("link", { name: "Pengaturan", exact: true }).click();
+  await page.getByRole("tab", { name: "Cadangan & data", exact: true }).click();
   await expect(
     page.getByText("Cadangan & Pemulihan", { exact: true }),
   ).toBeVisible();

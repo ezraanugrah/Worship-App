@@ -2,6 +2,13 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Pengaturan tidak menurun ke bawah
+
+- **Pengaturan** kini punya menu di kiri: **Tampilan lirik**, **Video & suara**, **Layar & latar**, **Cadangan & data**, **Pintasan keyboard**. Isi bagian yang dipilih tampil di kanan, dua kartu berdampingan (misalnya Tipografi lirik di samping Contoh tampilan lirik), jadi halaman tidak perlu digulir ke bawah di laptop.
+- **Versi Worship-App** dan tombol **Periksa pembaruan** selalu terlihat di bawah menu.
+- Bagian yang terakhir dibuka tetap terbuka setelah halaman dimuat ulang. Tombol panah ↑/↓ berpindah antarbagian menu.
+- Di layar sempit kartu bertumpuk; di ponsel menu menjadi satu baris di atas.
+
 ## [Belum dirilis] — Nama bagian lagu: Intro … Bridge 2
 
 - Pilihan **Jenis bagian** di editor lagu kini: **Intro, Outro, Pre-Chorus, Chorus, Verse 1, Verse 2, Verse 3, Bridge 1, Bridge 2**. Nama ini juga yang tampil di Urutan presentasi dan kolom Lirik.

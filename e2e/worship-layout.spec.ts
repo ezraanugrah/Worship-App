@@ -1335,3 +1335,76 @@ test("with two screens but no screen permission yet, Go Live explains how to rea
     page.getByLabel("Layar tujuan", { exact: true }).locator("option:checked"),
   ).toHaveText("HDMI Proyektor");
 });
+
+test("Pengaturan has a menu on the left and side-by-side cards on the right; the page does not scroll down", async ({
+  page,
+}) => {
+  await page.getByRole("link", { name: "Pengaturan", exact: true }).click();
+  const menu = page.getByRole("tablist", { name: "Bagian pengaturan" });
+  await expect(menu.getByRole("tab")).toHaveText([
+    "Tampilan lirik",
+    "Video & suara",
+    "Layar & latar",
+    "Cadangan & data",
+    "Pintasan keyboard",
+  ]);
+  // The version stays visible under the menu, whatever part is open.
+  await expect(page.getByTestId("build-label")).toBeVisible();
+  const parts: [string, string[]][] = [
+    ["Tampilan lirik", ["Tipografi lirik", "Contoh tampilan lirik"]],
+    ["Video & suara", ["Preferensi video & audio"]],
+    ["Layar & latar", ["Latar & Pengaturan Lanjutan", "Keluaran layar"]],
+    ["Cadangan & data", ["Cadangan & Pemulihan", "Data & penyimpanan"]],
+    ["Pintasan keyboard", ["Pintasan presentasi"]],
+  ];
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 1366, height: 768 },
+  ]) {
+    await page.setViewportSize(size);
+    for (const [part, cards] of parts) {
+      await menu.getByRole("tab", { name: part, exact: true }).click();
+      await expect(
+        menu.getByRole("tab", { name: part, exact: true }),
+      ).toHaveAttribute("aria-selected", "true");
+      const pane = page.getByRole("tabpanel", { name: part });
+      const titles = pane.locator(".settings-panel > .panel-title");
+      await expect(titles).toHaveText(cards);
+      // Only the chosen part is shown.
+      await expect(page.locator(".settings-pane:visible")).toHaveCount(1);
+      // Two cards sit next to each other, starting on the same line.
+      if (cards.length === 2) {
+        const [a, b] = [
+          (await titles.nth(0).boundingBox())!,
+          (await titles.nth(1).boundingBox())!,
+        ];
+        expect(a.x + a.width).toBeLessThanOrEqual(b.x);
+        expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+      }
+      const scroll = await page.evaluate(() => ({
+        page:
+          document.documentElement.scrollHeight -
+          document.documentElement.clientHeight,
+        body: (() => {
+          const el = document.querySelector(".settings-body")!;
+          return el.scrollHeight - el.clientHeight;
+        })(),
+      }));
+      expect(scroll).toEqual({ page: 0, body: 0 });
+    }
+  }
+  // Arrow keys move through the menu; the chosen part stays after a reload.
+  await menu.getByRole("tab", { name: "Video & suara", exact: true }).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    menu.getByRole("tab", { name: "Layar & latar", exact: true }),
+  ).toBeFocused();
+  await expect(page.getByLabel("Ukuran acuan layar")).toBeVisible();
+  await page.reload();
+  await expect(
+    page
+      .getByRole("tablist", { name: "Bagian pengaturan" })
+      .getByRole("tab", { name: "Layar & latar", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByLabel("Ukuran acuan layar")).toBeVisible();
+});
