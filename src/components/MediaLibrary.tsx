@@ -6,8 +6,6 @@ import type { Workspace } from "../domain/models";
 import type { AssetRef, MediaAsset, MediaSelection } from "../media/models";
 import { readAsset } from "../media/assetReader";
 import { endDrag, startDrag } from "./dragState";
-import type { useFolderWatch } from "../hooks/useFolderWatch";
-import { FolderWatchControls, FolderWatchList } from "./FolderWatch";
 import { MEDIA_TAB_KINDS } from "../media/importCoordinator";
 /** Drag payload type: a JSON MediaSelection dragged into the active Week. */
 export const MEDIA_DRAG_TYPE = "application/x-worship-media";
@@ -69,11 +67,8 @@ export function MediaLibrary({
   editable,
   onPreview,
   onChanged,
-  watch,
 }: {
   services: ReturnType<typeof useMedia>;
-  /** Watched laptop folder (Media tab); kept by the dashboard so it runs on every tab. */
-  watch?: ReturnType<typeof useFolderWatch>;
   data: Workspace;
   editable: boolean;
   onPreview: (s: MediaSelection) => void;
@@ -252,13 +247,6 @@ export function MediaLibrary({
             "Gambar: JPG · PNG · WebP. Video: MP4 · WebM (paling lancar: MP4 H.264 1080p).",
           )}
         </p>
-        {watch && (
-          <FolderWatchControls
-            watch={watch}
-            editable={editable}
-            assets={data.mediaAssets ?? []}
-          />
-        )}
       </aside>
       <div className="lib-main">
         <div className="lib-head lib-bar">
@@ -270,14 +258,6 @@ export function MediaLibrary({
             {t("{n} item", { n: assets.length })}
           </span>
         </div>
-        {watch && (
-          <FolderWatchList
-            watch={watch}
-            assets={data.mediaAssets ?? []}
-            editable={editable}
-            working={services.working}
-          />
-        )}
         {error && (
           <p role="alert" className="error-text">
             {t(error)}

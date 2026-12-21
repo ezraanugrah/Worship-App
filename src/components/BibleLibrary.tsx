@@ -307,134 +307,140 @@ function Picker({
   }
   return (
     <div className="bible-picker" data-live-shortcuts="off">
-      <form
-        className="bible-reference"
-        onSubmit={(e) => {
-          e.preventDefault();
-          lookup();
-        }}
-      >
-        <label>
-          {t("Cari cepat")}
-          <input
-            aria-label="Cari ayat"
-            placeholder={t("Kej 1:3-10 atau Yoh 3:16")}
-            maxLength={60}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        <button className="button secondary" disabled={!query.trim()}>
-          {t("Pilih")}
-        </button>
-      </form>
-      <div className="bible-selectors">
-        <label>
-          {t("Kitab")}
-          <select
-            aria-label="Kitab"
-            value={book.id}
-            onChange={(e) => choose(e.target.value, 1)}
-          >
-            {id.books.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t("Pasal")}
-          <select
-            aria-label="Pasal"
-            value={chapter}
-            onChange={(e) => choose(book.id, Number(e.target.value))}
-          >
-            {book.chapters.map((c) => (
-              <option key={c.number} value={c.number}>
-                {c.number}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t("Ayat")}
-          <select
-            aria-label="Ayat dari"
-            value={from}
-            onChange={(e) => {
-              const value = Number(e.target.value);
-              setFrom(value);
-              if (to < value) setTo(value);
-            }}
-          >
-            {verses.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t("sampai")}
-          <select
-            aria-label="Ayat sampai"
-            value={to}
-            onChange={(e) => setTo(Number(e.target.value))}
-          >
-            {verses
-              .filter((n) => n >= from)
-              .map((n) => (
+      {/* Left column: which verses. Middle column: the verses themselves
+          with Pratinjau / Tambahkan ke jadwal (Latar ayat is on the right). */}
+      <div className="bible-pick">
+        <form
+          className="bible-reference"
+          onSubmit={(e) => {
+            e.preventDefault();
+            lookup();
+          }}
+        >
+          <label>
+            {t("Cari cepat")}
+            <input
+              aria-label="Cari ayat"
+              placeholder={t("Kej 1:3-10 atau Yoh 3:16")}
+              maxLength={60}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <button className="button secondary" disabled={!query.trim()}>
+            {t("Pilih")}
+          </button>
+        </form>
+        <div className="bible-selectors">
+          <label>
+            {t("Kitab")}
+            <select
+              aria-label="Kitab"
+              value={book.id}
+              onChange={(e) => choose(e.target.value, 1)}
+            >
+              {id.books.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("Pasal")}
+            <select
+              aria-label="Pasal"
+              value={chapter}
+              onChange={(e) => choose(book.id, Number(e.target.value))}
+            >
+              {book.chapters.map((c) => (
+                <option key={c.number} value={c.number}>
+                  {c.number}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("Ayat")}
+            <select
+              aria-label="Ayat dari"
+              value={from}
+              onChange={(e) => {
+                const value = Number(e.target.value);
+                setFrom(value);
+                if (to < value) setTo(value);
+              }}
+            >
+              {verses.map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
               ))}
-          </select>
-        </label>
-      </div>
-      <div className="bible-actions">
-        <strong>{label}</strong>
-        <button
-          className="button secondary"
-          disabled={busy}
-          onClick={() => onPreview(selection())}
-        >
-          Pratinjau
-        </button>
-        <button
-          className="button primary"
-          disabled={!editable || busy}
-          onClick={() => void add()}
-        >
-          {t("Tambahkan ke jadwal")}
-        </button>
-      </div>
-      {message && (
-        <p className="field-help" role="status">
-          {t(message)}
-        </p>
-      )}
-      {error && (
-        <div className="alert" role="alert">
-          {t(error)}
-          <button onClick={() => setError("")}>{t("Tutup")}</button>
+            </select>
+          </label>
+          <label>
+            {t("sampai")}
+            <select
+              aria-label="Ayat sampai"
+              value={to}
+              onChange={(e) => setTo(Number(e.target.value))}
+            >
+              {verses
+                .filter((n) => n >= from)
+                .map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+            </select>
+          </label>
         </div>
-      )}
-      <div className="bible-columns" role="table" aria-label="Daftar ayat">
-        <div className="bible-row bible-head" role="row">
-          <span role="columnheader">{t("Ayat")}</span>
-          <span role="columnheader">AYT</span>
+      </div>
+      <div className="bible-verses">
+        <div className="bible-actions">
+          <strong>{label}</strong>
+          <button
+            className="button secondary"
+            disabled={busy}
+            onClick={() => onPreview(selection())}
+          >
+            Pratinjau
+          </button>
+          <button
+            className="button primary"
+            disabled={!editable || busy}
+            onClick={() => void add()}
+          >
+            {t("Tambahkan ke jadwal")}
+          </button>
         </div>
-        {shown.map(({ n, text }) => (
-          <div className="bible-row" role="row" key={n}>
-            <span role="cell" className="bible-number">
-              {chapter}:{n}
-            </span>
-            <span role="cell" className="exact-text">
-              {text ?? "…"}
-            </span>
+        {message && (
+          <p className="field-help" role="status">
+            {t(message)}
+          </p>
+        )}
+        {error && (
+          <div className="alert" role="alert">
+            {t(error)}
+            <button onClick={() => setError("")}>{t("Tutup")}</button>
           </div>
-        ))}
+        )}
+        <div className="bible-columns" role="table" aria-label="Daftar ayat">
+          <div className="bible-row bible-head" role="row">
+            <span role="columnheader">{t("Ayat")}</span>
+            <span role="columnheader">AYT</span>
+          </div>
+          {shown.map(({ n, text }) => (
+            <div className="bible-row" role="row" key={n}>
+              <span role="cell" className="bible-number">
+                {chapter}:{n}
+              </span>
+              <span role="cell" className="exact-text">
+                {text ?? "…"}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

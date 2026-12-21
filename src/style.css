@@ -3843,117 +3843,6 @@ footer > span:last-child {
 .worship-ui .lib-import {
   width: 100%;
 }
-/* Watched laptop folder (Media): controls in the sidebar, new files above the grid. */
-.folder-watch {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--sg-line, #d0d7e5);
-}
-.folder-watch .button {
-  width: 100%;
-}
-.folder-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  color: var(--sg-text, #0d1421);
-  font-size: 12px;
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.folder-auto {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--sg-text, #0d1421);
-}
-.folder-auto input {
-  accent-color: var(--sg-accent, #1f3b73);
-}
-.folder-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.folder-new {
-  margin: 8px 0;
-  border: 1px solid var(--sg-accent, #1f3b73);
-  border-radius: 6px;
-  background: #e3eaf6;
-  padding: 8px 10px;
-}
-.folder-new-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.folder-new-head strong {
-  margin-right: auto;
-  font-size: 12px;
-  color: var(--sg-text, #0d1421);
-}
-.folder-new ul {
-  display: grid;
-  gap: 4px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.folder-new li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 4px 0;
-  border-top: 1px solid #dae0ea;
-}
-.folder-badge {
-  flex-shrink: 0;
-  padding: 2px 6px;
-  border-radius: 3px;
-  background: var(--sg-accent, #0d1e3d);
-  color: #ffffff;
-  font-size: 9px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-.folder-file {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  color: var(--sg-text, #0d1421);
-}
-.folder-meta {
-  flex-shrink: 0;
-  font-size: 10px;
-  color: var(--sg-muted, #434b5c);
-}
-/* Beats the generic `.tabs button span` pill. */
-.tabs button .tab-badge {
-  margin-left: 6px;
-  padding: 1px 5px;
-  border-radius: 8px;
-  background: var(--sg-accent, #0d1e3d);
-  color: #ffffff;
-  font-size: 9px;
-  font-weight: 700;
-}
-@media (max-width: 560px) {
-  .folder-meta {
-    display: none;
-  }
-}
 .worship-ui .lib-side p {
   margin: 0;
 }
@@ -5110,4 +4999,160 @@ body:has(.worship-ui) {
 }
 .worship-ui .section-order.lyric-order > li[data-drop="after"]::after {
   bottom: -3.5px;
+}
+
+/* Alkitab: side by side instead of one long column. Left: Cari cepat and
+   Kitab/Pasal/Ayat. Middle: the chosen verses with Pratinjau / Tambahkan
+   ke jadwal (the list scrolls by itself). Right: Latar ayat. */
+.worship-ui .scriptures-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+.worship-ui .bible-section {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr) minmax(
+      230px,
+      290px
+    );
+  /* At least as tall as the pick column; the verse list scrolls inside. */
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "head head head"
+    "pick verses bg";
+  column-gap: 16px;
+  min-height: 0;
+}
+.worship-ui .bible-heading {
+  grid-area: head;
+}
+.worship-ui .bible-picker {
+  display: contents;
+}
+.worship-ui .bible-pick {
+  grid-area: pick;
+  min-width: 0;
+}
+.worship-ui .bible-section .bible-reference,
+.worship-ui .bible-section .bible-selectors {
+  max-width: none;
+}
+/* Kitab, Pasal, Ayat, sampai on one row, as before. */
+.worship-ui .bible-section .bible-selectors {
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 0;
+}
+.worship-ui .bible-section .bible-selectors select {
+  padding-left: 8px;
+  padding-right: 4px;
+}
+.worship-ui .bible-section .bible-reference .button {
+  min-width: 64px;
+}
+.worship-ui .bible-verses {
+  grid-area: verses;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.worship-ui .bible-verses .bible-actions {
+  flex: none;
+  margin-bottom: 8px;
+}
+.worship-ui .bible-verses .bible-columns {
+  flex: 1 1 auto;
+  min-height: 72px;
+  margin-bottom: 0;
+  overflow: auto;
+}
+.worship-ui .bible-verses .bible-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.worship-ui .bible-section .bible-install {
+  grid-column: 1 / 3;
+  grid-row: 2;
+  align-self: start;
+}
+/* Latar ayat as a narrow card: picture and name, then the buttons. */
+.worship-ui .bible-section .scripture-bg {
+  grid-area: bg;
+  align-self: start;
+  align-items: flex-start;
+  min-width: 0;
+  max-height: 100%;
+  margin: 0;
+  overflow: auto;
+}
+.worship-ui .bible-section .scripture-bg-text {
+  flex: 1 1 0;
+}
+.worship-ui .bible-section .scripture-bg-text small {
+  white-space: normal;
+}
+/* Impor on its own row; "Pilih dari Media" and Hitam polos share one. */
+.worship-ui .bible-section .scripture-bg-actions {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 8px;
+}
+.worship-ui .bible-section .scripture-bg-actions .button {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+.worship-ui .bible-section .scripture-bg-actions select {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+/* Narrower screens: Latar ayat goes under the pick column. */
+@media (max-width: 1100px) {
+  .worship-ui .bible-section {
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "head head"
+      "pick verses"
+      "bg verses";
+    row-gap: 12px;
+  }
+  .worship-ui .bible-section .bible-install {
+    grid-column: 1 / -1;
+    grid-row: 2 / 4;
+  }
+}
+/* Phones: one column again. */
+@media (max-width: 700px) {
+  .worship-ui .scriptures-content {
+    height: auto;
+  }
+  .worship-ui .bible-section {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "head"
+      "pick"
+      "verses"
+      "bg";
+  }
+  .worship-ui .bible-section .bible-install {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .worship-ui .bible-section .bible-selectors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .worship-ui .bible-section .bible-selectors > label:first-child {
+    grid-column: 1 / -1;
+  }
+  .worship-ui .bible-verses .bible-columns {
+    max-height: 60vh;
+  }
 }

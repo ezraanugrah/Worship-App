@@ -32,6 +32,47 @@ test.beforeEach(async ({ page }) => {
   ).toBeEnabled();
 });
 
+test("Alkitab sits side by side on a laptop: pick on the left, verses in the middle, Latar ayat on the right, and the tab does not scroll down", async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  await install(page);
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 1366, height: 768 },
+  ]) {
+    await page.setViewportSize(size);
+    await scriptures(page);
+    await page.getByLabel("Cari ayat", { exact: true }).fill("Mzm 119:170-176");
+    await page.getByLabel("Cari ayat", { exact: true }).press("Enter");
+    await expect(bible(page).locator(".bible-actions strong")).toHaveText(
+      "Mazmur 119:170–176",
+    );
+    const box = async (selector: string) =>
+      (await bible(page).locator(selector).boundingBox())!;
+    const pick = await box(".bible-pick"),
+      verses = await box(".bible-verses"),
+      background = await box(".scripture-bg");
+    // Three columns next to each other, starting on the same line.
+    expect(pick.x + pick.width).toBeLessThanOrEqual(verses.x);
+    expect(verses.x + verses.width).toBeLessThanOrEqual(background.x);
+    expect(Math.abs(pick.y - verses.y)).toBeLessThan(4);
+    expect(Math.abs(pick.y - background.y)).toBeLessThan(4);
+    // Kitab, Pasal, Ayat and sampai on one row.
+    const tops = await bible(page)
+      .locator(".bible-selectors select")
+      .evaluateAll((all) => all.map((s) => s.getBoundingClientRect().top));
+    expect(new Set(tops.map(Math.round)).size).toBe(1);
+    // The library panel needs no scrolling; long verse lists scroll inside.
+    const panel = await page
+      .locator(".library-panel")
+      .evaluate((el) => el.scrollHeight - el.clientHeight);
+    expect(panel).toBeLessThanOrEqual(1);
+    await expect(rows(page)).toHaveCount(8); // header + 7 verses
+    await expect(rows(page).last()).toBeAttached();
+  }
+});
+
 test("install the Indonesian Bible, pick Kejadian 1:3-10 and show it in one column, with no English", async ({
   page,
 }) => {

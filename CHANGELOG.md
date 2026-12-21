@@ -2,6 +2,11 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Alkitab menyamping; tanpa Folder pantauan
+
+- Tab **Alkitab** kini tersusun menyamping, tidak lagi menurun ke bawah: kiri **Cari cepat** dan Kitab/Pasal/Ayat/sampai (satu baris), tengah ayat yang dipilih dengan **Pratinjau** dan **Tambahkan ke jadwal**, kanan **Latar ayat**. Di laptop tab ini tidak perlu digulir; daftar ayat yang panjang bergulir di kolomnya sendiri. Di layar sempit (≤1100 px) Latar ayat pindah ke bawah kolom kiri; di ponsel semuanya satu kolom.
+- **Folder pantauan** di tab Media dihapus (tulisan "Pilih folder di laptop…", tombol **Pilih folder**, daftar berkas baru, impor otomatis, dan tanda "n baru" di tab Media). Gambar dan video dimasukkan lewat **Impor media**.
+
 ## [Belum dirilis] — Edit teks tersimpan; satu laptop tanpa akun
 
 - **Edit teks** (di bawah Layar Tayang) kini menyimpan teks ke lagunya sendiri: perbaikan typo, baris baru (Enter), dan spasi tetap ada saat lagu dibuka lagi, juga setelah aplikasi dimuat ulang. Tombolnya **Simpan**; menutup jendela juga menyimpan yang sudah diketik, dan **Atur ulang** mengembalikan teks seperti saat jendela dibuka. Bila satu bagian mengisi beberapa slide, yang diedit seluruh teks bagian itu. Bagian **Kosong** di awal lagu baru tidak bisa diisi lewat Edit teks.

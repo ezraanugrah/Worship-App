@@ -812,6 +812,11 @@ test("Media tab imports only pictures and videos and refuses PDFs", async ({
   page,
 }) => {
   await page.getByRole("tab", { name: "Media", exact: true }).click();
+  // One laptop: no watched folder in the Media sidebar.
+  await expect(page.getByText("Folder pantauan")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Pilih folder", exact: true }),
+  ).toHaveCount(0);
   const input = page.getByLabel("Berkas media", { exact: true });
   await expect(input).toHaveAttribute("accept", /\.mp4/);
   await expect(input).not.toHaveAttribute("accept", /pdf/);
