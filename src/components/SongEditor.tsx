@@ -293,7 +293,7 @@ export function SongEditor({
           </div>
           <ol
             ref={orderList}
-            className="section-order"
+            className="section-order lyric-order"
             aria-label="Urutan bagian"
           >
             {value.order.map((sectionId, index) => (
@@ -351,31 +351,48 @@ export function SongEditor({
                 }}
                 data-testid="section-order-item"
               >
-                <GripVertical size={15} className="order-grip" />
-                <span>
-                  {index + 1}.{" "}
-                  {(() => {
-                    const at = value.sections.findIndex(
+                {(() => {
+                  // Shown like the Lirik column: number, part, its lyrics.
+                  const at = value.sections.findIndex(
                       (x) => x.id === sectionId,
-                    );
-                    const s = value.sections[at];
-                    if (!s) return "";
-                    return chosenName(s) || t("Bagian {n}", { n: at + 1 });
-                  })()}
-                </span>
-                <button
-                  className="icon-button"
-                  aria-label={`Hapus urutan ${index + 1}`}
-                  disabled={value.order.length === 1}
-                  onClick={() =>
-                    update({
-                      ...value,
-                      order: value.order.filter((_, i) => i !== index),
-                    })
-                  }
-                >
-                  <X size={14} />
-                </button>
+                    ),
+                    s = value.sections[at];
+                  return (
+                    <>
+                      <span className="lyric-head">
+                        <span className="lyric-no" aria-hidden="true">
+                          {index + 1}
+                        </span>
+                        <strong className="order-name">
+                          {s
+                            ? chosenName(s) || t("Bagian {n}", { n: at + 1 })
+                            : ""}
+                        </strong>
+                        <GripVertical
+                          size={14}
+                          className="lyric-grip"
+                          aria-hidden="true"
+                        />
+                        <button
+                          className="icon-button"
+                          aria-label={`Hapus urutan ${index + 1}`}
+                          disabled={value.order.length === 1}
+                          onClick={() =>
+                            update({
+                              ...value,
+                              order: value.order.filter((_, i) => i !== index),
+                            })
+                          }
+                        >
+                          <X size={14} />
+                        </button>
+                      </span>
+                      <span className="lyric-text">
+                        {s?.text.trim() || t("(slide kosong)")}
+                      </span>
+                    </>
+                  );
+                })()}
               </li>
             ))}
           </ol>

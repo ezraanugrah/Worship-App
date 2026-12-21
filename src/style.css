@@ -5070,3 +5070,103 @@ body:has(.worship-ui) {
 .worship-ui .slide-lyrics > li[data-drop="after"]::after {
   bottom: -3.5px;
 }
+
+/* Jadwal Ibadah: the open item stays navy with white text, also on hover. */
+.worship-ui .schedule-items > li[data-open] .item-inspect:hover:enabled,
+.worship-ui .schedule-items > li[data-open] .item-inspect:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+}
+.worship-ui .schedule-items > li[data-open] .item-controls .pane-icon {
+  color: #ffffff;
+}
+.worship-ui .schedule-items > li[data-open] .item-controls .pane-icon:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+/* Rows are dragged into place: a line marks where the row lands. */
+.worship-ui .schedule-items > li {
+  position: relative;
+}
+.worship-ui .schedule-items > li[data-dragging] {
+  opacity: 0.45;
+}
+.worship-ui .schedule-items > li[data-drop]::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sg-accent);
+  /* A white edge keeps the line visible next to the navy open item. */
+  box-shadow: 0 0 0 1px #ffffff;
+  content: "";
+  pointer-events: none;
+}
+.worship-ui .schedule-items > li[data-drop="before"]::after {
+  top: -1.5px;
+}
+.worship-ui .schedule-items > li[data-drop="after"]::after {
+  bottom: -1.5px;
+}
+
+/* Song editor › Urutan presentasi: looks and drags like the Lirik column
+   (number, part name, its lyrics; a line marks where a part lands). */
+.worship-ui .section-order.lyric-order {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+.worship-ui .section-order.lyric-order > li {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 6px 8px 7px;
+  border: 1px solid var(--sg-line, #c4ccde);
+  border-radius: 3px;
+  background: var(--sg-panel, #ffffff);
+  box-shadow: none;
+}
+.worship-ui .section-order.lyric-order > li:hover {
+  background: #f2f4f8;
+}
+.worship-ui .section-order.lyric-order > li:hover .lyric-grip,
+.worship-ui .section-order.lyric-order > li:focus-visible .lyric-grip {
+  color: var(--sg-accent, #0d1e3d);
+}
+.worship-ui .section-order.lyric-order .lyric-head .icon-button {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sg-muted, #56637a);
+}
+.worship-ui .section-order.lyric-order .lyric-head .icon-button:hover:enabled {
+  background: #e3e8f1;
+  color: #b42318;
+}
+.worship-ui .section-order.lyric-order .lyric-text {
+  -webkit-line-clamp: 3;
+}
+.worship-ui .section-order.lyric-order > li[data-drop] {
+  box-shadow: none;
+}
+.worship-ui .section-order.lyric-order > li[data-drop]::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sg-accent, #0d1e3d);
+  content: "";
+  pointer-events: none;
+}
+.worship-ui .section-order.lyric-order > li[data-drop="before"]::after {
+  top: -3.5px;
+}
+.worship-ui .section-order.lyric-order > li[data-drop="after"]::after {
+  bottom: -3.5px;
+}

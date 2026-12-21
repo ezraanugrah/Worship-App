@@ -405,9 +405,9 @@ test("Lirik column: a song's slides are dragged up or down to change its order; 
     .getByRole("button", { name: "Edit Urutan Lirik", exact: true })
     .click();
   const editor = page.getByRole("region", { name: "Editor lagu" });
-  await expect(editor.getByTestId("section-order-item")).toHaveText(
-    labels.map((label, i) => new RegExp(`^${i + 1}\\. ${label}`)),
-  );
+  await expect(
+    editor.getByTestId("section-order-item").locator(".order-name"),
+  ).toHaveText(labels);
 });
 
 test("a chosen theme shows on Live Output and stays on for any song shown next", async ({
@@ -819,6 +819,10 @@ test("song editor: title and author, part 1 empty and locked (a blank slide), si
     /Kosong/,
     /Pra-Reff/,
   ]);
+  // Like the Lirik column: each part shows its lyrics (or a blank slide).
+  await expect(
+    editor.getByTestId("section-order-item").locator(".lyric-text"),
+  ).toHaveText(["(slide kosong)", "Synthetic pre chorus."]);
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
     .click();

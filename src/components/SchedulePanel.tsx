@@ -6,8 +6,6 @@ import {
   Image as ImageIcon,
   ListMusic,
   Music,
-  ArrowUp,
-  ArrowDown,
   X,
 } from "lucide-react";
 import { move, type Schedule, type Workspace } from "../domain/models";
@@ -81,32 +79,33 @@ export function SchedulePanel({
   // Drops always work: without an active Week the dashboard creates one.
   const accepts = (e: React.DragEvent) =>
     editable && !busy && dragKind(e) !== null;
-  const drag = useRef<string | null>(null);
+  const drag = useRef<string | null>(null),
+    // Row being dragged and the row it would land on (drop marker).
+    [dragging, setDragging] = useState<number | null>(null),
+    [dropOn, setDropOn] = useState<number | null>(null);
   const listRef = useRef<HTMLOListElement>(null),
-    pendingFocus = useRef<{ itemId: string; direction: number } | null>(null);
+    pendingFocus = useRef<string | null>(null);
+  // After Alt+Up/Down the moved item keeps the keyboard focus.
   useLayoutEffect(() => {
     if (!busy && pendingFocus.current && schedule) {
-      const { itemId, direction } = pendingFocus.current;
-      const row = listRef.current?.querySelector(
-        `[data-item-id="${CSS.escape(itemId)}"]`,
-      );
-      const up = row?.querySelector<HTMLButtonElement>(".move-up"),
-        down = row?.querySelector<HTMLButtonElement>(".move-down");
-      const preferred = direction < 0 ? up : down,
-        other = direction < 0 ? down : up;
-      (preferred && !preferred.disabled ? preferred : other)?.focus();
+      listRef.current
+        ?.querySelector<HTMLButtonElement>(
+          `[data-item-id="${CSS.escape(pendingFocus.current)}"] .item-inspect`,
+        )
+        ?.focus();
       pendingFocus.current = null;
     }
   }, [busy, schedule]);
+  function endDrag() {
+    drag.current = null;
+    setDragging(null);
+    setDropOn(null);
+  }
   function reorder(from: number, to: number, keepFocus = false) {
     if (!schedule) return;
     const ids = move(schedule.itemIds, from, to);
     if (ids === schedule.itemIds) return;
-    if (keepFocus)
-      pendingFocus.current = {
-        itemId: schedule.itemIds[from],
-        direction: to - from,
-      };
+    if (keepFocus) pendingFocus.current = schedule.itemIds[from];
     onReorder(schedule, ids);
     setAnnouncement(t("Item dipindahkan ke posisi {n}.", { n: to + 1 }));
   }
@@ -234,12 +233,26 @@ export function SchedulePanel({
                   data-item-id={itemId}
                   data-open={open ? "true" : undefined}
                   draggable={editable && !busy}
+                  data-dragging={dragging === index ? "true" : undefined}
+                  // Dragged down it lands below this row, dragged up above it.
+                  data-drop={
+                    dragging !== null && dropOn === index && dragging !== index
+                      ? dragging < index
+                        ? "after"
+                        : "before"
+                      : undefined
+                  }
                   onDragStart={(e) => {
                     drag.current = itemId;
+                    e.dataTransfer.effectAllowed = "move";
                     e.dataTransfer.setData("text/plain", itemId);
+                    setDragging(index);
                   }}
                   onDragOver={(e) => {
-                    if (editable && !busy && drag.current) e.preventDefault();
+                    if (!editable || busy || !drag.current) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = "move";
+                    if (dropOn !== index) setDropOn(index);
                   }}
                   onDrop={(e) => {
                     if (!drag.current) return;
@@ -247,18 +260,34 @@ export function SchedulePanel({
                     e.stopPropagation();
                     if (editable && !busy)
                       reorder(schedule.itemIds.indexOf(drag.current), index);
-                    drag.current = null;
+                    endDrag();
                   }}
-                  onDragEnd={() => {
-                    drag.current = null;
-                  }}
+                  onDragEnd={endDrag}
                 >
                   <div className="schedule-item-top">
                     <button
                       className="item-inspect"
                       disabled={!available}
                       aria-current={open ? "true" : undefined}
+                      aria-keyshortcuts={
+                        editable ? "Alt+ArrowUp Alt+ArrowDown" : undefined
+                      }
                       onClick={() => available && onInspect(itemId)}
+                      onKeyDown={(e) => {
+                        if (
+                          !editable ||
+                          busy ||
+                          !e.altKey ||
+                          (e.key !== "ArrowUp" && e.key !== "ArrowDown")
+                        )
+                          return;
+                        e.preventDefault();
+                        reorder(
+                          index,
+                          index + (e.key === "ArrowUp" ? -1 : 1),
+                          true,
+                        );
+                      }}
                     >
                       <span className="sched-thumb" data-kind={item?.type}>
                         {asset ? (
@@ -279,26 +308,6 @@ export function SchedulePanel({
                       </span>
                     </button>
                     <div className="item-controls">
-                      <button
-                        className="pane-icon move-up"
-                        aria-label={`Naikkan item ${index + 1}`}
-                        disabled={!editable || busy || index === 0}
-                        onClick={() => reorder(index, index - 1, true)}
-                      >
-                        <ArrowUp size={12} />
-                      </button>
-                      <button
-                        className="pane-icon move-down"
-                        aria-label={`Turunkan item ${index + 1}`}
-                        disabled={
-                          !editable ||
-                          busy ||
-                          index === schedule.itemIds.length - 1
-                        }
-                        onClick={() => reorder(index, index + 1, true)}
-                      >
-                        <ArrowDown size={12} />
-                      </button>
                       <button
                         className="pane-icon danger"
                         aria-label={`Hapus item ${index + 1} dari jadwal`}
