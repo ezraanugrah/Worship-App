@@ -5474,3 +5474,162 @@ body:has(.worship-ui) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Slide transitions (reference 1920×1080 space; shared by the projector and
+   the monitor, so not .worship-ui scoped). The slide on screen sits in
+   .slide-layer; while a transition plays, .slide-old holds a still copy of
+   the previous slide, under or over it. */
+.slide-layer,
+.slide-old {
+  position: absolute;
+  inset: 0;
+  background: inherit;
+}
+.slide-layer {
+  z-index: 1;
+}
+.slide-old {
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+}
+.slide-old[data-active] {
+  display: block;
+}
+.slide-old[data-active="top"] {
+  z-index: 2;
+}
+.slide-old > .slide-layer {
+  z-index: auto;
+}
+.ghost-text::before {
+  content: attr(data-text);
+}
+
+/* Pengaturan › Transisi slide */
+.worship-ui .transition-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.worship-ui .settings-panel label.transition-kind {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 10px 11px;
+  border: 1px solid #c4cdde;
+  border-radius: 6px;
+  background: #f6f8fb;
+  cursor: pointer;
+}
+.worship-ui .transition-kind input,
+.worship-ui .transition-segments input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.worship-ui .transition-kind strong {
+  color: #0d1e3d;
+  font-size: 13px;
+}
+.worship-ui .transition-kind small {
+  color: #545f74;
+  font-size: 10px;
+}
+.worship-ui .settings-panel label.transition-kind.selected {
+  border-color: #1f3b73;
+  background: #1f3b73;
+}
+.worship-ui .transition-kind.selected strong,
+.worship-ui .transition-kind.selected small {
+  color: #fff;
+}
+.worship-ui .transition-kind:has(input:focus-visible),
+.worship-ui .transition-segments label:has(input:focus-visible) {
+  outline: 2px solid #1f3b73;
+  outline-offset: 2px;
+}
+.worship-ui .transition-options {
+  margin-bottom: 18px;
+}
+.worship-ui .transition-options-title {
+  display: block;
+  margin-bottom: 8px;
+  color: #343b48;
+  font-size: 11px;
+}
+.worship-ui .transition-segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.worship-ui .settings-panel .transition-segments label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 7px 11px;
+  border: 1px solid #c4cdde;
+  border-radius: 5px;
+  background: #f6f8fb;
+  color: #0d1e3d;
+  font-size: 11px;
+  cursor: pointer;
+}
+.worship-ui .settings-panel .transition-segments label.selected {
+  border-color: #1f3b73;
+  background: #1f3b73;
+  color: #fff;
+}
+.worship-ui .settings-panel label.transition-soft {
+  margin-bottom: 18px;
+}
+.worship-ui .transition-still {
+  color: #8a4b08;
+}
+.worship-ui .transition-demo {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid #cbd2e2;
+  background: #08090b;
+  container-type: inline-size;
+}
+.worship-ui .transition-demo-slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 2cqw;
+  padding: 6cqw;
+  text-align: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 5.2cqw;
+  line-height: 1.25;
+  white-space: pre-wrap;
+  -webkit-text-stroke: 0.25cqw #000;
+  paint-order: stroke fill;
+  background: linear-gradient(135deg, #1f3b73, #0d1e3d);
+}
+.worship-ui .transition-demo-slide[data-sample="1"] {
+  background: linear-gradient(135deg, #3a4f7a, #141a26);
+}
+.worship-ui .transition-demo-slide small {
+  font-size: 2.6cqw;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0;
+  opacity: 0.8;
+}
+.worship-ui .transition-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}

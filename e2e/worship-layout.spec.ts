@@ -1345,6 +1345,7 @@ test("Pengaturan has a menu on the left and side-by-side cards on the right; the
   const menu = page.getByRole("tablist", { name: "Bagian pengaturan" });
   await expect(menu.getByRole("tab")).toHaveText([
     "Tampilan lirik",
+    "Transisi slide",
     "Video & suara",
     "Layar & latar",
     "Cadangan & data",
@@ -1354,6 +1355,7 @@ test("Pengaturan has a menu on the left and side-by-side cards on the right; the
   await expect(page.getByTestId("build-label")).toBeVisible();
   const parts: [string, string[]][] = [
     ["Tampilan lirik", ["Tipografi lirik", "Contoh tampilan lirik"]],
+    ["Transisi slide", ["Efek transisi", "Contoh transisi"]],
     ["Video & suara", ["Preferensi video & audio"]],
     ["Layar & latar", ["Latar & Pengaturan Lanjutan", "Keluaran layar"]],
     // Cadangan lagu over Data & penyimpanan, next to Cadangan & Pemulihan.

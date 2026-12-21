@@ -324,6 +324,7 @@ export default function ProjectorApp() {
           nonce={receiver.nonce}
           backgroundPlayback={current.live?.backgroundPlayback}
           alert={current.live?.alert?.text}
+          transition={current.live?.transition}
           onFeedback={(feedback) =>
             transport.current?.send({
               ...pairing,

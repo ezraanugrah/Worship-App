@@ -48,14 +48,18 @@ import {
   Check,
   RotateCcw,
   ShieldCheck,
+  Layers,
 } from "lucide-react";
 import { defaults, loadPreferences, type Preferences } from "./db";
+import { transitionOf } from "./presentation/transitions";
+import { TransitionSettings } from "./components/TransitionSettings";
 function route() {
   return location.hash === "#/settings" ? "settings" : "dashboard";
 }
 /** Pengaturan menu: each entry shows its cards side by side on the right. */
 const SETTINGS_TABS = [
   { id: "lirik", label: "Tampilan lirik", icon: <Type size={16} /> },
+  { id: "transisi", label: "Transisi slide", icon: <Layers size={16} /> },
   { id: "video", label: "Video & suara", icon: <Volume2 size={16} /> },
   {
     id: "layar",
@@ -128,6 +132,11 @@ export default function App() {
   const { controller: presentation, state: presentationState } =
     usePresentation(gate);
   const wakeLock = useScreenWakeLock(!!presentationState.live);
+  // Every slide sent to the outputs carries the transition chosen here.
+  useEffect(
+    () => presentation.setSlideTransition(transitionOf(prefs.transition)),
+    [presentation, prefs.transition],
+  );
   // Songs and everything else live only in this browser on this laptop: ask
   // once per start that the browser never clears them to free space. Chrome
   // decides silently; nothing is shown either way.
@@ -826,6 +835,19 @@ export default function App() {
                       </div>
                     </fieldset>
                   </section>
+                </div>
+                <div
+                  className="settings-pane"
+                  role="tabpanel"
+                  id="settings-pane-transisi"
+                  aria-labelledby="settings-tab-transisi"
+                  hidden={settingsTab !== "transisi"}
+                >
+                  <TransitionSettings
+                    value={transitionOf(prefs.transition)}
+                    onChange={(next) => change("transition", next)}
+                    disabled={!loaded || !editable}
+                  />
                 </div>
                 <div
                   className="settings-pane single"

@@ -51,7 +51,11 @@ async function seed() {
   const song = await repo.createSong(id, songFixture(id));
   const schedule = await repo.createSchedule("Synthetic service");
   await repo.addSong(schedule.id, id, schedule.revision);
-  await repo.savePreferences({ ...defaults, volume: 43 });
+  await repo.savePreferences({
+    ...defaults,
+    volume: 43,
+    transition: { ...defaults.transition!, kind: "iris", iris: "in" },
+  });
   return song;
 }
 async function stageTo(target: string, blob: Blob) {
@@ -111,6 +115,12 @@ it("round trips songs, repeated sections, schedules, settings and binary media i
   const db = await openDatabase(dest);
   expect(db.version).toBe(1);
   expect((await db.get("settings", "preferences")).value.volume).toBe(43);
+  // The slide transition chosen in Pengaturan comes back too.
+  expect((await db.get("settings", "preferences")).value.transition).toEqual({
+    ...defaults.transition,
+    kind: "iris",
+    iris: "in",
+  });
   expect(await (await db.get("media_assets", m.ref.id)).blob.text()).toBe(
     "original synthetic media bytes",
   );

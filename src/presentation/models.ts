@@ -1,3 +1,4 @@
+import { validTransition, type SlideTransition } from "./transitions";
 import {
   FONT_VALUES,
   LYRIC_MAX_PX,
@@ -115,6 +116,8 @@ export type Live = {
   mode: "normal" | "black" | "clearText";
   /** Scrolling alert shown over the slide (hidden while Black). */
   alert?: { text: string };
+  /** How the outputs go to this slide (from Pengaturan › Transisi slide). */
+  transition?: SlideTransition;
 };
 export const ALERT_MAX = 300;
 const textOverlay = (v: unknown, max: number) =>
@@ -425,7 +428,8 @@ export function validLive(v: unknown): v is Live {
         v.deck.frames[v.index].kind === "media" &&
         v.deck.frames[v.index].id === v.playback.frameId)) &&
     ["normal", "black", "clearText"].includes(v.mode as string) &&
-    (v.alert === undefined || textOverlay(v.alert, ALERT_MAX))
+    (v.alert === undefined || textOverlay(v.alert, ALERT_MAX)) &&
+    (v.transition === undefined || validTransition(v.transition))
   );
 }
 export function validCheckpoint(v: unknown): v is Checkpoint {

@@ -17,6 +17,8 @@ import {
 import { useLayoutEffect, useRef, useState } from "react";
 import { frameText, type Deck, type Live } from "../presentation/models";
 import { CaptionText, SlideText } from "./ScriptureText";
+import { SlideTransitionLayer } from "./SlideTransition";
+import type { SlideTransition } from "../presentation/transitions";
 export function SlideCanvas({
   deck,
   index = 0,
@@ -30,6 +32,7 @@ export function SlideCanvas({
   alert,
   follow,
   backgroundFollow,
+  transition,
 }: {
   deck: Deck | null;
   index?: number;
@@ -45,6 +48,8 @@ export function SlideCanvas({
   /** Live Output monitor: projector reports for the video / background video. */
   follow?: PlaybackFeedback;
   backgroundFollow?: PlaybackFeedback;
+  /** Live outputs only: how to go from one slide to the next. */
+  transition?: SlideTransition;
 }) {
   const container = useRef<HTMLDivElement>(null),
     lines = useRef<HTMLDivElement>(null),
@@ -116,80 +121,86 @@ export function SlideCanvas({
           background: mode === "black" ? "#000" : undefined,
         }}
       >
-        {deck && theme && (
-          <ThemedFrame
-            deck={deck}
-            index={index}
-            mode={mode}
-            role={role}
-            playback={backgroundPlayback}
-            nonce={nonce}
-            onRendered={onRendered}
-            onFeedback={onFeedback}
-            follow={backgroundFollow}
-          />
-        )}
-        {deck && frame?.kind === "media" && (
-          <MediaCanvas
-            asset={frame.media}
-            allowed={mediaRefs(deck)}
-            frameId={frame.id}
-            mode={mode}
-            role={role}
-            playback={playback}
-            nonce={nonce}
-            onFeedback={onFeedback}
-            onRendered={onRendered}
-            follow={follow}
-          />
-        )}
-        {deck && !theme && frame?.kind !== "media" && (
-          <div
-            className="slide-safe-area"
-            ref={box}
-            style={{
-              inset: `${deck.style.safeMargin}%`,
-              ...(caption
-                ? {
-                    bottom: `calc(${deck.style.safeMargin}% + ${SCRIPTURE_FOOTER}px)`,
-                  }
-                : {}),
-              visibility: mode === "normal" ? "visible" : "hidden",
-            }}
-          >
+        <SlideTransitionLayer
+          frameKey={deck ? `${deck.id}:${index}` : ""}
+          normal={mode === "normal"}
+          transition={transition}
+        >
+          {deck && theme && (
+            <ThemedFrame
+              deck={deck}
+              index={index}
+              mode={mode}
+              role={role}
+              playback={backgroundPlayback}
+              nonce={nonce}
+              onRendered={onRendered}
+              onFeedback={onFeedback}
+              follow={backgroundFollow}
+            />
+          )}
+          {deck && frame?.kind === "media" && (
+            <MediaCanvas
+              asset={frame.media}
+              allowed={mediaRefs(deck)}
+              frameId={frame.id}
+              mode={mode}
+              role={role}
+              playback={playback}
+              nonce={nonce}
+              onFeedback={onFeedback}
+              onRendered={onRendered}
+              follow={follow}
+            />
+          )}
+          {deck && !theme && frame?.kind !== "media" && (
             <div
-              className={`slide-lines${parallel !== undefined ? " slide-columns" : ""}`}
-              ref={lines}
+              className="slide-safe-area"
+              ref={box}
               style={{
-                fontFamily: fontStack(deck.style.font),
-                fontSize: pageFontSize ?? deck.style.fontSize,
-                lineHeight: 1.3,
-                // Fixed lyric look: extra bold, white, black outline.
-                fontWeight: LYRIC_WEIGHT,
-                color: LYRIC_COLOR,
-                WebkitTextStroke: `${deck.style.outline ?? DEFAULT_OUTLINE_PX}px ${OUTLINE_COLOR}`,
-                paintOrder: "stroke fill",
+                inset: `${deck.style.safeMargin}%`,
+                ...(caption
+                  ? {
+                      bottom: `calc(${deck.style.safeMargin}% + ${SCRIPTURE_FOOTER}px)`,
+                    }
+                  : {}),
+                visibility: mode === "normal" ? "visible" : "hidden",
               }}
             >
-              <SlideText text={text} parallel={parallel} />
+              <div
+                className={`slide-lines${parallel !== undefined ? " slide-columns" : ""}`}
+                ref={lines}
+                style={{
+                  fontFamily: fontStack(deck.style.font),
+                  fontSize: pageFontSize ?? deck.style.fontSize,
+                  lineHeight: 1.3,
+                  // Fixed lyric look: extra bold, white, black outline.
+                  fontWeight: LYRIC_WEIGHT,
+                  color: LYRIC_COLOR,
+                  WebkitTextStroke: `${deck.style.outline ?? DEFAULT_OUTLINE_PX}px ${OUTLINE_COLOR}`,
+                  paintOrder: "stroke fill",
+                }}
+              >
+                <SlideText text={text} parallel={parallel} />
+              </div>
             </div>
-          </div>
-        )}
-        {deck && !theme && caption && (
-          <div
-            className="scripture-footer"
-            ref={footer}
-            style={{
-              left: `${deck.style.safeMargin}%`,
-              right: `${deck.style.safeMargin}%`,
-              bottom: `${deck.style.safeMargin}%`,
-              visibility: mode === "normal" ? "visible" : "hidden",
-              fontFamily: fontStack(deck.style.font),
-            }}
-          >
-            <CaptionText caption={caption} />
-          </div>
-        )}
+          )}
+          {deck && !theme && caption && (
+            <div
+              className="scripture-footer"
+              ref={footer}
+              style={{
+                left: `${deck.style.safeMargin}%`,
+                right: `${deck.style.safeMargin}%`,
+                bottom: `${deck.style.safeMargin}%`,
+                visibility: mode === "normal" ? "visible" : "hidden",
+                fontFamily: fontStack(deck.style.font),
+              }}
+            >
+              <CaptionText caption={caption} />
+            </div>
+          )}
+        </SlideTransitionLayer>
         {alert && mode !== "black" && (
           <div className="slide-alert" data-testid="slide-alert">
             <span

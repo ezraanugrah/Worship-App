@@ -113,6 +113,14 @@ Tab **Tema** menyediakan preset built-in dan tema custom: buat, edit/rename, dup
 
 Urutan pemakaian: latar yang dipilih di Jadwal Ibadah, lalu Latar lagu, lalu latar utama (tab Latar › Terapkan). Saat slide pindah ke lagu berikutnya, latarnya ikut berganti otomatis. Latar lagu ikut tersimpan di Cadangan & Pemulihan dan di Ekspor lagu (di laptop baru dipakai bila latar itu ada di sana; bila tidak, lagu memakai latar utama).
 
+**Transisi slide.** Pengaturan › **Transisi slide** memilih efek saat slide berganti, di proyektor dan di Layar Tayang:
+
+- **None** (langsung), **Blend** (memudar, bawaan, 0,5 detik), **Wipe** (menyapu, arah kiri/kanan/atas/bawah, Tepi lembut), **Push** (mendorong slide lama keluar), **Cover** (slide baru menutupi), **Reveal** (slide lama membuka), **Iris** (lingkaran dari tengah ke luar atau sebaliknya).
+- Lama transisi 0,1–3 detik. Kotak **Contoh transisi** memutar efek yang dipilih.
+- **Hitam** dan **Kosongkan** selalu langsung, juga di tengah transisi. Slide pertama saat Tayangkan muncul langsung.
+- Slide lama dipotret tepat sebelum berganti (video dibekukan sesaat), jadi transisi tidak menunda slide baru. Pilihan ikut terkirim bersama setiap slide dan tersimpan di cadangan.
+- Laptop dengan setelan “Kurangi gerakan” (Reduce motion) berganti langsung; Pengaturan memberi tahu hal itu.
+
 Background: solid, gradient, gambar dan video lokal yang telah diimpor. Video background selalu silent, dengan kontrol Preview/LIVE terpisah. Black mem-pause; Restore/refresh/recovery tidak otomatis memulai motion. Tipografi mendukung font sistem, size/weight/color/alignment/spacing, outline/shadow, margin dan fitting terbatas. Footer Scripture tetap terlindungi dan tidak dapat diedit/disembunyikan oleh tema.
 
 Pengaturan lanjutan menyimpan default tema, reference canvas 720p/1080p, Fit/no-upscale, aksesibilitas dan kontrol layar. Default hanya berlaku saat persiapan baru. Tema yang memiliki assignment/default membutuhkan pengganti eksplisit saat dihapus. Pin tema/Preview/LIVE/checkpoint mempertahankan background meskipun sumber library dihapus.

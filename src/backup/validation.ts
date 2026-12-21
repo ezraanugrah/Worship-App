@@ -89,6 +89,7 @@ async function exactCheckpoint(c: any) {
     "playback",
     "backgroundPlayback",
     "alert",
+    "transition",
   ]);
   if (l.alert) fields(l.alert, ["text"]);
   const d = l.deck;
@@ -424,6 +425,7 @@ export async function validateRows(
             "muted",
             "volume",
             "theme",
+            "transition",
           ]);
           valid = validatePreferences(v.value);
         } else if (v.id === "phase6:settings")

@@ -5,6 +5,11 @@ import {
   LYRIC_MAX_PX,
   OUTLINE_MAX_PX,
 } from "./presentation/fonts";
+import {
+  DEFAULT_TRANSITION,
+  validTransition,
+  type SlideTransition,
+} from "./presentation/transitions";
 export type Preferences = {
   font: string;
   fontSize: number;
@@ -16,6 +21,8 @@ export type Preferences = {
   muted: boolean;
   volume: number;
   theme: string;
+  /** Slide transition; missing in older data = the default (Blend). */
+  transition?: SlideTransition;
 };
 export const defaults: Preferences = {
   font: "Montserrat",
@@ -27,6 +34,7 @@ export const defaults: Preferences = {
   muted: false,
   volume: 80,
   theme: "black",
+  transition: DEFAULT_TRANSITION,
 };
 export const stores = [
   "songs",
@@ -84,6 +92,7 @@ export function validatePreferences(value: unknown): value is Preferences {
     p.volume >= 0 &&
     p.volume <= 200 &&
     ["black", "sunset", "ocean", "purple"].includes(p.theme) &&
+    (p.transition === undefined || validTransition(p.transition)) &&
     [p.loopPreview, p.loopLive, p.muted].every((v) => typeof v === "boolean")
   );
 }

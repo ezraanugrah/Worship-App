@@ -1,3 +1,4 @@
+import { validTransition, type SlideTransition } from "./transitions";
 import { canonicalJSON } from "../scriptures/importFormat";
 import {
   advancedDefaults,
@@ -84,6 +85,11 @@ export class PresentationController {
   private writes: Promise<void> = Promise.resolve();
   private ticket: number | null = null;
   private sessionEnded = false;
+  /** The transition chosen in Pengaturan; sent with every slide. */
+  private slideTransition: SlideTransition | undefined;
+  setSlideTransition(value: SlideTransition) {
+    this.slideTransition = validTransition(value) ? clone(value) : undefined;
+  }
   assertMaintenanceReady() {
     if (
       !this.sessionEnded ||
@@ -860,6 +866,8 @@ export class PresentationController {
   private transition(live: Live) {
     this.sessionEnded = false;
     this.authorize();
+    if (this.slideTransition)
+      live = { ...live, transition: clone(this.slideTransition) };
     if (!validLive(live)) throw new Error("Tayangan tersimpan tidak valid.");
     const sequence = this.state.sequence + 1;
     this.update({ live: clone(live), sequence });

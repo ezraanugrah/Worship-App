@@ -2,6 +2,13 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Efek transisi saat pindah slide
+
+- **Pengaturan › Transisi slide:** pilih None, Blend, Wipe, Push, Cover, Reveal, atau Iris. Wipe/Push/Cover/Reveal punya arah gerak (kiri, kanan, atas, bawah), Wipe punya Tepi lembut, Iris bisa dari tengah ke luar atau sebaliknya. Lama transisi 0,1–3 detik. Bawaan: Blend 0,5 detik.
+- Transisi tampil di jendela proyektor dan di Layar Tayang setiap kali slide berganti, juga saat pindah ke lagu dengan latar berbeda.
+- Hitam dan Kosongkan selalu langsung. Kotak Contoh transisi memutar efek yang dipilih.
+- Pilihan transisi tersimpan di laptop dan ikut di cadangan `.worshipbak`.
+
 ## [Belum dirilis] — Latar berbeda untuk setiap lagu
 
 - **Kotak latar di Jadwal Ibadah:** kotak bergambar not di kiri tiap lagu kini menampilkan latar lagu itu. Klik untuk memilih latar lain (Otomatis, Hitam, atau latar buatan sendiri). Nama latar sendiri tertulis di baris lagu.

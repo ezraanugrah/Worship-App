@@ -12,6 +12,9 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     serviceWorkers: "allow",
+    // Slides switch at once in the older tests (no transition copy on
+    // screen); e2e/transisi.spec.ts turns motion back on.
+    reducedMotion: "reduce",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {

@@ -288,6 +288,7 @@ export function LiveControls({
                 playback={live?.playback}
                 backgroundPlayback={live?.backgroundPlayback}
                 alert={live?.alert?.text}
+                transition={live?.transition}
                 follow={state.playbackFeedback}
                 backgroundFollow={state.backgroundFeedback}
               />
