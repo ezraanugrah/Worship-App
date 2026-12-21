@@ -352,7 +352,61 @@ test("Lirik column: a song picked in Musik lists its full lyrics per slide", asy
   await expect(live).toContainText("Slide 2 dari 2");
   await expect(live.locator(".slide-lines")).toHaveText("Musik line two.");
   await expect(lyrics).toContainText(
-    "2 slide · klik untuk tampil di Layar Tayang",
+    "2 slide · klik untuk tampil · seret untuk ubah urutan",
+  );
+});
+
+test("Lirik column: a song's slides are dragged up or down to change its order; the slide on air stays", async ({
+  page,
+}) => {
+  await song(page, "Urutan Lirik", ["Line A.", "Line B.", "Line C."]);
+  await dragToWeek(songRow(page, "Urutan Lirik"));
+  await page
+    .getByTestId("schedule-item")
+    .getByRole("button", { name: /Urutan Lirik/ })
+    .click();
+  await previewReady(page);
+  const lyrics = page.getByRole("region", { name: "Lirik" });
+  const slides = lyrics.getByRole("list", { name: "Slide Urutan Lirik" });
+  const texts = slides.locator(".lyric-text");
+  await expect(texts).toHaveText(["Line A.", "Line B.", "Line C."]);
+  await expect(lyrics).toContainText(
+    "3 slide · klik untuk tampil · seret untuk ubah urutan",
+  );
+  // Line B. goes on air.
+  await page.getByRole("button", { name: "Tayangkan", exact: true }).click();
+  await slides.getByRole("button").nth(1).click();
+  const live = page.getByRole("region", { name: "Kontrol layar tayang" });
+  await expect(live.locator(".slide-lines")).toHaveText("Line B.");
+  // Drag Line C. above Line A.
+  await slides
+    .getByRole("listitem")
+    .nth(2)
+    .dragTo(slides.getByRole("listitem").nth(0), {
+      targetPosition: { x: 40, y: 4 },
+    });
+  await expect(texts).toHaveText(["Line C.", "Line A.", "Line B."]);
+  await expect(page.getByText("Urutan lagu disimpan.")).toBeVisible();
+  // The slide on air stays on air, now as slide 3.
+  await expect(slides.getByRole("button").nth(2)).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(live).toContainText("Slide 3 dari 3");
+  await expect(live.locator(".slide-lines")).toHaveText("Line B.");
+  // The moved part keeps the focus; Alt+Down moves it one place down.
+  await expect(slides.getByRole("button").nth(0)).toBeFocused();
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(texts).toHaveText(["Line A.", "Line C.", "Line B."]);
+  await expect(slides.getByRole("button").nth(1)).toBeFocused();
+  // Saved in the song: the editor's Urutan presentasi has the same order.
+  const labels = await slides.locator(".lyric-head strong").allTextContents();
+  await page
+    .getByRole("button", { name: "Edit Urutan Lirik", exact: true })
+    .click();
+  const editor = page.getByRole("region", { name: "Editor lagu" });
+  await expect(editor.getByTestId("section-order-item")).toHaveText(
+    labels.map((label, i) => new RegExp(`^${i + 1}\\. ${label}`)),
   );
 });
 

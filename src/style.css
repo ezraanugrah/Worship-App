@@ -5031,3 +5031,42 @@ body:has(.worship-ui) {
   min-height: 48px;
   resize: none;
 }
+
+/* Lirik column: a song's slides are dragged up or down to reorder its parts. */
+.worship-ui .slide-lyrics > li {
+  position: relative;
+}
+.worship-ui .slide-lyrics > li[data-movable] button {
+  cursor: grab;
+}
+.worship-ui .slide-lyrics > li[data-movable] button:active {
+  cursor: grabbing;
+}
+.worship-ui .lyric-grip {
+  flex: none;
+  margin-left: auto;
+  color: #9aa3b5;
+}
+.worship-ui .slide-lyrics button:hover .lyric-grip,
+.worship-ui .slide-lyrics button:focus-visible .lyric-grip {
+  color: var(--sg-accent);
+}
+.worship-ui .slide-lyrics > li[data-dragging] {
+  opacity: 0.45;
+}
+.worship-ui .slide-lyrics > li[data-drop]::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sg-accent);
+  content: "";
+  pointer-events: none;
+}
+.worship-ui .slide-lyrics > li[data-drop="before"]::after {
+  top: -3.5px;
+}
+.worship-ui .slide-lyrics > li[data-drop="after"]::after {
+  bottom: -3.5px;
+}

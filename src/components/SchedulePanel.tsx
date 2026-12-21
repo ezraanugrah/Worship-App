@@ -21,6 +21,12 @@ export type ScheduleSlide = {
   label: string;
   text: string;
   current: boolean;
+  /**
+   * Song slides: which song (in which schedule item) and which place in its
+   * presentation order the slide belongs to. Dragging a slide in the Lirik
+   * column moves that whole part within the song's order.
+   */
+  part?: { song: string; at: number };
 };
 
 /**

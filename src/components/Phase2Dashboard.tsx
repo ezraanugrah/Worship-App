@@ -27,6 +27,7 @@ import { PreviewWorkspace, slideSummary } from "./PreviewWorkspace";
 import type { MediaSelection } from "../media/models";
 import { LiveControls } from "./LiveControls";
 import {
+  matchingFrame,
   PresentationController,
   type PresentationState,
 } from "../presentation/controller";
@@ -35,7 +36,7 @@ import type { Style } from "../presentation/models";
 import { useState } from "react";
 import { Repository } from "../data/repository";
 import { useWorkspace } from "../hooks/useWorkspace";
-import { id, type Schedule, type Song } from "../domain/models";
+import { id, type Schedule, type Song, type Workspace } from "../domain/models";
 import type { Preferences } from "../db";
 import { SongsLibrary } from "./SongsLibrary";
 import { SongEditor } from "./SongEditor";
@@ -113,9 +114,11 @@ export function Phase2Dashboard({
     onPreviewDirty?.(previewDirty);
   }, [previewDirty, onPreviewDirty]);
   useEffect(() => () => onPreviewDirty?.(false), [onPreviewDirty]);
+  // Not while busy: a part moved in Lirik is saved and its slides made
+  // again before the workspace reloads, so the Lirik list does not blink.
   useEffect(() => {
-    if (!loading) presentation.observeSources(data);
-  }, [data, loading, presentation, presentationState.preview?.deck.id]);
+    if (!loading && !busy) presentation.observeSources(data);
+  }, [data, loading, busy, presentation, presentationState.preview?.deck.id]);
   useEffect(
     () => presentation.observeThemes(themeServices.themes),
     [themeServices.themes, presentation, presentationState.preview?.deck.id],
@@ -164,10 +167,12 @@ export function Phase2Dashboard({
     selection: Selection,
     override: Request["override"],
     signal?: AbortSignal,
+    /** Workspace just saved, newer than this render's `data`. */
+    base: Workspace = data,
   ) {
     // Measure with the real lyric fonts, not a fallback (bounded wait).
     await lyricFontsReady();
-    let resolved = data;
+    let resolved = base;
     try {
       resolved = await scriptureServices.scriptureRepo.resolveWorkspace(
         data,
@@ -199,18 +204,20 @@ export function Phase2Dashboard({
   async function prepare(
     selection: Selection,
     override?: { id: string; scope: "item" | "all" },
+    options: { base?: Workspace; confirmed?: boolean } = {},
   ) {
     const request = ++preparationRequest.current;
     preparationAbort.current?.abort();
     const abort = new AbortController();
     preparationAbort.current = abort;
     if (
+      !options.confirmed &&
       (previewDirty ||
         (override && presentationState.preview?.deck.overrides.length)) &&
       !window.confirm(t("Buang perubahan Pratinjau yang belum diterapkan?"))
     )
       return;
-    const input = await inputs(selection, override, abort.signal);
+    const input = await inputs(selection, override, abort.signal, options.base);
     if (
       !input ||
       request !== preparationRequest.current ||
@@ -425,6 +432,13 @@ export function Phase2Dashboard({
       (shownDeck && !shownDeck.deck.schedule ? shownDeck : null);
   const openItemId =
     scheduleDeck?.deck.frames[scheduleDeck.index]?.itemId ?? null;
+  // The slide shown on the Live Output panel.
+  const shownIndex =
+    lyricDeck &&
+    (!presentationState.staged &&
+    presentationState.live?.deck.id === lyricDeck.deck.id
+      ? presentationState.live.index
+      : lyricDeck.index);
   const openSlides: ScheduleSlide[] = lyricDeck
     ? lyricDeck.deck.frames.flatMap((frame, index) =>
         !scheduleDeck || frame.itemId === openItemId
@@ -433,18 +447,158 @@ export function Phase2Dashboard({
                 index,
                 label: frame.label,
                 text: slideSummary(lyricDeck.deck, index),
-                // The slide shown on the Live Output panel.
-                current:
-                  index ===
-                  (!presentationState.staged &&
-                  presentationState.live?.deck.id === lyricDeck.deck.id
-                    ? presentationState.live.index
-                    : lyricDeck.index),
+                current: index === shownIndex,
+                ...(frame.kind === "scripture" || frame.kind === "media"
+                  ? {}
+                  : {
+                      part: {
+                        song: `${frame.itemId ?? ""}|${frame.songId}`,
+                        at: frame.occurrence,
+                      },
+                    }),
               },
             ]
           : [],
       )
     : [];
+  /**
+   * Lirik column: slide `from` was dragged before/after slide `to` of the
+   * same song. Its part moves in the song's presentation order (saved in the
+   * song, as the song editor's Urutan presentasi would), the slides are made
+   * again and the slide that was showing stays shown (on the projector too,
+   * once LIVE). Returns the new place of the moved part's first slide.
+   */
+  async function moveSongPart(
+    from: number,
+    to: number,
+    after: boolean,
+  ): Promise<number | null> {
+    const shown = lyricDeck;
+    if (!shown || !editable || locked) return null;
+    const deck = shown.deck,
+      a = deck.frames[from],
+      b = deck.frames[to];
+    if (
+      !a ||
+      !b ||
+      a.kind === "scripture" ||
+      a.kind === "media" ||
+      b.kind === "scripture" ||
+      b.kind === "media" ||
+      a.songId !== b.songId ||
+      a.itemId !== b.itemId ||
+      a.occurrence === b.occurrence
+    )
+      return null;
+    const song = data.songs.find((s) => s.id === a.songId);
+    if (
+      !song ||
+      song.revision !== deck.sources.find((s) => s.id === song.id)?.revision
+    ) {
+      setMutationError(t("Lagu ini baru berubah. Klik lagunya lagi."));
+      return null;
+    }
+    if (data.drafts.some((d) => d.songId === song.id)) {
+      setMutationError(
+        t(
+          "Lagu ini punya draf yang belum selesai. Buka Edit lagu untuk menyelesaikannya dulu.",
+        ),
+      );
+      return null;
+    }
+    if (
+      (previewDirty || deck.overrides.length > 0) &&
+      !window.confirm(t("Buang perubahan Pratinjau yang belum diterapkan?"))
+    )
+      return null;
+    // New place of each part: old occurrence -> new occurrence.
+    const places = song.order.map((_, i) => i);
+    places.splice(a.occurrence, 1);
+    places.splice(
+      places.indexOf(b.occurrence) + (after ? 1 : 0),
+      0,
+      a.occurrence,
+    );
+    const order = places.map((i) => song.order[i]),
+      newPlace = (occurrence: number) => places.indexOf(occurrence);
+    const keep = shownIndex ?? shown.index,
+      kept = deck.frames[keep],
+      // Which slide of its part was showing (a long part has several).
+      page = deck.frames
+        .slice(0, keep)
+        .filter(
+          (f) =>
+            f.itemId === kept.itemId &&
+            f.songId === kept.songId &&
+            f.occurrence === kept.occurrence,
+        ).length,
+      onProjector =
+        !presentationState.staged &&
+        presentationState.live?.deck.id === deck.id,
+      source =
+        requests.current.get(deck.id) ??
+        (lastSelection.current ? { selection: lastSelection.current } : null);
+    if (!source) return null;
+    setBusy(true);
+    try {
+      let saved: Song;
+      try {
+        saved = await repo.updateSong(
+          song.id,
+          {
+            title: song.title,
+            author: song.author,
+            category: song.category,
+            language: song.language,
+            sections: song.sections,
+            order,
+          },
+          song.revision,
+        );
+      } catch (e) {
+        setMutationError(e instanceof Error ? e.message : String(e));
+        return null;
+      }
+      setMutationError("");
+      setMessage("Urutan lagu disimpan.");
+      const base = {
+          ...data,
+          songs: data.songs.map((s) => (s.id === saved.id ? saved : s)),
+        },
+        selection =
+          source.selection.kind === "schedule" && a.itemId
+            ? { ...source.selection, itemId: a.itemId }
+            : source.selection;
+      if (
+        !(await prepare(selection, source.override, { base, confirmed: true }))
+      )
+        return null;
+      const next = presentation.snapshot().preview;
+      if (!next) return null;
+      const findSlide = (
+        itemId: string | null,
+        occurrence: number,
+        nth: number,
+      ) =>
+        next.deck.frames.findIndex(
+          (f) =>
+            f.itemId === itemId &&
+            f.songId === song.id &&
+            f.occurrence === occurrence &&
+            nth-- === 0,
+        );
+      const index =
+        kept.songId === song.id
+          ? findSlide(kept.itemId, newPlace(kept.occurrence), page)
+          : matchingFrame({ deck, index: keep }, next.deck);
+      if (index >= 0) presentation.select(index);
+      if (onProjector) await followLive();
+      return findSlide(a.itemId, newPlace(a.occurrence), 0);
+    } finally {
+      await reload();
+      setBusy(false);
+    }
+  }
   const lyricFrame = lyricDeck?.deck.frames[lyricDeck.index];
   const weeks = weekSchedules(data.schedules);
   /** Make Week n active, creating it the first time it is used. */
@@ -586,6 +740,7 @@ export function Phase2Dashboard({
             title={lyricFrame?.title}
             kind={lyricFrame?.kind ?? (lyricFrame ? "song" : undefined)}
             slides={openSlides}
+            onMove={editable && !locked ? moveSongPart : undefined}
             onSlide={async (index) => {
               if (
                 previewDirty &&

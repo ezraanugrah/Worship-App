@@ -65,9 +65,11 @@ test("Phase 8 equal-parent aggregate conflict stays safe through browser backup,
             tx = db.transaction("song_sections", "readwrite"),
             rows = tx.objectStore("song_sections").getAll();
           rows.onsuccess = () =>
-            tx
-              .objectStore("song_sections")
-              .put({ ...rows.result[0], text: "Preserved destination lyrics" });
+            tx.objectStore("song_sections").put({
+              // The part with lyrics, not the empty part 1.
+              ...rows.result.find((row) => row.text),
+              text: "Preserved destination lyrics",
+            });
           tx.oncomplete = () => {
             db.close();
             resolve();
