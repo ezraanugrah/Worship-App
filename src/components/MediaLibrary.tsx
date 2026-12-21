@@ -264,10 +264,13 @@ export function MediaLibrary({
         )}
       </aside>
       <div className="lib-main">
-        <div className="lib-head">
-          <span>Judul</span>
+        <div className="lib-head lib-bar">
+          <div>
+            <h3>{t("Media")}</h3>
+            <p>{t("Klik media untuk detail · Tarik ke Jadwal Ibadah")}</p>
+          </div>
           <span className="lib-count">
-            {t("{n} item · tarik ke Jadwal", { n: assets.length })}
+            {t("{n} item", { n: assets.length })}
           </span>
         </div>
         {watch && (

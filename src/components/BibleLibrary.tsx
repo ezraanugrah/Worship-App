@@ -72,7 +72,7 @@ export function BibleLibrary({
   return (
     <div className="scriptures-content">
       <section className="bible-section" aria-label="Alkitab">
-        <div className="bible-heading">
+        <div className="bible-heading lib-bar">
           <span className="library-art" aria-hidden="true">
             <BookOpen size={22} />
           </span>

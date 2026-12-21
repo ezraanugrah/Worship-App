@@ -1,4 +1,5 @@
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
+import { dropBlankSlide } from "./songHelpers";
 import { projectorWindow } from "./projectorHelpers";
 import {
   previewPosition,
@@ -21,21 +22,22 @@ async function song(
 ) {
   await page.getByRole("button", { name: "Tambah lagu", exact: true }).click();
   const editor = page.getByRole("region", { name: "Editor lagu" });
+  await dropBlankSlide(editor);
   await editor.getByLabel("Judul lagu", { exact: true }).fill(title);
-  await editor.getByLabel("Lirik bagian 1", { exact: true }).fill(first);
+  await editor.getByLabel("Lirik bagian 2", { exact: true }).fill(first);
   if (sections) {
     await editor
       .getByRole("button", { name: "Tambah bagian", exact: true })
       .click();
     await editor
-      .getByLabel("Jenis bagian 2", { exact: true })
+      .getByLabel("Jenis bagian 3", { exact: true })
       .selectOption("Reff");
-    await editor.getByLabel("Lirik bagian 2", { exact: true }).fill(chorus);
+    await editor.getByLabel("Lirik bagian 3", { exact: true }).fill(chorus);
     // A third part with the first verse again (Verse 1 · Chorus · Verse).
     await editor
       .getByRole("button", { name: "Tambah bagian", exact: true })
       .click();
-    await editor.getByLabel("Lirik bagian 3", { exact: true }).fill(first);
+    await editor.getByLabel("Lirik bagian 4", { exact: true }).fill(first);
   }
   await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
@@ -164,7 +166,7 @@ test("source autosave/deletion, preference changes and Settings navigation never
     .click();
   const editor = page.getByRole("region", { name: "Editor lagu" });
   await editor
-    .getByLabel("Lirik bagian 1", { exact: true })
+    .getByLabel("Lirik bagian 2", { exact: true })
     .fill("New source text saved during presentation.");
   await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor

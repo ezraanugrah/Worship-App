@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { dropBlankSlide } from "./songHelpers";
 import { projectorWindow } from "./projectorHelpers";
 import { previewReady } from "./previewHelpers";
 import { dragToWeek, openWeek } from "./dragHelpers";
@@ -10,7 +11,8 @@ async function song(page: Page) {
   await page.getByRole("tab", { name: /Lagu/ }).click();
   await page.getByRole("button", { name: "Tambah lagu", exact: true }).click();
   await page.getByLabel("Judul lagu", { exact: true }).fill("Theme rehearsal");
-  await page.getByLabel("Lirik bagian 1", { exact: true }).fill(lyric);
+  await dropBlankSlide(page.getByRole("region", { name: "Editor lagu" }));
+  await page.getByLabel("Lirik bagian 2", { exact: true }).fill(lyric);
   await expect(
     page.getByRole("region", { name: "Editor lagu" }).getByRole("status"),
   ).toHaveText("Tersimpan di perangkat");

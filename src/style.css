@@ -4739,3 +4739,295 @@ body:has(.worship-ui) {
 .worship-ui .slide-row.chosen .slide-tag small {
   color: #d5def0;
 }
+
+/* Tata letak rapi -------------------------------------------------------
+   Jadwal Ibadah | Lirik/Slide | Layar Tayang share one header height and
+   one footer height, so their titles, bodies and bottom bars line up. */
+.worship-ui {
+  --sg-head-h: 32px;
+  --sg-foot-h: 36px;
+  --sg-pad: 12px;
+}
+.worship-ui .dashboard-grid > .panel > .pane-head {
+  min-height: var(--sg-head-h);
+  padding: 0 8px 0 var(--sg-pad);
+}
+.worship-ui .dashboard-grid .pane-foot,
+.worship-ui .dashboard-grid .prepare-bar,
+.worship-ui .dashboard-grid .output-fill .output-foot {
+  flex: 0 0 auto;
+  min-height: var(--sg-foot-h);
+  margin: 0;
+  padding: 0 var(--sg-pad);
+  border-top: 1px solid var(--sg-line);
+  background: var(--sg-panel);
+}
+.worship-ui .dashboard-grid .pane-foot {
+  display: flex;
+  align-items: center;
+}
+.worship-ui .dashboard-grid .prepare-bar {
+  justify-content: center;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+/* Empty Jadwal and empty Lirik look the same. */
+.worship-ui .dashboard-grid .empty-schedule {
+  margin: var(--sg-pad);
+  padding: 22px 16px;
+  border-radius: 6px;
+}
+.worship-ui .dashboard-grid .empty-schedule h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.worship-ui .dashboard-grid .empty-schedule p {
+  margin: 6px 0 0;
+}
+.worship-ui .dashboard-grid .empty-icon {
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+}
+/* Layar Tayang: the monitor centred in the panel, the controls in the
+   panel's bottom bar from edge to edge. */
+.worship-ui .live .output-area.output-fill {
+  padding: 0;
+  background: var(--sg-inner);
+}
+.worship-ui .live .output-fill .output-frame {
+  padding: var(--sg-pad);
+}
+.worship-ui .live .output-fill .output-foot {
+  justify-content: flex-start;
+  gap: 16px;
+}
+.worship-ui .live .output-fill .output-foot > span:first-child:empty {
+  display: none;
+}
+.worship-ui .live .output-fill .output-foot > .edit-open {
+  margin-left: auto;
+}
+/* Video/background controls sit between the monitor and the bottom bar and
+   take no room while nothing is playing (there is one monitor now). */
+.worship-ui .live .output-fill .output-slot {
+  order: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--sg-pad) 10px;
+}
+.worship-ui .live .output-fill .output-slot:not(:has(> *)) {
+  display: none;
+}
+.worship-ui .live .output-fill .output-foot {
+  order: 2;
+}
+
+/* Library tabs (Lagu, Alkitab, Media, Latar): one header bar, one inner
+   padding, so switching tabs keeps titles and content in the same place. */
+.worship-ui .songs-main,
+.worship-ui .lib-main,
+.worship-ui .scriptures-content,
+.worship-ui .themes-library {
+  padding: 0 var(--sg-pad) var(--sg-pad);
+}
+.worship-ui .lib-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+  margin: 0 calc(-1 * var(--sg-pad)) var(--sg-pad);
+  padding: 6px var(--sg-pad);
+  border-bottom: 1px solid var(--sg-line);
+  background: #eff2f7;
+  color: var(--sg-muted);
+  font-size: 11px;
+}
+.worship-ui .lib-bar h3 {
+  margin: 0;
+  color: #0d1421;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.worship-ui .lib-bar p {
+  margin: 2px 0 0;
+  color: var(--sg-muted);
+  font-size: 10px;
+}
+.worship-ui .bible-heading.lib-bar {
+  justify-content: flex-start;
+}
+.worship-ui .lib-bar .library-art {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+}
+.worship-ui .lib-bar .library-art svg {
+  width: 16px;
+  height: 16px;
+}
+/* Alkitab: the quick search and the Kitab/Pasal/Ayat row share one width,
+   and every field and its button share one height. */
+.worship-ui .bible-reference,
+.worship-ui .bible-selectors,
+.worship-ui .bible-install {
+  max-width: 760px;
+}
+.worship-ui .bible-selectors {
+  margin: 12px 0 16px;
+}
+.worship-ui .bible-reference input,
+.worship-ui .bible-selectors select {
+  height: 34px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.worship-ui .bible-reference .button {
+  flex: 0 0 auto;
+  height: 34px;
+  min-width: 72px;
+}
+.worship-ui .scripture-bg {
+  margin-bottom: var(--sg-pad);
+}
+
+/* Pengaturan: one column of cards, every card with the same header, the
+   same inner padding and no stretched empty space. */
+.worship-ui.app-shell[data-page="settings"] .heading,
+.worship-ui .settings-grid {
+  width: 100%;
+  max-width: 920px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.worship-ui.app-shell[data-page="settings"] .heading {
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+.worship-ui .settings-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding-bottom: 18px;
+}
+.worship-ui .settings-panel {
+  padding-bottom: 18px;
+  border: 1px solid var(--sg-line);
+  border-radius: 8px;
+  background: var(--sg-panel);
+}
+.worship-ui .settings-panel > .panel-title {
+  min-height: 44px;
+  margin: 0 0 16px;
+  padding: 0 18px;
+  background: var(--sg-head);
+  color: var(--sg-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.worship-ui .settings-panel > .panel-title svg {
+  width: 16px;
+  height: 16px;
+  color: var(--sg-accent);
+}
+.worship-ui .settings-panel > :not(.panel-title) {
+  margin-left: 18px;
+  margin-right: 18px;
+}
+.worship-ui .settings-panel > fieldset,
+.worship-ui .settings-panel > .settings-content {
+  padding: 0;
+}
+.worship-ui .settings-panel > p {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+.worship-ui .settings-panel > .button,
+.worship-ui .settings-actions {
+  margin-top: 6px;
+}
+.worship-ui .settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.worship-ui .settings-panel label:last-of-type {
+  margin-bottom: 14px;
+}
+.worship-ui .settings-panel .field-help {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+/* Buttons keep their own width instead of stretching across the card. */
+.worship-ui .backup-recovery {
+  align-items: flex-start;
+}
+.worship-ui .backup-recovery > p,
+.worship-ui .backup-recovery > ul,
+.worship-ui .backup-recovery > label,
+.worship-ui .backup-recovery > .backup-impact,
+.worship-ui .backup-recovery > .settings-rule {
+  align-self: stretch;
+}
+.worship-ui .backup-recovery > p {
+  margin: 0;
+}
+.worship-ui .backup-recovery label input[type="file"] {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+}
+.worship-ui .settings-panel .type-sample {
+  margin-top: 0;
+  min-height: 140px;
+}
+/* Pintasan: the key, then what it does, in two even columns. */
+.worship-ui .shortcuts > div {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.worship-ui .shortcuts kbd {
+  justify-self: start;
+}
+
+/* Song editor › Urutan presentasi: rows are dragged into place. */
+.section-order > li[draggable="true"] {
+  cursor: grab;
+}
+.section-order > li .order-grip {
+  flex: none;
+  color: var(--sg-muted, #56637a);
+}
+.section-order > li[data-dragging] {
+  opacity: 0.45;
+}
+.section-order > li[data-drop="before"] {
+  box-shadow: inset 0 3px 0 #0d1e3d;
+}
+.section-order > li[data-drop="after"] {
+  box-shadow: inset 0 -3px 0 #0d1e3d;
+}
+.section-order > li:focus-visible {
+  outline: 2px solid #0d1e3d;
+  outline-offset: 1px;
+}
+/* Part 1 of a new song: kept, empty and locked. */
+.song-section[data-locked] select,
+.song-section[data-locked] textarea {
+  background: #eef1f6;
+  cursor: not-allowed;
+}
+.song-section[data-locked] textarea {
+  min-height: 48px;
+  resize: none;
+}

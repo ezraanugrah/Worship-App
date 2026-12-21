@@ -614,7 +614,7 @@ export default function App() {
                     />
                   </label>
                   <label>
-                    Outline{" "}
+                    {t("Garis tepi")}{" "}
                     <output>
                       {percentOf(
                         prefs.outline ?? DEFAULT_OUTLINE_PX,
@@ -637,10 +637,10 @@ export default function App() {
                     />
                   </label>
                   <label>
-                    Safe margin <output>{prefs.safeMargin}%</output>
+                    {t("Batas aman")} <output>{prefs.safeMargin}%</output>
                     <input
                       type="range"
-                      aria-label="Safe margin"
+                      aria-label="Batas aman"
                       min="0"
                       max="20"
                       value={prefs.safeMargin}
@@ -651,7 +651,7 @@ export default function App() {
                   </label>
                   <p className="field-help">
                     {t(
-                      "Lirik selalu sangat tebal, putih, dengan garis tepi hitam. Huruf, ukuran, dan garis tepi berlaku untuk semua slide, dengan atau tanpa tema; tema hanya mengatur latar. Ukuran dan outline juga bisa diubah langsung di bawah Layar Tayang.",
+                      "Lirik selalu sangat tebal, putih, dengan garis tepi hitam. Huruf, ukuran, dan garis tepi berlaku untuk semua slide, dengan atau tanpa tema; tema hanya mengatur latar. Ukuran dan garis tepi juga bisa diubah langsung di bawah Layar Tayang.",
                     )}
                   </p>
                 </fieldset>

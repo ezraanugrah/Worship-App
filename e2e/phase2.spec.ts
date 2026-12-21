@@ -1,12 +1,14 @@
 import { test, expect, type Page } from "@playwright/test";
+import { dropBlankSlide } from "./songHelpers";
 import { activeSchedule, dragToWeek, openWeek } from "./dragHelpers";
 const lyric =
   "Original software test line.\nA second line written for this test.";
 async function createSong(page: Page, title: string) {
   await page.getByRole("button", { name: "Tambah lagu", exact: true }).click();
   const editor = page.getByRole("region", { name: "Editor lagu" });
+  await dropBlankSlide(editor);
   await editor.getByLabel("Judul lagu", { exact: true }).fill(title);
-  await editor.getByLabel("Lirik bagian 1", { exact: true }).fill(lyric);
+  await editor.getByLabel("Lirik bagian 2", { exact: true }).fill(lyric);
   await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor
     .getByRole("button", { name: "Simpan sekarang", exact: true })
@@ -106,24 +108,32 @@ test("all section types, keyboard and drag ordering survive reload", async ({
       .getByRole("button", { name: "Tambah bagian", exact: true })
       .click();
     await editor
-      .getByLabel(`Jenis bagian ${i}`, { exact: true })
+      .getByLabel(`Jenis bagian ${i + 1}`, { exact: true })
       .selectOption(["Bait 2", "Pra-Reff", "Reff", "Jembatan"][i - 2]);
     await editor
-      .getByLabel(`Lirik bagian ${i}`, { exact: true })
+      .getByLabel(`Lirik bagian ${i + 1}`, { exact: true })
       .fill(`Original section ${i} for testing.`);
   }
+  // Part 1 is the locked blank part; lyrics start at part 2.
+  await expect(
+    editor.getByLabel("Jenis bagian 1", { exact: true }),
+  ).toBeDisabled();
   await editor
-    .getByLabel("Jenis bagian 1", { exact: true })
+    .getByLabel("Jenis bagian 2", { exact: true })
     .selectOption("Pembuka");
   // No "Tambahkan ke urutan": the order lists each part once.
   await expect(editor.getByLabel("Tambahkan ke urutan")).toHaveCount(0);
   await expect(editor.getByTestId("section-order-item")).toHaveCount(5);
-  await editor
-    .getByRole("button", { name: "Turunkan bagian urutan 1", exact: true })
-    .click();
+  // No up/down arrows: the order is dragged, or moved with Alt+↑/↓.
+  await expect(
+    editor.getByRole("button", { name: /^(Naikkan|Turunkan) bagian/ }),
+  ).toHaveCount(0);
+  await editor.getByTestId("section-order-item").first().focus();
+  await page.keyboard.press("Alt+ArrowDown");
   await expect(editor.getByTestId("section-order-item").first()).toContainText(
     "Bait 2",
   );
+  await expect(editor.getByTestId("section-order-item").nth(1)).toBeFocused();
   await editor
     .getByTestId("section-order-item")
     .first()
@@ -140,7 +150,8 @@ test("all section types, keyboard and drag ordering survive reload", async ({
     .getByRole("button", { name: "Edit Sections rehearsal", exact: true })
     .click();
   await expect(page.getByTestId("section-order-item")).toHaveCount(5);
-  expect((await readStore(page, "song_sections")).length).toBe(5);
+  // Five parts in the order plus the empty part 1.
+  expect((await readStore(page, "song_sections")).length).toBe(6);
 });
 test("Minggu 1–4 playlists switch, persist, clear and remove items without touching songs", async ({
   page,
@@ -381,7 +392,7 @@ test("production shell, song edits, schedules and ordering persist fully offline
     .click();
   const offlineEditor = page.getByRole("region", { name: "Editor lagu" });
   await offlineEditor
-    .getByLabel("Lirik bagian 1", { exact: true })
+    .getByLabel("Lirik bagian 2", { exact: true })
     .fill("Original lyric edited while offline.");
   await expect(offlineEditor.getByRole("status")).toHaveText(
     "Tersimpan di perangkat",
@@ -479,7 +490,7 @@ test("failed canonical autosave preserves a durable draft and retries safely", a
   await editor
     .getByLabel("Judul lagu", { exact: true })
     .fill("Retry composition");
-  await editor.getByLabel("Lirik bagian 1", { exact: true }).fill(lyric);
+  await editor.getByLabel("Lirik bagian 2", { exact: true }).fill(lyric);
   await expect(editor.getByRole("status")).toContainText("Gagal menyimpan");
   expect(await readStore(page, "songs")).toEqual([]);
   expect(await readStore(page, "settings")).toEqual(

@@ -120,8 +120,11 @@ export function ThemesLibrary({
   }
   return (
     <div className="themes-library">
-      <div className="section-heading">
-        <h3>Pustaka Latar</h3>
+      <div className="section-heading lib-bar">
+        <div>
+          <h3>Pustaka Latar</h3>
+          <p>{t("Pilih latar, lalu Terapkan ke item Layar Tayang")}</p>
+        </div>
         <div className="section-actions">
           {onImportMedia && (
             <>

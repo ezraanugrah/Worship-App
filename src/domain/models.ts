@@ -190,6 +190,30 @@ export function emptySong(songId: string): SongInput {
     order: [sectionId],
   };
 }
+/** Name of the empty part 1 a new song starts with: a blank first slide. */
+export const BLANK_PART = "Kosong";
+/**
+ * A new song in the song editor: part 1 stays empty and cannot be filled (a
+ * blank slide before the lyrics); the lyrics start at part 2.
+ */
+export function newSongInput(songId: string): SongInput {
+  const blank = id(),
+    first = id();
+  return {
+    title: "",
+    author: "",
+    category: "",
+    language: "Indonesia",
+    sections: [
+      { id: blank, songId, type: "Intro", label: BLANK_PART, text: "" },
+      { id: first, songId, type: "Verse", label: "Bait 1", text: "" },
+    ],
+    order: [blank, first],
+  };
+}
+/** The locked, empty part 1 of a song made with newSongInput. */
+export const isBlankPart = (s: SongSection, index: number) =>
+  index === 0 && s.label === BLANK_PART && !s.text.trim();
 function text(value: unknown, max: number, required = false): value is string {
   return (
     typeof value === "string" &&

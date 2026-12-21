@@ -1,6 +1,7 @@
 import { t } from "../i18n";
 import type { PresentationController } from "../presentation/controller";
 import { useEffect, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import type { useThemes } from "../hooks/useThemes";
 import {
   SCRIPTURE_THEME_ID,
@@ -27,7 +28,12 @@ export function AdvancedSettings({
       className="panel settings-panel advanced-settings"
       aria-label="Pengaturan lanjutan"
     >
-      <div className="panel-title">Latar & Pengaturan Lanjutan</div>
+      <div className="panel-title">
+        <span>
+          <SlidersHorizontal size={18} />
+          Latar & Pengaturan Lanjutan
+        </span>
+      </div>
       <fieldset disabled={!editable || saving}>
         <label>
           Latar bawaan
@@ -77,7 +83,7 @@ export function AdvancedSettings({
             }
           >
             <option value="fit">{t("Pas · rasio tetap")}</option>
-            <option value="no-upscale">{t("Fit tanpa pembesaran")}</option>
+            <option value="no-upscale">{t("Pas tanpa memperbesar")}</option>
           </select>
         </label>
         <label>
@@ -89,7 +95,7 @@ export function AdvancedSettings({
               setDraft({ ...draft, reducedMotion: e.target.checked })
             }
           />{" "}
-          Reduced motion Preview
+          {t("Kurangi gerakan di Pratinjau")}
         </label>
         <label>
           <input
@@ -130,40 +136,42 @@ export function AdvancedSettings({
           {t("Simpan pengaturan lanjutan")}
         </button>
       </fieldset>
-      <button
-        className="button secondary"
-        disabled={!editable || saving}
-        onClick={async () => {
-          if (
-            !window.confirm(
-              t(
-                "Atur ulang pengaturan lanjutan ke bawaan? Tema, media, lagu, dan tayangan tidak dihapus/diubah.",
-              ),
+      <div className="settings-actions">
+        <button
+          className="button secondary"
+          disabled={!editable || saving}
+          onClick={async () => {
+            if (
+              !window.confirm(
+                t(
+                  "Atur ulang pengaturan lanjutan ke bawaan? Tema, media, lagu, dan tayangan tidak dihapus/diubah.",
+                ),
+              )
             )
-          )
-            return;
-          setSaving(true);
-          try {
-            await services.repo.saveSettings(
-              { ...advancedDefaults },
-              services.settings.revision,
-            );
-            await services.reload();
-            setError(t("Pengaturan lanjutan direset"));
-          } catch (e) {
-            setError((e as Error).message);
-          } finally {
-            setSaving(false);
-          }
-        }}
-      >
-        {t("Atur ulang pengaturan lanjutan")}
-      </button>
+              return;
+            setSaving(true);
+            try {
+              await services.repo.saveSettings(
+                { ...advancedDefaults },
+                services.settings.revision,
+              );
+              await services.reload();
+              setError(t("Pengaturan lanjutan direset"));
+            } catch (e) {
+              setError((e as Error).message);
+            } finally {
+              setSaving(false);
+            }
+          }}
+        >
+          {t("Atur ulang pengaturan lanjutan")}
+        </button>
+        <button className="button secondary" onClick={onCalibration}>
+          {t("Siapkan kalibrasi di Pratinjau")}
+        </button>
+      </div>
       {error && <p role="status">{t(error)}</p>}
       {services.error && <p role="alert">{t(services.error)}</p>}
-      <button className="button secondary" onClick={onCalibration}>
-        {t("Siapkan kalibrasi di Pratinjau")}
-      </button>
       <p className="field-help">
         {t(
           "Kalibrasi tampil di panel Layar Tayang dulu; ke proyektor hanya dengan Tayangkan. Buka proyektor dengan tombol Tayang di kanan atas (Layar/Layar penuh di kiri atas); jika izin layar ditolak, pindahkan jendela secara manual.",

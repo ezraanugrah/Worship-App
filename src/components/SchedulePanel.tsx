@@ -143,6 +143,13 @@ export function SchedulePanel({
             {` - ${scheduleLabel(schedule?.name ?? weekName(1))}`}
           </span>
         </h2>
+        <span
+          className="pane-status"
+          data-testid="schedule-count"
+          title={t("Tarik dari Musik/Media · seret untuk urutkan")}
+        >
+          {t("{n} item", { n: schedule?.itemIds.length ?? 0 })}
+        </span>
         <div className="pane-actions">
           <button
             className="pane-icon danger"
@@ -164,7 +171,7 @@ export function SchedulePanel({
         {!schedule || schedule.itemIds.length === 0 ? (
           <div className="empty-schedule">
             <span className="empty-icon">
-              <ListMusic size={24} />
+              <ListMusic size={22} />
             </span>
             <h3>{t("Tarik lagu dari Musik ke sini")}</h3>
             <p>
@@ -304,13 +311,6 @@ export function SchedulePanel({
         <span className="sr-only" aria-live="polite">
           {announcement}
         </span>
-      </div>
-      <div className="pane-foot">
-        {schedule
-          ? t("{n} item · tarik dari Musik/Media · seret untuk urutkan", {
-              n: schedule.itemIds.length,
-            })
-          : t("0 item · tarik lagu dari Musik ke sini")}
       </div>
       {footer}
     </section>

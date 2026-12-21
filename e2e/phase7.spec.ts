@@ -1,4 +1,5 @@
 import { test, expect, type Page, type BrowserContext } from "@playwright/test";
+import { dropBlankSlide } from "./songHelpers";
 import { previewPosition } from "./previewHelpers";
 import { dragToWeek, mediaCard, openWeek } from "./dragHelpers";
 import { imageFile, nodeBuffer, videoFile } from "./mediaFixtures";
@@ -14,8 +15,9 @@ async function song(page: Page, title = "Cadangan composition") {
   await page.getByRole("button", { name: "Tambah lagu", exact: true }).click();
   const e = page.getByRole("region", { name: "Editor lagu" });
   await e.getByLabel("Judul lagu", { exact: true }).fill(title);
+  await dropBlankSlide(e);
   await e
-    .getByLabel("Lirik bagian 1", { exact: true })
+    .getByLabel("Lirik bagian 2", { exact: true })
     .fill("Original cadangan verification lyric.\nExact second line.");
   await expect(e.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await e.getByRole("button", { name: "Simpan sekarang", exact: true }).click();

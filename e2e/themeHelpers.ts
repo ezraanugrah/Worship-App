@@ -28,9 +28,7 @@ export async function createTheme(
   await expect(editor).toBeVisible();
   await editor.getByLabel("Nama tema", { exact: true }).fill(name);
   if (kind === "solid" || kind === "gradient")
-    await editor
-      .getByLabel("Jenis latar", { exact: true })
-      .selectOption(kind);
+    await editor.getByLabel("Jenis latar", { exact: true }).selectOption(kind);
   await editor
     .getByRole("button", { name: "Simpan tema", exact: true })
     .click();

@@ -129,7 +129,7 @@ export function SongsLibrary({
         {sync && <SyncPanel sync={sync} editable={editable} />}
       </aside>
       <div className="songs-main">
-        <div className="songs-toolbar">
+        <div className="songs-toolbar lib-bar">
           <div>
             <h3>{t("Musik")}</h3>
             <p>{t("Klik judul = Pratinjau · Tarik lagu ke Jadwal Ibadah")}</p>
