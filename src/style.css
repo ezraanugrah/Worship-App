@@ -149,17 +149,6 @@ p {
   font-size: 9px;
   margin-top: 5px;
 }
-.version {
-  font-size: 8px;
-  color: #5d6980;
-  letter-spacing: 1px;
-  display: flex;
-  justify-content: space-between;
-  padding: 0 9px;
-}
-.version span {
-  letter-spacing: 0;
-}
 .main-shell {
   margin-left: 204px;
   width: calc(100% - 204px);
@@ -408,17 +397,12 @@ h3 {
   display: grid;
   place-items: center;
 }
-.theme-black {
-  background: #08090b;
-}
-.theme-sunset {
-  background: linear-gradient(145deg, #442c37, #ae664c 65%, #cc9859);
-}
-.theme-ocean {
-  background: linear-gradient(145deg, #102a32, #1b646e);
-}
+/* Only black stays; slides saved with a removed preset render black too. */
+.theme-black,
+.theme-sunset,
+.theme-ocean,
 .theme-purple {
-  background: linear-gradient(145deg, #20162e, #62416f);
+  background: #08090b;
 }
 .canvas-corner {
   position: absolute;
@@ -841,33 +825,8 @@ footer > span:last-child {
   font-size: 10px;
   line-height: 1.8;
 }
-.theme-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-}
-.theme-choice {
-  background: none;
-  border: 1px solid transparent;
-  padding: 5px;
-  border-radius: 6px;
-  color: #39404e;
-  font-size: 10px;
-}
-.theme-choice.chosen {
-  border-color: #1f3b73;
-}
-.swatch {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1.5;
-  border: 1px solid #c4cdde;
-  border-radius: 4px;
-  margin-bottom: 9px;
-  color: #0d1e3d;
-}
 .type-sample {
-  margin-top: 20px;
+  margin-top: 4px;
   min-height: 100px;
   display: grid;
   place-items: center;
@@ -1191,9 +1150,6 @@ footer > span:last-child {
   }
   .foundation-note {
     align-items: flex-start;
-  }
-  .theme-grid {
-    gap: 4px;
   }
   .spec-row {
     font-size: 10px;
@@ -2695,18 +2651,16 @@ footer > span:last-child {
   background: linear-gradient(#ebeef4, #f3f5f9);
 }
 .worship-ui .brand {
-  /* Logo on the left, name and version stacked beside it. */
-  display: grid;
-  grid-template-columns: auto auto;
-  align-content: center;
+  /* Logo on the left, the name beside it on one line. */
+  display: flex;
   align-items: center;
-  column-gap: 8px;
+  gap: 8px;
   padding: 0 12px 0 4px;
   border-right: 1px solid var(--sg-edge);
   line-height: 1;
 }
 .worship-ui .brand-logo {
-  grid-row: 1 / span 2;
+  flex: none;
   width: 30px;
   height: 30px;
   border-radius: 7px;
@@ -2721,12 +2675,6 @@ footer > span:last-child {
 .worship-ui .brand-word b {
   margin-left: 2px;
   color: var(--sg-accent);
-}
-.worship-ui .version {
-  margin-top: 3px;
-  padding: 0;
-  color: var(--sg-muted);
-  font-size: 9px;
 }
 .worship-ui .menu {
   display: flex;
@@ -4716,9 +4664,6 @@ body:has(.worship-ui) {
 }
 .worship-ui .topbar .brand-word b {
   color: #a9c1ee;
-}
-.worship-ui .topbar .version {
-  color: #a7b4cc;
 }
 .worship-ui .topbar .menu .nav {
   color: #c5d0e3;

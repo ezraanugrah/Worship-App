@@ -545,7 +545,7 @@ test("Phase 1 preference records survive song and schedule operations", async ({
   await expect(page.getByLabel("Huruf", { exact: true })).toHaveValue(
     "Georgia",
   );
-  await expect(
-    page.getByRole("button", { name: "Laut", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+  // Laut was removed: a saved "ocean" stays in the data but shows black.
+  await expect(page.getByRole("button", { name: "Laut" })).toHaveCount(0);
+  await expect(page.locator(".type-sample")).toHaveClass(/theme-black/);
 });

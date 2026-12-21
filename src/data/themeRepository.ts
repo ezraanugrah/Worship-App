@@ -3,7 +3,7 @@ import { openDatabase } from "../db";
 import { WriterGate } from "./writer";
 import { putPin, changed } from "./mediaRepository";
 import { readAsset, readVerifiedAsset } from "../media/assetReader";
-import { builtins, signature } from "../themes/builtins";
+import { builtins, currentThemeId, signature } from "../themes/builtins";
 import {
   validTheme,
   validSpec,
@@ -82,7 +82,8 @@ export class ThemeRepository {
   }
   async resolve(id: string): Promise<ThemeSnapshot> {
     const data = await this.list(),
-      value = data.themes.find((t) => t.id === id);
+      wanted = currentThemeId(id),
+      value = data.themes.find((t) => t.id === wanted);
     if (!value)
       throw new Error("Tema hilang/rusak; tidak ada penggantian otomatis.");
     const refs = backgroundRefs(value.spec);
@@ -156,7 +157,10 @@ export class ThemeRepository {
       if (value === undefined) return structuredClone(advancedDefaults);
       if (!validAdvanced(value))
         throw new Error("Pengaturan lanjutan rusak; data dipertahankan");
-      return value;
+      // A default saved as a removed built-in (Senja/Laut/Ungu) is Hitam now.
+      return value.defaultThemeId
+        ? { ...value, defaultThemeId: currentThemeId(value.defaultThemeId) }
+        : value;
     } finally {
       db.close();
     }

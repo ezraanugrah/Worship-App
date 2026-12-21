@@ -1,39 +1,21 @@
 import { defaultType, type ThemeSpec, type ThemeSnapshot } from "./models";
 import { sha256, canonicalJSON } from "../scriptures/importFormat";
+/**
+ * The one built-in theme. Sunset, Ocean and Purple were removed; saved items,
+ * defaults and backups that still name them show this black theme instead.
+ */
 export const builtinNames = {
   black: "Hitam",
-  sunset: "Senja",
-  ocean: "Laut",
-  purple: "Ungu",
 };
+export const LEGACY_BUILTINS = ["sunset", "ocean", "purple"];
+/** The theme to use for an id: removed built-ins become builtin:black. */
+export const currentThemeId = (id: string) =>
+  LEGACY_BUILTINS.some((name) => id === `builtin:${name}`)
+    ? "builtin:black"
+    : id;
 const backgrounds: Record<keyof typeof builtinNames, ThemeSpec["background"]> =
   {
     black: { kind: "solid", color: "#08090b" },
-    sunset: {
-      kind: "gradient",
-      angle: 145,
-      stops: [
-        { color: "#442c37", at: 0 },
-        { color: "#ae664c", at: 65 },
-        { color: "#cc9859", at: 100 },
-      ],
-    },
-    ocean: {
-      kind: "gradient",
-      angle: 145,
-      stops: [
-        { color: "#102a32", at: 0 },
-        { color: "#1b646e", at: 100 },
-      ],
-    },
-    purple: {
-      kind: "gradient",
-      angle: 145,
-      stops: [
-        { color: "#20162e", at: 0 },
-        { color: "#62416f", at: 100 },
-      ],
-    },
   };
 export async function signature(spec: ThemeSpec) {
   return sha256(canonicalJSON(spec));

@@ -172,7 +172,7 @@ test("source autosave/deletion, preference changes and Settings navigation never
     .click();
   await expect(output.locator(".slide-lines")).toHaveText(first);
   await page.getByRole("link", { name: "Pengaturan", exact: true }).click();
-  await page.getByRole("button", { name: "Laut", exact: true }).click();
+  await page.getByLabel("Huruf", { exact: true }).selectOption("Poppins");
   await expect(output.locator(".slide-reference")).toHaveClass(/theme-black/);
   await expect(output.locator(".slide-lines")).toHaveText(first);
   await page.getByRole("link", { name: "Beranda", exact: true }).click();

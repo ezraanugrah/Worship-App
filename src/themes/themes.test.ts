@@ -21,7 +21,7 @@ import {
   type ThemeSpec,
   type ThemeSnapshot,
 } from "./models";
-import { builtins, signature, contrast } from "./builtins";
+import { builtins, signature, contrast, currentThemeId } from "./builtins";
 import { layoutText, resolveAppearance } from "../presentation/appearance";
 import { generateSlides } from "../presentation/generateSlides";
 import { validCheckpoint, validDeck, type Style } from "../presentation/models";
@@ -90,12 +90,12 @@ it("validates structured typography, colors, gradient ordering, dimensions and f
     }),
   ).toBe(false);
   expect(contrast("#ffffff", "#000000")).toBe(21);
-  expect((await builtins()).map((t) => t.name)).toEqual([
-    "Hitam",
-    "Senja",
-    "Laut",
-    "Ungu",
-  ]);
+  expect((await builtins()).map((t) => t.name)).toEqual(["Hitam"]);
+  // Items and backups saved with the removed Senja/Laut/Ungu show Hitam.
+  for (const old of ["sunset", "ocean", "purple"])
+    expect(currentThemeId(`builtin:${old}`)).toBe("builtin:black");
+  expect(currentThemeId("builtin:black")).toBe("builtin:black");
+  expect(currentThemeId("theme:abc")).toBe("theme:abc");
 });
 it("Kecerahan latar: a picture background can be darkened or brightened up to 200%", () => {
   const picture = (dim: number): ThemeSpec => ({

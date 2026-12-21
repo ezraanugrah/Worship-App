@@ -72,9 +72,7 @@ export async function generateSlides(
     (appearance.settings.reference !== 1080 ||
       appearance.settings.scaling !== "fit")
   ) {
-    const base = (await builtins()).find(
-      (t) => t.id === `builtin:${style.theme}`,
-    )!;
+    const base = (await builtins()).find((t) => t.id === "builtin:black")!;
     fallback = await lyricTheme(
       {
         ...base,

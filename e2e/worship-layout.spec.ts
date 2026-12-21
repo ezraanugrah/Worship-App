@@ -360,9 +360,7 @@ test("a chosen theme shows on Live Output and stays on for any song shown next",
   await song(page, "Tema dua", ["Tema dua line."]);
   await preview(page, "Tema satu");
   await page.getByRole("tab", { name: "Latar", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Pilih tema Laut", exact: true })
-    .click();
+  await createTheme(page, "Laut", "gradient");
   await page.getByRole("button", { name: APPLY_THEME, exact: true }).click();
   const live = page.getByRole("region", { name: "Kontrol layar tayang" });
   await expect(live.locator(".themed-lines")).toHaveText("Tema satu line.");
@@ -609,9 +607,9 @@ test("Themes Library imports media (image or video) like the Media tab", async (
   await expect(editor.getByLabel("Nama tema", { exact: true })).toHaveValue(
     "altar",
   );
-  await expect(
-    editor.getByLabel("Jenis background", { exact: true }),
-  ).toHaveValue("image");
+  await expect(editor.getByLabel("Jenis latar", { exact: true })).toHaveValue(
+    "image",
+  );
   await expect(
     editor.getByLabel("Media latar", { exact: true }).locator("option:checked"),
   ).toHaveText("altar.png");
@@ -630,15 +628,15 @@ test("Themes Library imports media (image or video) like the Media tab", async (
   await page
     .getByLabel("Berkas media latar", { exact: true })
     .setInputFiles(await videoFile(page));
-  await expect(
-    page.getByLabel("Jenis background", { exact: true }),
-  ).toHaveValue("video");
+  await expect(page.getByLabel("Jenis latar", { exact: true })).toHaveValue(
+    "video",
+  );
   await page
     .getByLabel("Berkas media latar", { exact: true })
     .setInputFiles(await imageFile(page, "altar.png", "#3b82f6"));
-  await expect(
-    page.getByLabel("Jenis background", { exact: true }),
-  ).toHaveValue("image");
+  await expect(page.getByLabel("Jenis latar", { exact: true })).toHaveValue(
+    "image",
+  );
   await expect(page.getByRole("alert")).toHaveCount(0);
   await page.getByRole("button", { name: "Simpan tema", exact: true }).click();
   await expect(

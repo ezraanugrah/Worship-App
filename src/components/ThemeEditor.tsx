@@ -349,9 +349,9 @@ export function ThemeEditor({
               </div>
             )}
             <label>
-              {t("Jenis background")}
+              {t("Jenis latar")}
               <select
-                aria-label="Jenis background"
+                aria-label="Jenis latar"
                 value={bg.kind}
                 onChange={(e) =>
                   backgroundKind(e.target.value as Background["kind"])
@@ -367,9 +367,9 @@ export function ThemeEditor({
             </label>
             {bg.kind === "solid" && (
               <label>
-                {t("Warna background")}
+                {t("Warna latar")}
                 <input
-                  aria-label="Warna background"
+                  aria-label="Warna latar"
                   type="color"
                   value={bg.color}
                   onChange={(e) =>

@@ -206,9 +206,9 @@ test("a theme shows on the Live Output panel first; once LIVE it reaches the pro
     "Simpan tema pada item",
   ])
     await expect(page.getByRole("button", { name: gone })).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "Pilih tema Senja", exact: true })
-    .click();
+  // Only Hitam is built in: make a gradient and a picture theme to switch.
+  await create(page, "Laut", "gradient");
+  await create(page, "Senja", "image");
   await expect(page.getByLabel("Item jadwal untuk tema")).toHaveCount(0);
   await page.getByRole("button", { name: APPLY_THEME, exact: true }).click();
   const panel = page.getByRole("region", { name: "Kontrol layar tayang" });
@@ -454,9 +454,7 @@ test("Terang under Live Output brightens a song's picture theme on the projector
     shown = panel.getByTestId("live-brightness");
   // A gradient theme has no picture to brighten.
   await themes(page);
-  await page
-    .getByRole("button", { name: "Pilih tema Senja", exact: true })
-    .click();
+  await create(page, "Senja", "gradient");
   await apply(page);
   await expect(slider).toBeDisabled();
   await expect(shown).toHaveText("—");

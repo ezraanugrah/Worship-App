@@ -12,8 +12,10 @@ test.beforeEach(async ({ page }) => {
 test("shows this laptop's version and confirms when it is the newest", async ({
   page,
 }) => {
-  await expect(page.getByTestId("build-label")).toContainText(/v0\.7\.1 · \d/);
+  // The top bar shows only the logo and the name; the version is in Pengaturan.
+  await expect(page.locator(".topbar .brand")).toHaveText("Worship-App");
   await page.getByRole("link", { name: "Pengaturan", exact: true }).click();
+  await expect(page.getByTestId("build-label")).toContainText(/v0\.7\.1 · \d/);
   await page
     .getByRole("button", { name: "Periksa pembaruan", exact: true })
     .click();

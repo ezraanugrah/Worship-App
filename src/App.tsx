@@ -47,12 +47,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { defaults, loadPreferences, type Preferences } from "./db";
-const themes = [
-  { id: "black", name: "Hitam" },
-  { id: "sunset", name: "Senja" },
-  { id: "ocean", name: "Laut" },
-  { id: "purple", name: "Ungu" },
-];
 function route() {
   return location.hash === "#/settings" ? "settings" : "dashboard";
 }
@@ -329,13 +323,6 @@ export default function App() {
           <span className="brand-word">
             Worship-<b>App</b>
           </span>
-          <span
-            className="version"
-            data-testid="build-label"
-            title={`${t("Versi Worship-App")} · ${WORSHIP_BUILD}`}
-          >
-            v0.7.1 · {buildLabel()}
-          </span>
         </a>
         <nav className="menu" aria-label="Navigasi utama">
           <a className={page === "dashboard" ? "nav active" : "nav"} href="#/">
@@ -559,7 +546,10 @@ export default function App() {
                   {t("Versi Worship-App")}
                 </PanelTitle>
                 <p>
-                  {t("Versi di laptop ini")}: <strong>{buildLabel()}</strong>{" "}
+                  {t("Versi di laptop ini")}:{" "}
+                  <strong data-testid="build-label">
+                    v0.7.1 · {buildLabel()}
+                  </strong>{" "}
                   <small>({WORSHIP_BUILD})</small>
                 </p>
                 <p className="field-help">
@@ -668,26 +658,11 @@ export default function App() {
               </section>
               <section className="panel settings-panel">
                 <PanelTitle icon={<Palette size={18} />}>
-                  {t("Tema tampilan")}
+                  {t("Contoh tampilan lirik")}
                 </PanelTitle>
                 <fieldset disabled={!loaded || !editable}>
-                  <div className="theme-grid">
-                    {themes.map((t) => (
-                      <button
-                        key={t.id}
-                        className={`theme-choice ${prefs.theme === t.id ? "chosen" : ""}`}
-                        aria-pressed={prefs.theme === t.id}
-                        onClick={() => change("theme", t.id)}
-                      >
-                        <span className={`swatch theme-${t.id}`}>
-                          {prefs.theme === t.id && <Check size={20} />}
-                        </span>
-                        {t.name}
-                      </button>
-                    ))}
-                  </div>
                   <div
-                    className={`type-sample theme-${prefs.theme}`}
+                    className="type-sample theme-black"
                     style={{
                       fontFamily: fontStack(prefs.font),
                       padding: `${prefs.safeMargin}%`,

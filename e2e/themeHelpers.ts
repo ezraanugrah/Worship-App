@@ -29,7 +29,7 @@ export async function createTheme(
   await editor.getByLabel("Nama tema", { exact: true }).fill(name);
   if (kind === "solid" || kind === "gradient")
     await editor
-      .getByLabel("Jenis background", { exact: true })
+      .getByLabel("Jenis latar", { exact: true })
       .selectOption(kind);
   await editor
     .getByRole("button", { name: "Simpan tema", exact: true })
