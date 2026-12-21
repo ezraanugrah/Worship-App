@@ -842,7 +842,7 @@ test("Media tab imports only pictures and videos and refuses PDFs", async ({
   ).toHaveText(["Lagu", "Alkitab", "Media", "Latar"]);
 });
 
-test("song editor: title and author, part 1 empty and locked (a blank slide), six part choices from part 2, one Simpan sekarang button", async ({
+test("song editor: title and author, part 1 empty and locked (a blank slide), nine part choices (Intro … Bridge 2) from part 2, one Simpan sekarang button", async ({
   page,
 }) => {
   await page.getByRole("button", { name: "Tambah lagu", exact: true }).click();
@@ -862,16 +862,19 @@ test("song editor: title and author, part 1 empty and locked (a blank slide), si
   await expect(
     editor.getByRole("button", { name: "Hapus bagian 1", exact: true }),
   ).toBeDisabled();
-  // The lyrics start at part 2, chosen from six parts.
+  // The lyrics start at part 2, chosen from nine parts.
   const second = editor.getByLabel("Jenis bagian 2", { exact: true });
-  await expect(second).toHaveValue("Bait 1");
+  await expect(second).toHaveValue("Verse 1");
   await expect(second.locator("option")).toHaveText([
-    "Pembuka",
-    "Bait 1",
-    "Bait 2",
-    "Pra-Reff",
-    "Reff",
-    "Jembatan",
+    "Intro",
+    "Outro",
+    "Pre-Chorus",
+    "Chorus",
+    "Verse 1",
+    "Verse 2",
+    "Verse 3",
+    "Bridge 1",
+    "Bridge 2",
   ]);
   await expect(editor.getByRole("status")).toHaveText(
     "Lagu baru · isi judul dan lirik untuk simpan otomatis.",
@@ -894,11 +897,11 @@ test("song editor: title and author, part 1 empty and locked (a blank slide), si
   // A new part takes the next unused choice.
   await expect(
     editor.getByLabel("Jenis bagian 3", { exact: true }),
-  ).toHaveValue("Bait 2");
+  ).toHaveValue("Verse 2");
   await editor
     .getByRole("button", { name: "Hapus bagian 3", exact: true })
     .click();
-  await second.selectOption("Pra-Reff");
+  await second.selectOption("Pre-Chorus");
   // Part 1 stays empty: the song is saved with a blank first slide.
   await editor
     .getByLabel("Lirik bagian 2", { exact: true })
@@ -906,7 +909,7 @@ test("song editor: title and author, part 1 empty and locked (a blank slide), si
   await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await expect(editor.getByTestId("section-order-item")).toHaveText([
     /Kosong/,
-    /Pra-Reff/,
+    /Pre-Chorus/,
   ]);
   // Like the Lirik column: each part shows its lyrics (or a blank slide).
   await expect(
@@ -935,7 +938,7 @@ test("song editor: title and author, part 1 empty and locked (a blank slide), si
     .getByRole("button", { name: "Edit Delivered", exact: true })
     .click();
   await expect(page.getByLabel("Jenis bagian 2", { exact: true })).toHaveValue(
-    "Pra-Reff",
+    "Pre-Chorus",
   );
   await expect(
     page.getByLabel("Jenis bagian 1", { exact: true }),

@@ -27,14 +27,14 @@ async function song(page: Page) {
     .click();
   await editor
     .getByLabel("Jenis bagian 3", { exact: true })
-    .selectOption("Reff");
+    .selectOption("Chorus");
   await editor.getByLabel("Lirik bagian 3", { exact: true }).fill(chorus);
   await editor
     .getByRole("button", { name: "Tambah bagian", exact: true })
     .click();
   await editor
     .getByLabel("Jenis bagian 4", { exact: true })
-    .selectOption("Jembatan");
+    .selectOption("Bridge 1");
   await editor.getByLabel("Lirik bagian 4", { exact: true }).fill(bridge);
   await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor

@@ -224,7 +224,7 @@ export function SongEditor({
                       }}
                     >
                       {/* A part saved earlier under another name (e.g.
-                        "Penutup", "Bait 3") stays as it is until changed. */}
+                        "Bridge", "Chorus 2") stays as it is until changed. */}
                       {(locked || !chosenName(section)) && <option value="" />}
                       {!locked &&
                         !!chosenName(section) &&

@@ -69,12 +69,12 @@ describe("generation, authorization, immutable LIVE and recovery", () => {
     expect(deck.pages).toHaveLength(2);
     expect(new Set(deck.frames.map((f) => f.id)).size).toBe(6);
     expect(deck.frames.map((f) => f.label)).toEqual([
-      "Bait 1",
-      "Reff",
-      "Bait 1",
-      "Bait 1",
-      "Reff",
-      "Bait 1",
+      "Verse 1",
+      "Chorus",
+      "Verse 1",
+      "Verse 1",
+      "Chorus",
+      "Verse 1",
     ]);
   });
   it("paginates exact logical lines and preserves long Unicode tokens without clipping", () => {

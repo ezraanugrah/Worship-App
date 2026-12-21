@@ -29,29 +29,48 @@ describe("song validation and ordering", () => {
     input.order = ["s0", "s1", "s2", "s1", "s4"];
     expect(validSongInput(input, "song")).toBe(true);
   });
-  it("offers six song parts that are all valid section types", () => {
+  it("offers nine song parts (Intro … Bridge 2) that are all valid section types", () => {
     expect(sectionChoices.map((c) => c.label)).toEqual([
-      "Pembuka",
-      "Bait 1",
-      "Bait 2",
-      "Pra-Reff",
-      "Reff",
-      "Jembatan",
+      "Intro",
+      "Outro",
+      "Pre-Chorus",
+      "Chorus",
+      "Verse 1",
+      "Verse 2",
+      "Verse 3",
+      "Bridge 1",
+      "Bridge 2",
     ]);
     expect(sectionChoices.every((c) => sectionTypes.includes(c.type))).toBe(
       true,
     );
-    expect(nextSectionChoice([{ label: "Bait 1" }]).label).toBe("Bait 2");
-    // A song saved with the old English labels counts them as used.
-    expect(nextSectionChoice([{ label: "Verse 1" }]).label).toBe("Bait 2");
-    expect(sectionLabel("Verse 3")).toBe("Bait 3");
-    expect(sectionLabel("Pre Chorus")).toBe("Pra-Reff");
-    expect(sectionLabel("chorus")).toBe("Reff");
-    expect(sectionLabel("Ending")).toBe("Penutup");
-    expect(sectionLabel("Reff 2")).toBe("Reff 2");
+    expect(nextSectionChoice([{ label: "Verse 1" }]).label).toBe("Verse 2");
+    // A song saved with the previous Indonesian names counts them as used.
+    expect(nextSectionChoice([{ label: "Bait 1" }]).label).toBe("Verse 2");
+    expect(
+      nextSectionChoice([
+        { label: "Bait 1" },
+        { label: "Bait 2" },
+        { label: "Pra-Reff" },
+      ]).label,
+    ).toBe("Chorus");
+    // Earlier labels read as the names offered now.
+    expect(sectionLabel("Pembuka")).toBe("Intro");
+    expect(sectionLabel("Penutup")).toBe("Outro");
+    expect(sectionLabel("Ending")).toBe("Outro");
+    expect(sectionLabel("Pra-Reff")).toBe("Pre-Chorus");
+    expect(sectionLabel("Pre Chorus")).toBe("Pre-Chorus");
+    expect(sectionLabel("Reff")).toBe("Chorus");
+    expect(sectionLabel("Reff 2")).toBe("Chorus 2");
+    expect(sectionLabel("Bait 3")).toBe("Verse 3");
+    expect(sectionLabel("verse 2")).toBe("Verse 2");
+    expect(sectionLabel("Jembatan")).toBe("Bridge");
+    expect(sectionLabel("Bridge 2")).toBe("Bridge 2");
+    expect(sectionLabel("Kosong")).toBe("Kosong");
+    expect(sectionLabel("Tag")).toBe("Tag");
     expect(
       nextSectionChoice(sectionChoices.map((c) => ({ label: c.label }))).label,
-    ).toBe("Reff");
+    ).toBe("Chorus");
   });
   it("lets a draft keep a blank label and fills labels from the type when saving", () => {
     const input = songFixture("song");
@@ -65,9 +84,9 @@ describe("song validation and ordering", () => {
     expect(validSongInput(input, "song", true)).toBe(true);
     const song = withSectionLabels(input);
     expect(song.sections.map((x) => x.label)).toEqual([
-      "Bait",
+      "Verse",
       "Reff",
-      "Bait 2",
+      "Verse 2",
     ]);
     expect(validSongInput(song, "song")).toBe(true);
   });
@@ -150,7 +169,7 @@ describe("song validation and ordering", () => {
 describe("a new song in the editor", () => {
   it("starts with an empty, locked part 1 (a blank slide) and lyrics from part 2", () => {
     const song = newSongInput("song-1");
-    expect(song.sections.map((s) => s.label)).toEqual([BLANK_PART, "Bait 1"]);
+    expect(song.sections.map((s) => s.label)).toEqual([BLANK_PART, "Verse 1"]);
     expect(song.sections.map((s) => s.text)).toEqual(["", ""]);
     expect(song.order).toEqual(song.sections.map((s) => s.id));
     expect(isBlankPart(song.sections[0], 0)).toBe(true);
@@ -158,8 +177,8 @@ describe("a new song in the editor", () => {
     // Only part 1 is locked, and only while it is empty.
     expect(isBlankPart(song.sections[0], 1)).toBe(false);
     expect(isBlankPart({ ...song.sections[0], text: "Lirik" }, 0)).toBe(false);
-    // The next part added is Bait 2.
-    expect(nextSectionChoice(song.sections).label).toBe("Bait 2");
+    // The next part added is Verse 2.
+    expect(nextSectionChoice(song.sections).label).toBe("Verse 2");
     // Saved with lyrics in part 2 only, it is a valid song.
     song.title = "Lagu baru";
     song.sections[1].text = "Baris pertama";

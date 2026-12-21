@@ -2,6 +2,12 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Nama bagian lagu: Intro … Bridge 2
+
+- Pilihan **Jenis bagian** di editor lagu kini: **Intro, Outro, Pre-Chorus, Chorus, Verse 1, Verse 2, Verse 3, Bridge 1, Bridge 2**. Nama ini juga yang tampil di Urutan presentasi dan kolom Lirik.
+- Lagu yang sudah tersimpan tidak perlu diubah: nama lama otomatis tampil dengan nama baru (Pembuka → Intro, Penutup → Outro, Pra-Reff → Pre-Chorus, Reff → Chorus, Bait 1–3 → Verse 1–3, Jembatan → Bridge).
+- **Tambah bagian** mengisi bagian berikutnya yang belum dipakai: Verse 1, Verse 2, Pre-Chorus, Chorus, Verse 3, Bridge 1, Bridge 2, Outro.
+
 ## [Belum dirilis] — Alkitab menyamping; tanpa Folder pantauan
 
 - Tab **Alkitab** kini tersusun menyamping, tidak lagi menurun ke bawah: kiri **Cari cepat** dan Kitab/Pasal/Ayat/sampai (satu baris), tengah ayat yang dipilih dengan **Pratinjau** dan **Tambahkan ke jadwal**, kanan **Latar ayat**. Di laptop tab ini tidak perlu digulir; daftar ayat yang panjang bergulir di kolomnya sendiri. Di layar sempit (≤1100 px) Latar ayat pindah ke bawah kolom kiri; di ponsel semuanya satu kolom.

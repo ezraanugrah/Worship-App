@@ -47,7 +47,7 @@ describe("validated autosave lifecycle", () => {
       () => {},
       () => {},
     );
-    // Clearing "Bait 1" to retype it used to fail with "Draf tidak valid".
+    // Clearing "Verse 1" to retype it used to fail with "Draf tidak valid".
     saver.edit({
       ...input,
       sections: input.sections.map((x) => ({ ...x, label: "" })),
@@ -56,7 +56,7 @@ describe("validated autosave lifecycle", () => {
     expect(saver.state.error).toBe(false);
     expect(saver.state.message).toBe("Tersimpan di perangkat");
     const saved = (await repo.load()).songs[0];
-    expect(saved.sections[0].label).toBe("Bait");
+    expect(saved.sections[0].label).toBe("Verse");
     expect(saver.unsaved).toBe(false);
     saver.stop();
   });

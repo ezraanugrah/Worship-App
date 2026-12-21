@@ -109,7 +109,7 @@ test("all section types, keyboard and drag ordering survive reload", async ({
       .click();
     await editor
       .getByLabel(`Jenis bagian ${i + 1}`, { exact: true })
-      .selectOption(["Bait 2", "Pra-Reff", "Reff", "Jembatan"][i - 2]);
+      .selectOption(["Verse 2", "Pre-Chorus", "Chorus", "Bridge 1"][i - 2]);
     await editor
       .getByLabel(`Lirik bagian ${i + 1}`, { exact: true })
       .fill(`Original section ${i} for testing.`);
@@ -120,7 +120,7 @@ test("all section types, keyboard and drag ordering survive reload", async ({
   ).toBeDisabled();
   await editor
     .getByLabel("Jenis bagian 2", { exact: true })
-    .selectOption("Pembuka");
+    .selectOption("Intro");
   // No "Tambahkan ke urutan": the order lists each part once.
   await expect(editor.getByLabel("Tambahkan ke urutan")).toHaveCount(0);
   await expect(editor.getByTestId("section-order-item")).toHaveCount(5);
@@ -131,7 +131,7 @@ test("all section types, keyboard and drag ordering survive reload", async ({
   await editor.getByTestId("section-order-item").first().focus();
   await page.keyboard.press("Alt+ArrowDown");
   await expect(editor.getByTestId("section-order-item").first()).toContainText(
-    "Bait 2",
+    "Verse 2",
   );
   await expect(editor.getByTestId("section-order-item").nth(1)).toBeFocused();
   await editor
@@ -139,7 +139,7 @@ test("all section types, keyboard and drag ordering survive reload", async ({
     .first()
     .dragTo(editor.getByTestId("section-order-item").nth(2));
   await expect(editor.getByTestId("section-order-item").nth(2)).toContainText(
-    "Bait 2",
+    "Verse 2",
   );
   await expect(editor.getByRole("status")).toHaveText("Tersimpan di perangkat");
   await editor

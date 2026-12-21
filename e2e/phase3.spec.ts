@@ -31,7 +31,7 @@ async function song(
       .click();
     await editor
       .getByLabel("Jenis bagian 3", { exact: true })
-      .selectOption("Reff");
+      .selectOption("Chorus");
     await editor.getByLabel("Lirik bagian 3", { exact: true }).fill(chorus);
     // A third part with the first verse again (Verse 1 · Chorus · Verse).
     await editor
