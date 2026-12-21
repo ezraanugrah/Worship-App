@@ -5240,6 +5240,18 @@ body:has(.worship-ui) {
 .worship-ui .settings-pane[hidden] {
   display: none;
 }
+/* Cards stacked in one column of a part (Cadangan lagu over Data). */
+.worship-ui .settings-stack {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+.worship-ui .song-transfer .settings-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 @media (min-width: 761px) and (min-height: 520px) {
   .worship-ui.app-shell[data-page="settings"] {
     height: 100vh;

@@ -1,5 +1,6 @@
 import { t } from "./i18n";
 import { BackupRecovery } from "./components/BackupRecovery";
+import { SongTransfer } from "./components/SongTransfer";
 import {
   DEFAULT_OUTLINE_PX,
   LYRIC_COLOR,
@@ -127,6 +128,20 @@ export default function App() {
   const { controller: presentation, state: presentationState } =
     usePresentation(gate);
   const wakeLock = useScreenWakeLock(!!presentationState.live);
+  // Songs and everything else live only in this browser on this laptop: ask
+  // once per start that the browser never clears them to free space. Chrome
+  // decides silently; nothing is shown either way.
+  useEffect(() => {
+    if (!editable) return;
+    void (async () => {
+      try {
+        if (await navigator.storage?.persisted?.()) return;
+        await navigator.storage?.persist?.();
+      } catch {
+        // Not offered by this browser; Ekspor lagu keeps a copy instead.
+      }
+    })();
+  }, [editable]);
   const [previewDirty, setPreviewDirty] = useState(false);
   // A newer Worship-App version is downloaded and waiting (service worker).
   const [update, setUpdate] = useState<(() => Promise<void>) | null>(null),
@@ -871,68 +886,78 @@ export default function App() {
                   aria-labelledby="settings-tab-cadangan"
                   hidden={settingsTab !== "cadangan"}
                 >
+                  {/* Left: the song backup on top, storage below; right:
+                      the full backup and restore. */}
+                  <div className="settings-stack">
+                    <SongTransfer repo={repo} editable={editable && loaded} />
+                    <section className="panel settings-panel">
+                      <PanelTitle icon={<HardDrive size={18} />}>
+                        {t("Data & penyimpanan")}
+                      </PanelTitle>
+                      <div className="settings-content">
+                        <div className="storage-meter">
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                        </div>
+                        <p>{t(usage)}</p>
+                        <p className="field-help">
+                          {t(
+                            "IndexedDB · Skema v1 · Data disimpan pada peramban dan origin ini.",
+                          )}
+                        </p>
+                        <button
+                          className="button secondary"
+                          onClick={persistent}
+                        >
+                          <ShieldCheck size={16} />
+                          {t("Minta penyimpanan persisten")}
+                        </button>
+                        <div className="settings-rule" />
+                        <p className="field-help">
+                          {t(
+                            "Gunakan panel Cadangan & Pemulihan untuk salinan eksternal dan pemulihan.",
+                          )}
+                        </p>
+                        <button
+                          className="text-button reset"
+                          disabled={!loaded || !editable}
+                          onClick={() => {
+                            if (
+                              window.confirm(
+                                t(
+                                  "Kembalikan semua preferensi ke nilai bawaan? Materi tidak dihapus.",
+                                ),
+                              )
+                            ) {
+                              setPrefs({ ...defaults });
+                              pending.current = pending.current
+                                .then(() =>
+                                  repo.savePreferences({ ...defaults }),
+                                )
+                                .then(() => setSaved("Tersimpan di perangkat"))
+                                .catch((e) => setError(e.message));
+                            }
+                          }}
+                        >
+                          <RotateCcw size={14} />
+                          {t("Atur ulang preferensi")}
+                        </button>
+                      </div>
+                    </section>
+                  </div>
                   <BackupRecovery
                     gate={gate}
                     presentation={presentation}
                     editable={editable}
                   />
-                  <section className="panel settings-panel">
-                    <PanelTitle icon={<HardDrive size={18} />}>
-                      {t("Data & penyimpanan")}
-                    </PanelTitle>
-                    <div className="settings-content">
-                      <div className="storage-meter">
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                        <span />
-                      </div>
-                      <p>{t(usage)}</p>
-                      <p className="field-help">
-                        {t(
-                          "IndexedDB · Skema v1 · Data disimpan pada peramban dan origin ini.",
-                        )}
-                      </p>
-                      <button className="button secondary" onClick={persistent}>
-                        <ShieldCheck size={16} />
-                        {t("Minta penyimpanan persisten")}
-                      </button>
-                      <div className="settings-rule" />
-                      <p className="field-help">
-                        {t(
-                          "Gunakan panel Cadangan & Pemulihan untuk salinan eksternal dan pemulihan.",
-                        )}
-                      </p>
-                      <button
-                        className="text-button reset"
-                        disabled={!loaded || !editable}
-                        onClick={() => {
-                          if (
-                            window.confirm(
-                              t(
-                                "Kembalikan semua preferensi ke nilai bawaan? Materi tidak dihapus.",
-                              ),
-                            )
-                          ) {
-                            setPrefs({ ...defaults });
-                            pending.current = pending.current
-                              .then(() => repo.savePreferences({ ...defaults }))
-                              .then(() => setSaved("Tersimpan di perangkat"))
-                              .catch((e) => setError(e.message));
-                          }
-                        }}
-                      >
-                        <RotateCcw size={14} />
-                        {t("Atur ulang preferensi")}
-                      </button>
-                    </div>
-                  </section>
                 </div>
                 <div
                   className="settings-pane single"

@@ -2,6 +2,12 @@
 
 Semua perubahan penting Worship-App dicatat di sini.
 
+## [Belum dirilis] — Ekspor dan impor lagu
+
+- **Pengaturan › Cadangan & data** punya kartu baru **Cadangan lagu**: jumlah lagu di Musik, tombol **Ekspor semua lagu** (satu berkas `lagu-worship-app-TANGGAL.json` berisi semua lagu Musik), dan **Impor lagu** untuk memasukkannya di laptop lain.
+- Impor hanya menambah lagu ke Musik dan tidak mengubah atau menghapus lagu yang ada. Lagu yang sama (judul, penyanyi, dan lirik sama) dilewati, jadi berkas yang sama boleh diimpor berulang kali. Lirik masuk persis seperti aslinya, termasuk baris baru dan spasi.
+- Saat dibuka, Worship-App meminta browser menyimpan data secara permanen supaya lagu tidak dibersihkan otomatis saat ruang penyimpanan penuh. Bila browser belum mengizinkan, kartu Cadangan lagu menyarankan ekspor secara berkala.
+
 ## [Belum dirilis] — Pengaturan tidak menurun ke bawah
 
 - **Pengaturan** kini punya menu di kiri: **Tampilan lirik**, **Video & suara**, **Layar & latar**, **Cadangan & data**, **Pintasan keyboard**. Isi bagian yang dipilih tampil di kanan, dua kartu berdampingan (misalnya Tipografi lirik di samping Contoh tampilan lirik), jadi halaman tidak perlu digulir ke bawah di laptop.

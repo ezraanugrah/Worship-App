@@ -61,7 +61,9 @@ Suite mencakup CRUD, urutan lagu/jadwal, reload, draft/retry, transaksi gagal, d
 
 ## Satu laptop, tanpa akun
 
-Worship-App dipakai di satu laptop. Lagu, media, tema, dan Jadwal Ibadah tersimpan langsung di laptop ini (penyimpanan browser), tanpa akun atau login. Untuk memindahkan atau mengamankan data, pakai **Pengaturan › Cadangan & Pemulihan** (berkas `.worshipbak`).
+Worship-App dipakai di satu laptop. Lagu, media, tema, dan Jadwal Ibadah tersimpan langsung di laptop ini (penyimpanan browser), tanpa akun atau login. Setiap lagu yang judul dan liriknya sudah diisi langsung tersimpan di **Musik**, juga setelah aplikasi ditutup; saat dibuka, aplikasi meminta browser menyimpannya permanen.
+
+**Pindah laptop (lagu):** di laptop lama buka **Pengaturan › Cadangan & data › Cadangan lagu**, klik **Ekspor semua lagu** (berkas `lagu-worship-app-TANGGAL.json`), salin ke flashdisk atau Google Drive. Di laptop baru buka tempat yang sama dan klik **Impor lagu**. Impor hanya menambah lagu; lagu yang sudah ada (judul, penyanyi, dan lirik sama) dilewati. Untuk semua data sekaligus (media, tema, jadwal), pakai **Cadangan & Pemulihan** (berkas `.worshipbak`).
 
 ## Phase 3 — Preview & Projector
 

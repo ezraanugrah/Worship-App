@@ -1354,7 +1354,11 @@ test("Pengaturan has a menu on the left and side-by-side cards on the right; the
     ["Tampilan lirik", ["Tipografi lirik", "Contoh tampilan lirik"]],
     ["Video & suara", ["Preferensi video & audio"]],
     ["Layar & latar", ["Latar & Pengaturan Lanjutan", "Keluaran layar"]],
-    ["Cadangan & data", ["Cadangan & Pemulihan", "Data & penyimpanan"]],
+    // Cadangan lagu over Data & penyimpanan, next to Cadangan & Pemulihan.
+    [
+      "Cadangan & data",
+      ["Cadangan lagu", "Data & penyimpanan", "Cadangan & Pemulihan"],
+    ],
     ["Pintasan keyboard", ["Pintasan presentasi"]],
   ];
   for (const size of [
@@ -1372,11 +1376,11 @@ test("Pengaturan has a menu on the left and side-by-side cards on the right; the
       await expect(titles).toHaveText(cards);
       // Only the chosen part is shown.
       await expect(page.locator(".settings-pane:visible")).toHaveCount(1);
-      // Two cards sit next to each other, starting on the same line.
-      if (cards.length === 2) {
+      // The first and last cards sit next to each other on the same line.
+      if (cards.length > 1) {
         const [a, b] = [
-          (await titles.nth(0).boundingBox())!,
-          (await titles.nth(1).boundingBox())!,
+          (await titles.first().boundingBox())!,
+          (await titles.last().boundingBox())!,
         ];
         expect(a.x + a.width).toBeLessThanOrEqual(b.x);
         expect(Math.abs(a.y - b.y)).toBeLessThan(2);
